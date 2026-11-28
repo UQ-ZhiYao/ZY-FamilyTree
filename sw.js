@@ -1,6 +1,6 @@
 // Zenith Yield service worker: caches the app's own files so it opens offline after the first visit.
 // Family data (Supabase) is never cached here.
-const CACHE = 'zenith-yield-v42';
+const CACHE = 'zenith-yield-v43';
 // Photos and avatars: kept on the device by file name (each upload has its own name, so a saved copy never goes stale).
 const MEDIA = 'zenith-media-v1';
 const MEDIA_MAX = 400;
@@ -62,4 +62,31 @@ self.addEventListener('fetch', (e) => {
       return hit || net;
     }));
   }
+});
+
+// ---------------------------------------------------------------- chat notifications
+// Sent by the Supabase "push" function when a family member writes; shown even when the app is closed.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (er) { d = { body: e.data ? e.data.text() : '' }; }
+  const scope = self.registration.scope;
+  const url = new URL(d.url || 'app/Chat.dc.html', scope).href;
+  e.waitUntil(self.registration.showNotification(d.title || '枝叶', {
+    body: d.body || '',
+    tag: d.tag || 'zy-chat',
+    renotify: true,
+    icon: scope + 'assets/icons/zy-icon-192.png',
+    badge: scope + 'assets/icons/zy-icon-192.png',
+    data: { url: url },
+  }));
+});
+// Tapping a notification opens that chat (in the open app if there is one).
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || new URL('app/Chat.dc.html', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const w = list.find((c) => 'focus' in c);
+    if (w) return w.focus().then((f) => ((f || w).navigate ? (f || w).navigate(url) : null)).catch(() => self.clients.openWindow(url));
+    return self.clients.openWindow(url);
+  }));
 });

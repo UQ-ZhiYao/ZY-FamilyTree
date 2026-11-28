@@ -36,7 +36,7 @@ Without Supabase settings, the site still runs with a **demo family** that is st
 
 The database creates the keys, they are unique, and they never change, even if a name or surname is edited.
 Each key also has an internal UUID primary key. People are grouped into their surname line automatically from the **surname** field.
-The keys appear on the Profile and Family members pages and in the star chart's person panel.
+The keys are internal; the app does not show them.
 
 ## 1. Create the Supabase project (about 5 minutes)
 
@@ -101,6 +101,47 @@ The app is called **Zenith Yield** on the home screen and uses the site's logo. 
 - **iPhone / iPad (Safari)**: Share → **Add to Home Screen**.
 
 The app opens full‑screen with a bottom tab bar. The service worker caches the app's own files and never caches family data.
+
+## 6. Phone notifications for chat (optional, about 10 minutes)
+
+When someone writes in a chat, everyone who should see it gets a notification on their phone, even when the app is closed. Tapping it opens that chat.
+The family group notifies the whole family. A surname line's group notifies that line, and a one‑to‑one chat notifies the other person. The sender is never notified.
+
+**Who can receive them**
+- iPhone and iPad: iOS / iPadOS **16.4 or later**, with the app **added to the Home Screen** (Safari → Share → Add to Home Screen) and opened from there.
+- Android and computers: Chrome, Edge or Firefox.
+
+Each person turns them on in **我的 → 设置 → 消息通知**, or taps **开启** on the chat page. Signing out stops notifications on that phone.
+
+**One‑time setup in Supabase**
+
+1. **Database.** Run [`supabase/schema.sql`](supabase/schema.sql) again in the SQL Editor. This adds the `push_subs` and `zy_settings` tables and the message hook.
+2. **Keys.** You need a notification key pair (VAPID) and a random secret.
+   To make the key pair, run `npx web-push generate-vapid-keys` on any computer with Node.js. Any long random text works as the secret.
+3. **Server function.** Open **Edge Functions → Deploy a new function → Via editor**.
+   - Name it `push` and paste [`supabase/functions/push/index.ts`](supabase/functions/push/index.ts).
+   - After deploying, open the function's **Details** and turn **Verify JWT** off. The database calls it with the secret instead.
+4. **Secrets.** In **Edge Functions → Secrets**, add:
+
+   | Name | Value |
+   |---|---|
+   | `VAPID_PUBLIC_KEY` | the public key |
+   | `VAPID_PRIVATE_KEY` | the private key (keep it secret) |
+   | `VAPID_SUBJECT` | `mailto:` followed by your email |
+   | `PUSH_HOOK_SECRET` | the random secret |
+
+5. **Connect the database to the function.** In the SQL Editor, replace the three values and run:
+
+```sql
+insert into public.zy_settings (key, value) values
+  ('vapid_public', '<VAPID public key>'),
+  ('push_url',     'https://<project-ref>.supabase.co/functions/v1/push'),
+  ('push_secret',  '<the same random secret>')
+on conflict (key) do update set value = excluded.value;
+```
+
+To check that it works, turn notifications on in the app and press **试一下** to see a test notification. Then ask someone to send you a message while the app is closed.
+**Edge Functions → push → Logs** shows each send. To pause notifications for everyone, delete the `push_url` row.
 
 ## Database overview (`supabase/schema.sql`)
 

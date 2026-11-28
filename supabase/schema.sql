@@ -221,11 +221,12 @@ begin
 end $$;
 
 -- The surname lines (clans) the signed-in account belongs to in one family space.
-create or replace function public.zy_my_clans(fid uuid)
+-- Which surname-line group chats an account belongs to (used for chat access and for notifications).
+create or replace function public.zy_clans_for(fid uuid, uid uuid)
 returns uuid[] language plpgsql stable security definer set search_path = public as $$
-declare uid uuid := auth.uid(); me uuid; inv uuid; out uuid[];
+declare me uuid; inv uuid; out uuid[];
 begin
-  if not public.zy_is_member(fid) then return '{}'; end if;
+  if uid is null or not exists (select 1 from public.family_users where family_id = fid and user_id = uid) then return '{}'; end if;
   select id into me from public.members where family_id = fid and user_id = uid;
   if me is null then
     select clan_id into inv from public.family_users where family_id = fid and user_id = uid;
@@ -235,6 +236,14 @@ begin
   select array_agg(distinct m.clan_id) into out from public.members m
     where m.id = any (public.zy_line_members(fid, me)) and m.clan_id is not null;
   return coalesce(out, '{}');
+end $$;
+revoke execute on function public.zy_clans_for(uuid, uuid) from public, anon, authenticated;
+
+create or replace function public.zy_my_clans(fid uuid)
+returns uuid[] language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.zy_is_member(fid) then return '{}'; end if;
+  return public.zy_clans_for(fid, auth.uid());
 end $$;
 
 -- Invitation codes for "my" surname lines: e.g. NG (father's side) and SIAH (mother's side).
@@ -483,6 +492,92 @@ create policy zy_media_change on storage.objects for update to authenticated
 drop policy if exists zy_media_remove on storage.objects;
 create policy zy_media_remove on storage.objects for delete to authenticated
   using (bucket_id = 'family-media' and public.zy_is_member(((storage.foldername(name))[1])::uuid));
+
+-- ---------------------------------------------------------------- phone notifications (Web Push)
+-- Each phone / browser that turned on notifications. Only the server function reads this table.
+create table if not exists public.push_subs (
+  endpoint    text primary key,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  p256dh      text not null,
+  auth        text not null,
+  ua          text not null default '',
+  created_at  timestamptz not null default now()
+);
+create index if not exists push_subs_user on public.push_subs (user_id);
+alter table public.push_subs enable row level security;   -- no policies: reached only through the functions below
+
+-- Settings only the server reads (notification keys and the address of the "push" server function).
+create table if not exists public.zy_settings (
+  key   text primary key,
+  value text not null default ''
+);
+alter table public.zy_settings enable row level security;  -- no policies: never readable from the app
+
+-- The public half of the notification key (safe to share); '' until notifications are set up.
+create or replace function public.zy_push_key()
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select value from public.zy_settings where key = 'vapid_public'), '')
+$$;
+
+-- This phone wants notifications for the signed-in account (a phone moves to whoever signs in on it).
+create or replace function public.zy_push_save(p_endpoint text, p_p256dh text, p_auth text, p_ua text default '')
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  if coalesce(p_endpoint, '') = '' or coalesce(p_p256dh, '') = '' or coalesce(p_auth, '') = '' then raise exception 'Missing details'; end if;
+  insert into public.push_subs (endpoint, user_id, p256dh, auth, ua) values (p_endpoint, auth.uid(), p_p256dh, p_auth, left(coalesce(p_ua, ''), 300))
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, ua = excluded.ua, created_at = now();
+end $$;
+
+-- Stop notifications on this phone (turned off, or signing out).
+create or replace function public.zy_push_drop(p_endpoint text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.push_subs where endpoint = p_endpoint and user_id = auth.uid()
+$$;
+
+-- Who should hear about a message: the family room = everyone in the family; a surname line's group = that line's
+-- big family; a one-to-one room = the other person. Never the sender. Called by the server function only.
+create or replace function public.zy_push_targets(p_msg uuid)
+returns table (endpoint text, p256dh text, auth text) language sql stable security definer set search_path = public as $$
+  with m as (select * from public.messages where id = p_msg),
+  who as (
+    select fu.user_id from m join public.family_users fu on fu.family_id = m.family_id
+    where fu.user_id is distinct from m.sender
+      and (m.room = 'family'
+        or (m.room like 'dm:%' and position(fu.user_id::text in m.room) > 0)
+        or (m.room like 'clan:%' and substr(m.room, 6)::uuid = any (public.zy_clans_for(m.family_id, fu.user_id))))
+  )
+  select s.endpoint, s.p256dh, s.auth from public.push_subs s where s.user_id in (select user_id from who)
+$$;
+revoke execute on function public.zy_push_targets(uuid) from public, anon, authenticated;
+grant execute on function public.zy_push_key() to anon, authenticated;
+grant execute on function public.zy_push_save(text, text, text, text), public.zy_push_drop(text) to authenticated;
+
+-- Every new chat message asks the "push" server function to notify the right phones.
+-- It does nothing until notifications are set up (see README), and it never blocks sending a message.
+do $$ begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_net') then
+    create extension if not exists pg_net with schema extensions;
+  end if;
+end $$;
+create or replace function public.zy_push_hook()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare u text; s text;
+begin
+  select value into u from public.zy_settings where key = 'push_url';
+  select value into s from public.zy_settings where key = 'push_secret';
+  if coalesce(u, '') = '' then return new; end if;
+  perform net.http_post(
+    url := u,
+    body := jsonb_build_object('message_id', new.id),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-zy-hook', coalesce(s, ''))
+  );
+  return new;
+exception when others then
+  return new;
+end $$;
+drop trigger if exists zy_push_hook on public.messages;
+create trigger zy_push_hook after insert on public.messages for each row execute function public.zy_push_hook();
 
 -- ---------------------------------------------------------------- live updates
 -- Other family members' changes appear without reloading the page.
