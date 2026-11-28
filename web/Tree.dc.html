@@ -231,7 +231,6 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </sc-for>
 <div class="tv-seg tv-ui" role="group"><a href="Circle.dc.html" data-zy-view="1">{{t.circle}}</a><a href="Tree.dc.html" data-zy-view="1" aria-current="page" class="on">{{t.tree}}</a></div>
 <div class="tv-ctl tv-ui">
-<div class="tv-box"><button type="button" onClick="{{zout}}" aria-label="-">−</button><span class="tv-pct">{{pct}}</span><button type="button" onClick="{{zin}}" aria-label="+">+</button><button type="button" class="tv-w" onClick="{{zfit}}">{{t.fit}}</button></div>
 <div class="tv-box"><button type="button" class="{{patCls}}" onClick="{{pickPat}}" aria-pressed="{{patAria}}"><i></i>{{t.pat}}</button><button type="button" class="{{matCls}}" onClick="{{pickMat}}" aria-pressed="{{matAria}}"><i></i>{{t.mat}}</button></div>
 <div class="tv-box"><button type="button" class="tv-w tv-all" onClick="{{toggleAll}}">{{allTxt}}</button><span class="tv-cnt">{{count}}</span></div>
 </div>
@@ -259,6 +258,17 @@ class Component extends DCLogic {
     this._zyStop();
   }
   componentDidMount() {
+    if (!this._zyReclick) {
+      this._zyReclick = (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[aria-current="page"]') : null;
+        if (!a || !(a.closest('.tabbar') || a.classList.contains('tab'))) return;
+        if (!/^(Circle|Tree)\.dc\.html/.test(a.getAttribute('href') || '')) return;
+        e.preventDefault(); e.stopPropagation();
+        try { window.scrollTo(0, 0); } catch (er) {}
+        if (this._zfit) this._zfit();
+      };
+      document.addEventListener('click', this._zyReclick, true);
+    }
     this._loadTheme();
     this._zyPWA();
     this._zyBar();
@@ -1058,7 +1068,7 @@ class Component extends DCLogic {
         this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1 });
       },
       zin: () => zoomAt(1.2, vw / 2, vh / 2), zout: () => zoomAt(1 / 1.2, vw / 2, vh / 2),
-      zfit: () => { const f2 = fit(); tv.x = f2.x; tv.y = f2.y; tv.s = f2.s; apply(); },
+      zfit: (this._zfit = () => { const f2 = fit(); tv.x = f2.x; tv.y = f2.y; tv.s = f2.s; apply(); }),
       onWheel: (e) => { if (e.preventDefault) e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); },
       onDown: (e) => {
         if (e.target && e.target.closest && e.target.closest('.tv-ui')) return;
