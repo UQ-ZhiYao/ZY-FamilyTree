@@ -700,7 +700,7 @@ class Component extends DCLogic {
   renderVals() {
     this._zyBoot();
     const st = this.state || {};
-    const key = [st.theme, st.lang, st.sel, st.filter, st.fam, st.mode, st.hover, st.expand, st.center, st.phase, st.spin, st.titleFrom, window.ZY ? window.ZY.rev : 0, st.zyAvT || 0, st.legend ? 1 : 0].join('|');
+    const key = [st.theme, st.lang, st.sel, st.filter, st.fam, st.mode, st.hover, st.expand, st.center, st.lineFrom || '', st.phase, st.spin, st.titleFrom, window.ZY ? window.ZY.rev : 0, st.zyAvT || 0, st.legend ? 1 : 0].join('|');
     if (this._mk !== key || !this._mv) {
       let v = this._rv();
       if (st.lang === 'en') v = this._zyI18n(v, 0);
@@ -1427,7 +1427,7 @@ class Component extends DCLogic {
     const fatherOf = (id) => parentsOf(id).filter((x) => sexOf(x) === 'm')[0] || null;
     const motherOf = (id) => parentsOf(id).filter((x) => sexOf(x) === 'f')[0] || null;
     const patriTop = (id) => { let x = id; let g = 0; while (fatherOf(x) && g++ < 30) x = fatherOf(x); return x; };
-    const LTOP = patriTop(ME);
+    const LTOP = patriTop(BASE[this.state.lineFrom] ? this.state.lineFrom : ME);
     const inLin = (id) => patriTop(id) === LTOP;
     // 外姓：本宗女儿的后代（例如姑姑、姐姐的孩子），以及他们的配偶
     const outerMemo = {};
@@ -2024,7 +2024,7 @@ class Component extends DCLogic {
       const oldCache = this._bgCache || {};
       this._bgCache = {};
       specs.forEach((sp) => {
-        const key = sp.who + '|' + ME + '|' + ZD.rev + '|' + (ZD.en ? 'en' : 'zh') + '|' + (window.__zyAvT || 0);
+        const key = sp.kind + '|' + sp.who + '|' + ME + '|' + ZD.rev + '|' + (ZD.en ? 'en' : 'zh') + '|' + (window.__zyAvT || 0);
         let r = oldCache[key] || this._bgCache[key];
         if (r) this._bgCache[key] = r;
         if (!r) {
@@ -2032,7 +2032,7 @@ class Component extends DCLogic {
           sh._inner = true;
           sh.moved = false;
           sh.props = this.props;
-          sh.state = Object.assign({}, this.state, { lang: 'zh', center: sp.who, titleFrom: ME, mode: 'up', expand: null, sel: null, hover: null, filter: 'all', fam: false });
+          sh.state = Object.assign({}, this.state, { lang: 'zh', center: sp.kind === 'mother' ? ME : sp.who, lineFrom: sp.kind === 'mother' ? sp.who : null, titleFrom: ME, mode: 'up', expand: null, sel: null, hover: null, filter: 'all', fam: false });
           sh.setState = () => {};
           try { r = sh.renderVals(); if (r) r.__fit = sh.fitR; } catch (err) { r = null; }
           this._bgCache[key] = r;
@@ -2074,21 +2074,26 @@ class Component extends DCLogic {
           ring: pink ? 'var(--z73)' : 'var(--z74)', fill: pink ? 'var(--z75)' : 'var(--z76)',
           comet: pink ? 'var(--z8)' : 'var(--z77)', thr: pink ? 'var(--z78)' : 'var(--z79)',
           lc: pink ? 'var(--z80)' : 'var(--z81)', glow: pink ? 'var(--z60)' : 'var(--z82)', fs: far ? 13 : 15,
-          open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.moved) { this.moved = false; return; } recenter(sp.who); }
+          open: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.moved) { this.moved = false; return; } if (sp.kind === 'mother') recenterLine(ME, sp.who); else recenter(sp.who); }
         });
       });
     }
     if (!this._inner) { this.fitW = ext.w; this.fitH = ext.h; }
-    const mainLabel = SURNAME[LTOP] ? SURNAME[LTOP] + (ZD.en ? ' family · ' : '氏 · ') + '本宗' : (LTOP === ME ? (ME === 'me' ? '我的小家庭' : BASE[ME].title + '的小家庭') : BASE[LTOP].title + '家 · 本宗');
+    const LINE = !!BASE[this.state.lineFrom];
+    const lineName = (SURNAME[LTOP] ? SURNAME[LTOP] + (ZD.en ? ' family · ' : '氏 · ') : '') + '外家';
+    const mainLabel = LINE ? lineName : SURNAME[LTOP] ? SURNAME[LTOP] + (ZD.en ? ' family · ' : '氏 · ') + '本宗' : (LTOP === ME ? (ME === 'me' ? '我的小家庭' : BASE[ME].title + '的小家庭') : BASE[LTOP].title + '家 · 本宗');
+    const recenterLine = (id, line) => {
+      this.setState({ center: id, lineFrom: line, sel: null, hover: null, expand: null, mode: 'up', tx: 0, ty: 0, phase: 1 - phase }, () => this.setState({ sc: this.fitScale() }));
+    };
     const recenter = (id) => {
-      this.setState({ center: id, sel: null, hover: null, expand: null, mode: 'up', tx: 0, ty: 0, phase: 1 - phase }, () => this.setState({ sc: this.fitScale() }));
+      this.setState({ center: id, lineFrom: null, sel: null, hover: null, expand: null, mode: 'up', tx: 0, ty: 0, phase: 1 - phase }, () => this.setState({ sc: this.fitScale() }));
     };
     return {
       t: ((this.state || {}).lang === 'en' ? {edit: "Edit profile", addRel: "Add a relative", legend: "Line guide"} : {edit: "编辑资料", addRel: "添加 TA 的家人", legend: "连线说明"}),
       legendOn: !!this.state.legend, legendAria: this.state.legend ? 'true' : 'false', toggleLegend: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ legend: !this.state.legend }); },
       isUp: isUp, isDown: !isUp, panels: open,
       upA: isUp && !phase, upB: isUp && !!phase, downA: !isUp && !phase, downB: !isUp && !!phase,
-      notMe: ME !== 'me', centerName: DB[ME].title, famLabel: ME === 'me' ? '我的小家庭' : 'TA的小家庭',
+      notMe: ME !== 'me' || LINE, centerName: LINE ? lineName : DB[ME].title, famLabel: ME === 'me' ? '我的小家庭' : 'TA的小家庭',
       recenter: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.state.sel && DB[this.state.sel]) recenter(this.state.sel); },
       backToMe: (e) => { if (e && e.stopPropagation) e.stopPropagation(); recenter('me'); },
       bgs: bgs, mainLabel: mainLabel, mainLX: Math.round(Sm / 2), mainLY: 24,
