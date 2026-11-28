@@ -301,7 +301,7 @@
           var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: r[0].join_code }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
           r[1].forEach(function (row) { d.people[row.id] = fromRow(row); });
           r[2].forEach(function (cl) { d.clans[cl.id] = { id: cl.id, key: cl.clan_key, surname: cl.surname }; });
-          d.photos = r[3].map(function (ph) { return { id: ph.id, key: ph.photo_key, path: ph.path, title: ph.title, album: ph.album, date: ph.taken_on, tags: ph.tags || [], at: ph.created_at }; });
+          d.photos = r[3].map(function (ph) { return { id: ph.id, key: ph.photo_key, path: ph.path, title: ph.title, album: ph.album, date: ph.taken_on, tags: ph.tags || [], at: ph.created_at, by: ph.uploaded_by || '' }; });
           d.log = r[4].map(function (g) { return { at: g.at, by: g.by_name, what: g.what }; });
           d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at }; });
           d.messages = (r[6] || []).map(fromMsg).reverse();
@@ -407,6 +407,8 @@
       return path;
     });
   }
+  // Small preview next to each photo (photo.jpg -> photo_t.jpg), used by the photo grid so it never holds full-size images.
+  function thumbPath(path) { return path ? String(path).replace(/\.jpg$/i, '') + '_t.jpg' : ''; }
   function removeFile(path) {
     if (!path) return Promise.resolve();
     delete urlCache[path];
@@ -873,15 +875,36 @@
       var id = mode() === 'cloud' ? uuid() : 'ph_' + code('', 10).toLowerCase();
       return resize(file, 1600, 0.82).then(function (blob) {
         return upload(fid + '/photos/' + id + '.jpg', blob).then(function (path) {
-          return run(function (d) {
+          // preview for the photo grid (cloud only; best effort)
+          var thumb = mode() === 'cloud' ? resize(file, 360, 0.78).then(function (b) { return upload(thumbPath(path), b); }).catch(function () {}) : Promise.resolve();
+          return thumb.then(function () { return run(function (d) {
             d.photos = d.photos || [];
-            d.photos.unshift({ id: id, path: path, title: meta.title || '', album: meta.album || '', date: meta.date || now().slice(0, 10), tags: meta.tags || [], at: now() });
+            d.photos.unshift({ id: id, path: path, title: meta.title || '', album: meta.album || '', date: meta.date || now().slice(0, 10), tags: meta.tags || [], at: now(), by: (state.user && state.user.id) || '' });
             return id;
           }, function () {
             return q(sb.from('photos').insert({ id: id, family_id: fid, path: path, title: meta.title || '', album: meta.album || '', taken_on: meta.date || now().slice(0, 10), tags: meta.tags || [], uploaded_by: state.user.id })).then(function () { return id; });
-          }, 'Add photo ' + (meta.title || ''));
+          }, 'Add photo ' + (meta.title || '')); });
         });
       });
+    },
+    // A small preview link for the photo grid ('' when there is none yet).
+    thumbURL: function (path) {
+      if (!path || mode() !== 'cloud') return Promise.resolve('');
+      return ZY.imageURL(thumbPath(path));
+    },
+    thumbURLNow: function (path) { return path && mode() === 'cloud' ? ZY.imageURLNow(thumbPath(path)) : ''; },
+    // Older photos have no preview yet: make one from the full photo once (any family member may).
+    makeThumb: function (path) {
+      if (!path || mode() !== 'cloud') return Promise.resolve('');
+      var tp = thumbPath(path);
+      delete urlCache[tp];
+      return ZY.imageURL(path).then(function (u) {
+        if (!u) return '';
+        return fetch(u).then(function (r) { if (!r.ok) throw new Error('fetch'); return r.blob(); })
+          .then(function (b) { return resize(b, 360, 0.78); })
+          .then(function (b) { return upload(tp, b); })
+          .then(function () { delete urlCache[tp]; return ZY.imageURL(tp); });
+      }).catch(function () { return ''; });
     },
     updatePhoto: function (id, f) {
       return run(function (d) { d.photos.forEach(function (ph) { if (ph.id === id) ['title', 'album', 'date', 'tags'].forEach(function (k) { if (f[k] !== undefined) ph[k] = f[k]; }); }); },
@@ -891,7 +914,7 @@
     deletePhoto: function (id) {
       var ph = ((state.data && state.data.photos) || []).filter(function (x) { return x.id === id; })[0];
       return run(function (d) { d.photos = d.photos.filter(function (x) { return x.id !== id; }); }, function () { return q(sb.from('photos').delete().eq('id', id)); }, 'Delete photo ' + ((ph && ph.title) || ''))
-        .then(function (r) { if (ph && ph.path) removeFile(ph.path); return r; });
+        .then(function (r) { if (ph && ph.path) { removeFile(ph.path); removeFile(thumbPath(ph.path)); } return r; });
     },
     setAvatar: function (personId, file) {
       var old = (ZY.person(personId) || {}).avatar;

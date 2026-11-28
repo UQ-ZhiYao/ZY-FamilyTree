@@ -175,16 +175,112 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 @media (max-width:640px){.u-ov{align-items:flex-end;padding:0}.u-sheet{border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}}
 .zy-d,.zy-l{--u-card:var(--z10);--u-bd:var(--z11);--u-text:var(--z9);--u-muted:var(--z17);--u-in:var(--z15)}
 
-.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
-.acell{position:relative;aspect-ratio:1/1;border:none;padding:0;margin:0;border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:inherit}
-.acell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.acap{font-size:12px;padding:0 8px;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vimg{border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:200px;max-height:62vh}
-.vimg img{width:100%;max-height:62vh;object-fit:contain;display:block}
+/* ---------- library: an edge-to-edge grid like the iPhone Photos app ---------- */
+.pmain{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:18px 0 120px;display:flex;flex-direction:column;gap:12px}
+.ph-head,.achips,.ph-msg,.ph-empty{margin-left:24px;margin-right:24px}
+.ph-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ph-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ph-tt h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px}
+.ph-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px;color:var(--u-muted);font-weight:600}
+.ph-rg{color:var(--u-text);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.ph-sub i{font-style:normal}
+.ph-sub i{display:none}
+.ph-rg:empty{display:none}
+.ph-rg:empty+i{display:inline}
+.ph-head{position:sticky;top:92px;z-index:20;margin-top:-6px;padding:6px 24px 10px;margin-left:0 !important;margin-right:0 !important;background:color-mix(in srgb,var(--z8) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ph-act{display:flex;align-items:center;gap:10px}
+.ph-zoom{display:flex;border-radius:999px;background:color-mix(in srgb,var(--u-text) 8%,transparent);padding:3px}
+.ph-zoom button{width:38px;height:34px;border:none;background:transparent;color:var(--u-text);font:inherit;font-size:20px;font-weight:600;border-radius:999px;cursor:pointer}
+.ph-zoom button:hover:not(:disabled){background:color-mix(in srgb,var(--u-text) 10%,transparent)}
+.ph-zoom button:disabled{opacity:.3;cursor:default}
+.achips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.achips::-webkit-scrollbar{display:none}
+.achips .u-chip{flex:none;white-space:nowrap}
+.ph-empty{display:flex;flex-direction:column;align-items:center;gap:12px;border:2px dashed var(--z15);border-radius:18px;background:transparent;color:var(--u-muted);font:inherit;font-size:15px;padding:56px 20px;cursor:pointer}
+.ph-lib{position:relative}
+.ph-lib.za .ph-grid{animation:phZa .24s ease}
+.ph-lib.zb .ph-grid{animation:phZb .24s ease}
+@keyframes phZa{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes phZb{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
+.ph-grid{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:2px}
+.ph-lib.dense .ph-grid{gap:1px}
+.ph-c{position:relative;aspect-ratio:1/1;border:none;padding:0;margin:0;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;justify-content:flex-start;font:inherit;color:#FFFFFF;-webkit-tap-highlight-color:transparent;content-visibility:auto;contain-intrinsic-size:120px}
+.ph-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none}
+.ph-c:hover img{filter:brightness(1.06)}
+.ph-c:active img{filter:brightness(.85)}
+.ph-cap{position:relative;padding:6px 8px;font-size:12px;font-weight:700;line-height:1.25;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ph-lib.dense .ph-cap{display:none}
+.ph-msg{align-self:flex-start}
+@media (max-width:699px){
+.ph-head{top:0;margin-top:calc(-14px - env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.pmain{padding:calc(14px + env(safe-area-inset-top)) 0 110px !important;gap:10px}
+.achips,.ph-msg,.ph-empty{margin:0 16px}
+.ph-tt h1{font-size:32px}
+.ph-grid{gap:2px}
+.ph-lib.dense .ph-grid{gap:1px}
+}
+/* ---------- viewer ---------- */
+html.zy-pv,html.zy-pv body{overflow:hidden}
+html.zy-pv .tabbar{display:none !important}
+.pv{--pvbg:1;--pvc:0,0,0;--pvt:#FFFFFF;--pvbar:rgba(0,0,0,.55);position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:rgba(var(--pvc),var(--pvbg));color:var(--pvt);-webkit-user-select:none;user-select:none}
+.zy-l .pv{--pvc:255,255,255;--pvt:#111111;--pvbar:rgba(255,255,255,.72)}
+.pv.bare{--pvc:0,0,0;--pvt:#FFFFFF}
+.pv-top,.pv-bar{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;transition:opacity .2s ease,transform .2s ease;background:var(--pvbar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pv-top{top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:6px}
+.pv-bar{bottom:0;padding:8px 18px calc(8px + env(safe-area-inset-bottom));justify-content:space-between}
+.pv.bare .pv-top,.pv.bare .pv-bar,.pv.bare .pv-nav{opacity:0;pointer-events:none}
+.pv-when{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
+.pv-when b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pv-when span{font-size:12px;opacity:.7}
+.pv-ic{width:44px;height:44px;border:none;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;flex:none}
+.pv-ic:hover:not(:disabled){background:rgba(127,127,127,.18)}
+.pv-ic:disabled{opacity:.3;cursor:default}
+.pv-ic.on{color:#3B82F6}
+.pv-back{color:#3B82F6}
+.pv-txt{border:none;background:transparent;color:#3B82F6;font:inherit;font-size:16px;font-weight:600;padding:8px 12px;cursor:pointer;flex:none}
+.pv-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;transition:bottom .28s ease,right .28s ease}
+.pv-track{display:flex;width:100%;height:100%;will-change:transform}
+.pv-slide{flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv-img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;-webkit-user-drag:none;pointer-events:none}
+.pv-ph{width:min(70vw,420px);aspect-ratio:1/1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#FFFFFF;font-weight:700;font-size:18px;text-align:center;padding:20px;box-sizing:border-box;transform-origin:center center}
+.pv-nav{position:absolute;top:50%;margin-top:-24px;z-index:2;width:48px;height:48px;border-radius:50%;border:none;background:rgba(127,127,127,.28);color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .2s ease;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pv-nav:hover{background:rgba(127,127,127,.45)}
+.pv-prev{left:16px}
+.pv-next{right:16px}
+@media (hover:none){.pv-nav{display:none}}
+.pv-ask{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--pvbar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(0,0,0,.3);white-space:nowrap;font-size:14px}
+.pv-del{border:none;border-radius:10px;background:#E5484D;color:#FFFFFF;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer}
+.pv-cancel{border:none;border-radius:10px;background:rgba(127,127,127,.22);color:inherit;font:inherit;padding:8px 14px;cursor:pointer}
+/* details panel (the ⓘ button) */
+.pv-info{position:absolute;z-index:3;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));height:min(56vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:10px 20px 20px;display:flex;flex-direction:column;gap:16px;background:var(--u-card,#1B2030);color:var(--u-text);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:piUp .28s cubic-bezier(.2,.8,.3,1);-webkit-user-select:text;user-select:text}
+@keyframes piUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pv.with-info .pv-stage{bottom:calc(min(56vh,520px) + 60px + env(safe-area-inset-bottom))}
+.pv-grab{align-self:center;width:40px;height:5px;border-radius:3px;background:rgba(127,127,127,.4);flex:none}
+.pi-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pi-title b{font-size:20px;font-weight:800;word-break:break-word}
+.pi-title b.pi-add{color:var(--u-muted);font-weight:600}
+.pv-link{flex:none;border:none;background:transparent;color:#3B82F6;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px 0}
+.pi-rows{display:flex;flex-direction:column;border-radius:14px;background:color-mix(in srgb,var(--u-text) 6%,transparent);padding:2px 14px}
+.pi-r{display:flex;justify-content:space-between;gap:16px;padding:11px 0;font-size:15px}
+.pi-r+.pi-r{border-top:1px solid color-mix(in srgb,var(--u-text) 8%,transparent)}
+.pi-k{color:var(--u-muted);font-size:13px;font-weight:600;flex:none}
+.pi-r .pi-k{font-size:15px;font-weight:400}
+.pi-v{text-align:right;word-break:break-word}
+.pi-sec{display:flex;flex-direction:column;gap:8px}
+.pi-people{display:flex;flex-wrap:wrap;gap:8px}
+.pi-p{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:color-mix(in srgb,var(--u-text) 7%,transparent);color:inherit;text-decoration:none;font-size:14px}
+.pi-av{width:28px;height:28px;border-radius:50%;background:var(--z3);color:var(--z1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+@media (min-width:900px){
+.pv-info{left:auto;top:calc(60px + env(safe-area-inset-top));bottom:calc(60px + env(safe-area-inset-bottom));right:0;width:380px;height:auto;border-radius:20px 0 0 20px;animation:piIn .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes piIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.pv.with-info .pv-stage{bottom:0;right:380px}
+.pv-grab{display:none}
+.pv-bar{justify-content:center;gap:56px}
+}
+/* upload sheet */
 .upick{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 16px;border:2px dashed var(--z15);border-radius:16px;text-align:center;cursor:pointer}
 .uthumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .uthumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover}
-@media (max-width:640px){.agrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.acell{border-radius:4px}.pmain{padding:calc(16px + env(safe-area-inset-top)) 12px 110px !important}}
 html:has(.zy-d),html:has(.zy-d) body{background:#0B1532}
 html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </style>
@@ -214,47 +310,74 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </div>
 </header>
 
-<main class="pmain" style="width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box; padding: 22px 20px 120px; display: flex; flex-direction: column; gap: 14px">
-<div class="u-top">
-<h1>{{t.title}} <small>{{raw.count}}</small></h1>
+<main class="pmain">
+<div class="ph-head">
+<div class="ph-tt"><h1>{{t.title}}</h1><span class="ph-sub"><b class="ph-rg">{{raw.range}}</b><i>{{raw.sub}}</i></span></div>
+<div class="ph-act">
+<sc-if value="{{raw.hasPhotos}}" hint-placeholder-val="{{true}}"><div class="ph-zoom" role="group" aria-label="{{t.pinchHint}}"><button type="button" onClick="{{zoomOut}}" disabled="{{raw.minZoom}}" aria-label="{{t.zoomOut}}" title="{{t.zoomOut}}">−</button><button type="button" onClick="{{zoomIn}}" disabled="{{raw.maxZoom}}" aria-label="{{t.zoomIn}}" title="{{t.zoomIn}}">+</button></div></sc-if>
 <button type="button" class="u-plus" onClick="{{openUp}}" aria-label="{{t.drop}}" title="{{t.drop}}">+</button>
 </div>
+</div>
 <sc-if value="{{hasChips}}" hint-placeholder-val="{{true}}">
-<div role="group" aria-label="{{t.album}}" class="u-row achips" style="gap: 8px">
+<div role="group" aria-label="{{t.album}}" class="achips">
 <sc-for list="{{opts.chips}}" as="al" hint-placeholder-count="4"><button type="button" class="{{al.cls}}" onClick="{{al.pick}}" aria-pressed="{{al.on}}">{{al.name}} · {{al.n}}</button></sc-for>
 </div>
 </sc-if>
-<sc-if value="{{raw.msg}}" hint-placeholder-val="{{false}}"><span class="{{raw.msgCls}}" role="status">{{raw.msg}}</span></sc-if>
+<sc-if value="{{raw.msg}}" hint-placeholder-val="{{false}}"><span class="{{raw.msgCls}} ph-msg" role="status">{{raw.msg}}</span></sc-if>
 <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
-<button type="button" onClick="{{openUp}}" style="border: 2px dashed var(--z15); border-radius: 18px; background: transparent; color: var(--u-muted); font: inherit; font-size: 15px; padding: 48px 20px; cursor: pointer">{{t.empty}}</button>
+<button type="button" class="ph-empty" onClick="{{openUp}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg><span>{{t.empty}}</span></button>
 </sc-if>
-<div class="agrid">
-<sc-for list="{{cards}}" as="ph" hint-placeholder-count="12">
-<button type="button" class="acell" onClick="{{ph.open}}" aria-label="{{ph.title}}" style="background: {{ph.tint}}; color: {{ph.ink}}">
-<sc-if value="{{ph.url}}" hint-placeholder-val="{{false}}"><img src="{{ph.url}}" alt="" loading="lazy"></sc-if>
-<sc-if value="{{ph.noUrl}}" hint-placeholder-val="{{true}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg><span class="acap">{{ph.title}}</span></sc-if>
+<div class="{{raw.libCls}}" ref="{{libRef}}" style="--cols: {{raw.cols}}">
+<div class="ph-grid">
+<sc-for list="{{items}}" as="ph" hint-placeholder-count="12">
+<button type="button" class="ph-c" data-i="{{ph.i}}" data-d="{{ph.dd}}" onClick="{{ph.open}}" aria-label="{{ph.title}}" style="background: {{ph.bg}}">
+<sc-if value="{{ph.url}}" hint-placeholder-val="{{false}}"><img src="{{ph.url}}" alt="" loading="lazy" decoding="async" draggable="false"></sc-if>
+<sc-if value="{{ph.noUrl}}" hint-placeholder-val="{{true}}"><span class="ph-cap">{{ph.title}}</span></sc-if>
 </button>
 </sc-for>
 </div>
+</div>
 
 <sc-if value="{{vwOpen}}" hint-placeholder-val="{{false}}">
-<div class="u-ov" onClick="{{closeView}}">
-<div class="u-sheet wide" role="dialog" aria-modal="true" aria-label="{{raw.vTitle}}" onClick="{{stop}}">
-<div class="u-shh"><h2 style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{raw.vTitle}}</h2><button type="button" class="u-x" onClick="{{closeView}}" aria-label="{{t.close}}">×</button></div>
-<div class="vimg" style="background: var(--z3); color: var(--u-muted)">
-<sc-if value="{{raw.vUrl}}" hint-placeholder-val="{{false}}"><img src="{{raw.vUrl}}" alt="{{raw.vTitle}}"></sc-if>
-<sc-if value="{{raw.vNoUrl}}" hint-placeholder-val="{{true}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg></sc-if>
+<div class="{{raw.pvCls}}" role="dialog" aria-modal="true" aria-label="{{raw.vTitle}}" ref="{{pvRef}}">
+<div class="pv-top">
+<button type="button" class="pv-ic pv-back" onClick="{{closeView}}" aria-label="{{t.back}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="pv-when"><b>{{raw.vDay}}</b><span>{{raw.vSub}}</span></div>
+<button type="button" class="pv-txt" onClick="{{editInfo}}">{{t.edit}}</button>
 </div>
+<div class="pv-stage" ref="{{stageRef}}">
+<div class="pv-track" style="transform: translateX({{raw.trackX}}%)">
+<sc-for list="{{slides}}" as="sl" hint-placeholder-count="3">
+<div class="{{sl.cls}}">
+<sc-if value="{{sl.url}}" hint-placeholder-val="{{false}}"><img class="pv-img" src="{{sl.url}}" alt="{{sl.title}}" draggable="false"></sc-if>
+<sc-if value="{{sl.noUrl}}" hint-placeholder-val="{{true}}"><div class="pv-ph" style="background: {{sl.bg}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg><span>{{sl.title}}</span></div></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{raw.hasPrev}}" hint-placeholder-val="{{false}}"><button type="button" class="pv-nav pv-prev" onClick="{{goPrev}}" aria-label="{{t.prev}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button></sc-if>
+<sc-if value="{{raw.hasNext}}" hint-placeholder-val="{{false}}"><button type="button" class="pv-nav pv-next" onClick="{{goNext}}" aria-label="{{t.next}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-if>
+</div>
+
+<sc-if value="{{raw.infoOpen}}" hint-placeholder-val="{{false}}">
+<div class="pv-info" role="region" aria-label="{{t.info}}">
+<span class="pv-grab" aria-hidden="true"></span>
 <sc-if value="{{raw.vView}}" hint-placeholder-val="{{true}}">
-<span class="u-muted">{{raw.vMeta}}</span>
-<div class="u-row" style="gap: 6px"><sc-for list="{{opts.vTags}}" as="g" hint-placeholder-count="2"><span class="u-tag" style="padding: 4px 10px">{{g.label}}</span></sc-for><sc-if value="{{raw.vNoTags}}" hint-placeholder-val="{{false}}"><span class="u-muted">{{t.untagged}}</span></sc-if></div>
-<sc-if value="{{raw.vCanAv}}" hint-placeholder-val="{{true}}">
-<div class="u-row"><select class="u-in" style="flex: 1 1 180px; width: auto; height: 40px" value="{{raw.avFor}}" onChange="{{setAvFor}}" aria-label="{{t.asAvFor}}"><sc-for list="{{opts.people}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><button type="button" class="u-btn u-sm" onClick="{{useAsAv}}" disabled="{{raw.busy}}">{{t.asAv}}</button></div>
-</sc-if>
-<div class="u-row" style="justify-content: flex-end">
-<sc-if value="{{raw.asking}}" hint-placeholder-val="{{false}}"><span class="u-err">{{t.delQ}}</span><button type="button" class="u-dng u-sm" onClick="{{delYes}}">{{t.del}}</button><button type="button" class="u-btn2 u-sm" onClick="{{delNo}}">{{t.no}}</button></sc-if>
-<sc-if value="{{raw.idle}}" hint-placeholder-val="{{true}}"><button type="button" class="u-btn2 u-sm" onClick="{{delAsk}}" style="color: #D1453B">{{t.del}}</button><button type="button" class="u-btn2 u-sm" onClick="{{startEdit}}">{{t.edit}}</button></sc-if>
+<div class="pi-title"><b class="{{raw.titleCls}}">{{raw.vTitleOrAdd}}</b><button type="button" class="pv-link" onClick="{{startEdit}}">{{t.editInfo}}</button></div>
+<div class="pi-rows">
+<div class="pi-r"><span class="pi-k">{{t.taken}}</span><span class="pi-v">{{raw.vDateLong}}</span></div>
+<sc-if value="{{raw.vAt}}" hint-placeholder-val="{{true}}"><div class="pi-r"><span class="pi-k">{{t.uploadedAt}}</span><span class="pi-v">{{raw.vAt}}</span></div></sc-if>
+<sc-if value="{{raw.vBy}}" hint-placeholder-val="{{true}}"><div class="pi-r"><span class="pi-k">{{t.uploader}}</span><span class="pi-v">{{raw.vBy}}</span></div></sc-if>
+<div class="pi-r"><span class="pi-k">{{t.album}}</span><span class="pi-v">{{raw.vAlbum}}</span></div>
+<sc-if value="{{raw.vDims}}" hint-placeholder-val="{{false}}"><div class="pi-r"><span class="pi-k">{{t.size}}</span><span class="pi-v">{{raw.vDims}}</span></div></sc-if>
 </div>
+<div class="pi-sec"><span class="pi-k">{{t.people}}</span>
+<div class="pi-people"><sc-for list="{{opts.vTags}}" as="g" hint-placeholder-count="2"><a class="pi-p" href="{{g.href}}"><span class="pi-av">{{g.ch}}</span>{{g.label}}</a></sc-for><sc-if value="{{raw.vNoTags}}" hint-placeholder-val="{{false}}"><span class="u-muted">{{t.untagged}}</span></sc-if></div>
+</div>
+<sc-if value="{{raw.vCanAv}}" hint-placeholder-val="{{true}}">
+<div class="pi-sec"><span class="pi-k">{{t.asAv}}</span>
+<div class="u-row"><select class="u-in" style="flex: 1 1 160px; width: auto; height: 40px" value="{{raw.avFor}}" onChange="{{setAvFor}}" aria-label="{{t.asAvFor}}"><sc-for list="{{opts.people}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><button type="button" class="u-btn2 u-sm" onClick="{{useAsAv}}" disabled="{{raw.busy}}">{{t.asAv}}</button></div>
+</div>
+</sc-if>
 </sc-if>
 <sc-if value="{{raw.vEdit}}" hint-placeholder-val="{{false}}">
 <label class="u-label">{{t.ptitle}}<input class="u-in" type="text" value="{{raw.eTitle}}" onInput="{{setETitle}}"></label>
@@ -265,6 +388,16 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </div>
 <div class="u-row" style="justify-content: flex-end"><button type="button" class="u-btn2 u-sm" onClick="{{cancelEdit}}">{{t.no}}</button><button type="button" class="u-btn u-sm" onClick="{{saveEdit}}">{{t.done}}</button></div>
 </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{raw.asking}}" hint-placeholder-val="{{false}}">
+<div class="pv-ask" role="alertdialog" aria-label="{{t.delQ}}"><span>{{t.delQ}}</span><button type="button" class="pv-del" onClick="{{delYes}}">{{t.del}}</button><button type="button" class="pv-cancel" onClick="{{delNo}}">{{t.no}}</button></div>
+</sc-if>
+<div class="pv-bar">
+<button type="button" class="pv-ic" onClick="{{share}}" aria-label="{{raw.shareText}}" title="{{raw.shareText}}" disabled="{{raw.vNoUrl}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"></path><path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"></path></svg></button>
+<button type="button" class="{{raw.infoCls}}" onClick="{{toggleInfo}}" aria-label="{{t.info}}" title="{{t.info}}" aria-expanded="{{raw.infoAria}}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.01"></path></svg></button>
+<button type="button" class="pv-ic" onClick="{{delAsk}}" aria-label="{{t.del}}" title="{{t.del}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>
 </div>
 </div>
 </sc-if>
@@ -579,7 +712,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark', album: '' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Photos", photos: "photos", drop: "Upload photos", pick: "Choose photos", picked: "Selected", pickHint: "Pick several at once if you like. Photos are resized before saving.", ptitle: "Title", ptitlePh: "e.g. New Year dinner", album: "Album", tagWho: "Tag family", all: "All", uploading: "Uploading", uploaded: "Upload complete", failed: "Failed: ", empty: "No photos yet. Tap + at the top right to upload the first one!", edit: "Edit", done: "Save", del: "Delete", delQ: "Delete this photo?", no: "Cancel", addTag: "+ Tag someone", untagged: "Nobody tagged yet", unnamed: "Unnamed", noImage: "Demo photo (no image file)", close: "Close", upBtn: "Upload", needFile: "Please choose a photo first.", asAv: "Use as profile photo", asAvFor: "Profile photo for", avDone: "Profile photo set: ", noImg: "This photo has no image file."} : {title: "照片", photos: "张", drop: "上传照片", pick: "选择照片", picked: "已选择", pickHint: "可以一次选多张，照片会自动缩小后保存。", ptitle: "标题", ptitlePh: "例如：春节团圆饭", album: "相册", tagWho: "标记家人", all: "全部", uploading: "正在上传", uploaded: "上传完成", failed: "失败：", empty: "还没有照片。点右上角的 + 上传第一张吧！", edit: "编辑", done: "保存", del: "删除", delQ: "删除这张照片？", no: "取消", addTag: "+ 标记家人", untagged: "还没有标记家人", unnamed: "未命名", noImage: "示例照片（没有图片文件）", close: "关闭", upBtn: "上传", needFile: "请先选择照片。", asAv: "设为头像", asAvFor: "设为谁的头像", avDone: "已设为头像：", noImg: "这张照片没有图片文件。"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Photos", photos: "photos", drop: "Upload photos", pick: "Choose photos", picked: "Selected", pickHint: "Pick several at once if you like. Photos are resized before saving.", ptitle: "Title", ptitlePh: "e.g. New Year dinner", album: "Album", tagWho: "Tag family", all: "All", uploading: "Uploading", uploaded: "Upload complete", failed: "Failed: ", empty: "No photos yet. Tap + at the top right to upload the first one!", edit: "Edit", done: "Save", del: "Delete", delQ: "Delete this photo?", no: "Cancel", addTag: "+ Tag someone", untagged: "Nobody tagged yet", unnamed: "Unnamed", noImage: "Demo photo (no image file)", close: "Close", upBtn: "Upload", needFile: "Please choose a photo first.", asAv: "Use as profile photo", asAvFor: "Profile photo for", avDone: "Profile photo set: ", noImg: "This photo has no image file.", zoomIn: "Bigger", zoomOut: "Smaller", back: "Back", info: "Details", share: "Share", prev: "Previous", next: "Next", addTitle: "Add a title", taken: "Date", uploadedAt: "Uploaded", uploader: "Uploaded by", people: "People", size: "Image", mp: "MP", someone: "A family member", pinchHint: "Pinch to zoom in and out", editInfo: "Edit details", download: "Download"} : {title: "照片", photos: "张", drop: "上传照片", pick: "选择照片", picked: "已选择", pickHint: "可以一次选多张，照片会自动缩小后保存。", ptitle: "标题", ptitlePh: "例如：春节团圆饭", album: "相册", tagWho: "标记家人", all: "全部", uploading: "正在上传", uploaded: "上传完成", failed: "失败：", empty: "还没有照片。点右上角的 + 上传第一张吧！", edit: "编辑", done: "保存", del: "删除", delQ: "删除这张照片？", no: "取消", addTag: "+ 标记家人", untagged: "还没有标记家人", unnamed: "未命名", noImage: "示例照片（没有图片文件）", close: "关闭", upBtn: "上传", needFile: "请先选择照片。", asAv: "设为头像", asAvFor: "设为谁的头像", avDone: "已设为头像：", noImg: "这张照片没有图片文件。", zoomIn: "放大", zoomOut: "缩小", back: "返回", info: "详细信息", share: "分享", prev: "上一张", next: "下一张", addTitle: "添加标题", taken: "拍摄日期", uploadedAt: "上传时间", uploader: "上传者", people: "照片里的家人", size: "图片", mp: "万像素", someone: "家人", pinchHint: "双指捏合可以放大缩小", editInfo: "编辑资料", download: "下载"});
     const AL = [["节日团聚", "Festivals"], ["婚礼喜事", "Weddings"], ["老照片", "Old photos"], ["旅行", "Travel"], ["日常", "Everyday"]];
     const Z = window.ZY;
     const st = this.state || {};
@@ -590,10 +723,30 @@ class Component extends DCLogic {
     const nameOf = (id) => { const p = Z && Z.person(id); return (p ? this._zyName(p) : '') || t.unnamed; };
     const bump = () => this.setState({ tick: (this.state.tick || 0) + 1 });
     const fail = (er) => this.setState({ busy: false, msg: t.failed + (er && er.message ? er.message : er), msgErr: true, upMsg: t.failed + (er && er.message ? er.message : er) });
+    // ----- links: small previews for the grid, the full photo only when it is opened -----
     if (!this._urls) this._urls = {};
-    photos.forEach((ph) => {
-      if (ph.path && this._urls[ph.path] === undefined && Z) { this._urls[ph.path] = (Z.imageURLNow && Z.imageURLNow(ph.path)) || ''; Z.imageURL(ph.path).then((u) => { this._urls[ph.path] = u; bump(); }); }
-    });
+    if (!this._th) this._th = {};
+    if (!this._dims) this._dims = {};
+    const fullURL = (path) => {
+      if (!path || !Z) return '';
+      if (this._urls[path] === undefined) { this._urls[path] = (Z.imageURLNow && Z.imageURLNow(path)) || ''; Z.imageURL(path).then((u) => { if (u !== this._urls[path]) { this._urls[path] = u; bump(); } }); }
+      return this._urls[path] || '';
+    };
+    const thumbURL = (path) => {
+      if (!path || !Z) return '';
+      if (!Z.thumbURL) return fullURL(path);
+      if (this._th[path] === undefined) {
+        this._th[path] = (Z.thumbURLNow && Z.thumbURLNow(path)) || '';
+        Z.thumbURL(path).then((u) => {
+          if (u) { if (u !== this._th[path]) { this._th[path] = u; bump(); } return; }
+          if (Z.mode !== 'cloud') { this._th[path] = null; bump(); return; }
+          // no preview yet (older photo): make one, show the full photo meanwhile
+          this._th[path] = null; bump();
+          Z.makeThumb(path).then((u2) => { if (u2) { this._th[path] = u2; bump(); } });
+        });
+      }
+      return this._th[path] === null ? fullURL(path) : (this._th[path] || '');
+    };
     const albumsUsed = AL.map((x) => x[0]);
     photos.forEach((ph) => { if (ph.album && albumsUsed.indexOf(ph.album) < 0) albumsUsed.push(ph.album); });
     const optAlbums = albumsUsed.map((a) => ({ v: a, label: albumName(a) }));
@@ -602,60 +755,155 @@ class Component extends DCLogic {
     const withPhotos = albumsUsed.filter((a) => photos.some((p) => p.album === a));
     const chips = [{ v: '', name: t.all, n: photos.length }].concat(withPhotos.map((a) => ({ v: a, name: albumName(a), n: photos.filter((p) => p.album === a).length })))
       .map((c) => ({ name: c.name, n: c.n, on: cur === c.v ? 'true' : 'false', cls: cur === c.v ? 'u-chip on' : 'u-chip', pick: () => this.setState({ album: c.v }) }));
-    const TINT = ['var(--z14)', 'var(--z3)', 'var(--z19)', 'var(--z22)'];
-    const INK = ['var(--z1)', 'var(--z17)', 'var(--z20)', 'var(--z23)'];
-    const urlOf = (ph) => (ph && ph.path ? (this._urls[ph.path] || '') : '');
-    const shown = photos.filter((p) => !cur || p.album === cur);
-    const cards = shown.map((ph, i) => ({
-      url: urlOf(ph), noUrl: !urlOf(ph), tint: TINT[i % 4], ink: INK[i % 4], title: ph.title || t.unnamed,
-      open: () => this.setState({ view: ph.id, editing: false, asking: false, avFor: '', msg: '' })
-    }));
+    const GR = ['linear-gradient(135deg,#3B5BDB,#7048E8)', 'linear-gradient(135deg,#E8590C,#F08C00)', 'linear-gradient(135deg,#0CA678,#1098AD)', 'linear-gradient(135deg,#C2255C,#7048E8)', 'linear-gradient(135deg,#1971C2,#0CA678)', 'linear-gradient(135deg,#F08C00,#C2255C)'];
+    // ----- dates -----
+    const dayOf = (ph) => String(ph.date || ph.at || '').slice(0, 10);
+    const pd = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const WK = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    const fmtR = (d) => d ? String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : '';
+    const TO = en ? ' to ' : ' 至 ';
+    this._phTo = TO;
+    const fmtDay = (d) => d ? (en ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日') : '';
+    const fmtAt = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return fmtDay(d) + ' ' + hh; };
+    // newest first, grouped by month
+    const shown = photos.filter((p) => !cur || p.album === cur).slice().sort((a, b) => (dayOf(b) + (b.at || '')).localeCompare(dayOf(a) + (a.at || '')));
+    const months = [];
+    const items = [];
+    shown.forEach((ph, i) => {
+      const d = pd(dayOf(ph));
+      const key = d ? d.getFullYear() + '-' + d.getMonth() : '?';
+      let mo = months[months.length - 1];
+      if (!mo || mo.key !== key) {
+        mo = { key: key, m: d ? (en ? MON[d.getMonth()] : (d.getMonth() + 1) + '月') : '—', y: d ? String(d.getFullYear()) : '', items: [] };
+        mo.aria = mo.m + ' ' + mo.y;
+        months.push(mo);
+      }
+      const u = thumbURL(ph.path);
+      items.push({ dd: fmtR(d), i: i, url: u, noUrl: !u, title: ph.title || t.unnamed, bg: u ? 'var(--z3)' : GR[i % GR.length], open: () => this.setState({ view: ph.id, editing: false, asking: false, avFor: '', msg: '', info: false, bare: false }) });
+    });
+    // ----- zoom levels (pinch, ctrl + wheel, or the − / + buttons) -----
+    let phone = false;
+    try { phone = window.innerWidth < 700; } catch (e) {}
+    const LV = phone ? [1, 3, 5, 9] : [2, 4, 6, 9, 14];
+    let lv = st.lv;
+    if (lv === undefined) { try { const s0 = window.localStorage.getItem(phone ? 'zy-ph-lv-m' : 'zy-ph-lv-d'); lv = s0 === null ? -1 : +s0; } catch (e) { lv = -1; } }
+    if (!(lv >= 0 && lv < LV.length)) lv = phone ? 2 : 2;
+    const setLv = (n, anchor) => {
+      n = Math.max(0, Math.min(LV.length - 1, n));
+      if (n === lv) return;
+      try { window.localStorage.setItem(phone ? 'zy-ph-lv-m' : 'zy-ph-lv-d', String(n)); } catch (e) {}
+      // keep the photo under the fingers in place
+      let keep = null;
+      try {
+        const pt = anchor || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const el = document.elementFromPoint(pt.x, pt.y);
+        const c = el && el.closest ? el.closest('.ph-c') : null;
+        if (c) keep = { i: c.getAttribute('data-i'), top: c.getBoundingClientRect().top };
+      } catch (e) {}
+      this.setState({ lv: n, lvAnim: (this.state.lvAnim || 0) + 1 }, () => {
+        if (!keep) return;
+        try { const c2 = document.querySelector('.ph-c[data-i="' + keep.i + '"]'); if (c2) window.scrollBy(0, c2.getBoundingClientRect().top - keep.top); } catch (e) {}
+      });
+    };
+    this._setLv = setLv; this._lv = lv;
+    clearTimeout(this._phMT); this._phMT = setTimeout(() => this._phMonth && this._phMonth(), 80);
     // ----- the photo being looked at -----
-    const V = st.view ? photos.filter((x) => x.id === st.view)[0] : null;
+    const idx = st.view ? shown.findIndex((x) => x.id === st.view) : -1;
+    const V = idx >= 0 ? shown[idx] : (st.view ? photos.filter((x) => x.id === st.view)[0] : null);
+    const go = (k) => {
+      const n = shown[idx + k];
+      if (!n) return;
+      if (this._pvReset) this._pvReset(false);
+      try { const pv = document.querySelector('.pv'); if (pv) pv.style.removeProperty('--pvbg'); const tr = document.querySelector('.pv-track'); if (tr) { tr.style.transition = 'none'; tr.style.transform = ''; } } catch (e) {}
+      this.setState({ view: n.id, editing: false, asking: false, avFor: '' });
+    };
+    this._go = go; this._hasPrev = idx > 0; this._hasNext = idx >= 0 && idx < shown.length - 1;
+    const slides = [];
+    if (V) {
+      [-1, 0, 1].forEach((k) => {
+        const s = idx >= 0 ? shown[idx + k] : (k === 0 ? V : null);
+        if (!s) return;
+        const u = k === 0 ? (fullURL(s.path) || thumbURL(s.path)) : thumbURL(s.path);
+        slides.push({ cls: 'pv-slide' + (k === 0 ? ' cur' : ''), url: u, noUrl: !u, title: s.title || t.unnamed, bg: GR[Math.max(0, idx + k) % GR.length] });
+      });
+    }
+    const curSlide = V ? (idx > 0 ? 1 : 0) : 0;
+    this._trackX = -100 * curSlide;
     if (st.editing && V && (!this._e || this._e.id !== V.id)) this._e = { id: V.id, title: V.title || '', album: V.album || albumsUsed[0], tags: (V.tags || []).slice() };
     const E = this._e || { title: '', album: '', tags: [] };
     const avDefault = V ? ((V.tags || [])[0] || (Z && Z.meId) || (optPeople[0] && optPeople[0].id) || '') : '';
     const avFor = st.avFor || avDefault;
+    const byPerson = V && V.by ? people.filter((p) => p.userId === V.by)[0] : null;
+    const dim = V && V.path ? this._dims[V.path] : null;
+    const vd = V ? pd(dayOf(V)) : null;
+    // keep the photo's real size for the details panel
+    if (V && V.path && !dim) { const u0 = fullURL(V.path); if (u0 && !this._dimAsk) { this._dimAsk = V.path; const im = new Image(); im.onload = () => { this._dims[V.path] = [im.naturalWidth, im.naturalHeight]; this._dimAsk = null; bump(); }; im.onerror = () => { this._dimAsk = null; }; im.src = u0; } }
     // ----- new upload -----
     if (!this._up) this._up = { title: '', album: AL[0][0], tags: [], files: [] };
     const U = this._up;
     const clearFiles = () => { (U.files || []).forEach((f) => { try { URL.revokeObjectURL(f.u); } catch (e) {} }); U.files = []; };
+    try { document.documentElement.classList.toggle('zy-pv', !!V); } catch (e) {}
+    const canShare = (() => { try { return !!navigator.share; } catch (e) { return false; } })();
     return {
-      t: t, cards: cards, empty: photos.length === 0, hasChips: withPhotos.length > 1,
+      t: t, items: items, slides: slides, empty: photos.length === 0, hasChips: withPhotos.length > 1,
       opts: {
         chips: chips, albums: optAlbums, people: optPeople,
         upTags: U.tags.map((id) => ({ label: nameOf(id), remove: () => { U.tags = U.tags.filter((x) => x !== id); bump(); } })),
         thumbs: (U.files || []).slice(0, 8).map((f) => ({ u: f.u })),
-        vTags: V ? (V.tags || []).map((id) => ({ label: nameOf(id) })) : [],
+        vTags: V ? (V.tags || []).map((id) => ({ label: nameOf(id), ch: this._zyInitials(nameOf(id)), href: this._zyHref('Profile', 'id=' + encodeURIComponent(id)) })) : [],
         eTags: E.tags.map((id) => ({ label: nameOf(id), remove: () => { E.tags = E.tags.filter((x) => x !== id); bump(); } }))
       },
       raw: {
-        count: photos.length ? photos.length + ' ' + t.photos : '', msg: st.msg || '', msgCls: st.msgErr ? 'u-err' : 'u-msg', busy: !!st.busy,
-        vTitle: V ? (V.title || t.unnamed) : '', vUrl: urlOf(V), vNoUrl: !urlOf(V), vView: !st.editing, vEdit: !!st.editing,
-        vMeta: V ? [albumName(V.album), V.date || '', !V.path ? t.noImage : ''].filter(Boolean).join(' · ') : '',
-        vNoTags: !!(V && !(V.tags || []).length), vCanAv: !!(V && V.path), asking: !!st.asking, idle: !st.asking, avFor: avFor,
+        sub: photos.length ? photos.length + ' ' + t.photos : '', hasPhotos: photos.length > 0, msg: st.msg || '', msgCls: st.msgErr ? 'u-err' : 'u-msg', busy: !!st.busy,
+        range: items.length ? (items[items.length - 1].dd === items[0].dd ? items[0].dd : items[items.length - 1].dd + TO + items[0].dd) : '', cols: LV[lv], minZoom: lv >= LV.length - 1, maxZoom: lv <= 0, libCls: 'ph-lib' + (LV[lv] >= 9 ? ' dense' : '') + ((st.lvAnim || 0) % 2 ? ' za' : ' zb'),
+        pvCls: 'pv' + (st.bare ? ' bare' : '') + (st.info ? ' with-info' : ''), trackX: -100 * curSlide, hasPrev: idx > 0, hasNext: idx >= 0 && idx < shown.length - 1,
+        vTitle: V ? (V.title || t.unnamed) : '', vTitleOrAdd: V && V.title ? V.title : t.addTitle, titleCls: V && V.title ? '' : 'pi-add',
+        vDay: vd ? fmtDay(vd) : (V ? V.title || '' : ''), vSub: vd ? WK[vd.getDay()] : '', vDateLong: vd ? fmtDay(vd) + ' ' + WK[vd.getDay()] : '—',
+        vAt: V ? fmtAt(V.at) : '', vBy: byPerson ? this._zyName(byPerson) : (V && V.by ? t.someone : ''), vAlbum: V ? albumName(V.album) : '',
+        vDims: dim ? dim[0] + ' × ' + dim[1] + ' · ' + (en ? (dim[0] * dim[1] / 1e6).toFixed(1) + ' ' + t.mp : (dim[0] * dim[1] / 1e4).toFixed(0) + ' ' + t.mp) : '',
+        vNoUrl: !(V && V.path), vNoTags: !!(V && !(V.tags || []).length), vCanAv: !!(V && V.path), asking: !!st.asking, avFor: avFor,
+        vView: !st.editing, vEdit: !!st.editing, infoOpen: !!st.info && !!V, infoCls: 'pv-ic' + (st.info ? ' on' : ''), infoAria: st.info ? 'true' : 'false',
+        shareText: canShare ? t.share : t.download,
         eTitle: E.title, eAlbum: E.album,
         upTitle: U.title, upAlbum: U.album, hasUpTags: U.tags.length > 0, noFiles: !(U.files || []).length, hasFiles: !!(U.files || []).length, nFiles: (U.files || []).length,
         upMsg: st.upMsg || '', upMsgCls: st.upErr ? 'u-err' : 'u-msg'
       },
       vwOpen: !!V, upOpen: !!st.upOpen,
+      libRef: this._libRefCb || (this._libRefCb = (el) => this._libGestures(el)),
+      stageRef: this._stageRefCb || (this._stageRefCb = (el) => this._pvGestures(el)),
+      pvRef: this._pvRefCb || (this._pvRefCb = (el) => this._pvKeys(el)),
+      zoomIn: () => setLv(lv - 1), zoomOut: () => setLv(lv + 1),
+      goPrev: (e) => { if (e && e.stopPropagation) e.stopPropagation(); go(-1); }, goNext: (e) => { if (e && e.stopPropagation) e.stopPropagation(); go(1); },
       stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
-      closeView: () => this.setState({ view: null, editing: false, asking: false }),
+      closeView: () => { if (this._pvReset) this._pvReset(false); this.setState({ view: null, editing: false, asking: false, info: false, bare: false }); },
+      toggleInfo: () => this.setState({ info: !st.info, editing: false, asking: false, bare: false }),
+      editInfo: () => { this._e = null; this.setState({ info: true, editing: true, asking: false, bare: false }); },
       startEdit: () => { this._e = null; this.setState({ editing: true }); },
       cancelEdit: () => this.setState({ editing: false }),
       setETitle: (e) => { E.title = e.target.value; },
       setEAlbum: (e) => { E.album = e.target.value; bump(); },
       addETag: (e) => { const v = e.target.value; if (v && E.tags.indexOf(v) < 0) E.tags.push(v); try { e.target.value = ''; } catch (er) {} bump(); },
       saveEdit: () => { const d = this._e; this.setState({ editing: false }); Z.updatePhoto(d.id, { title: d.title, album: d.album, tags: d.tags }).catch(fail); },
-      delAsk: () => this.setState({ asking: true }), delNo: () => this.setState({ asking: false }),
-      delYes: () => { const id = V.id; this.setState({ view: null, asking: false }); Z.deletePhoto(id).catch(fail); },
+      delAsk: () => this.setState({ asking: true, info: false }), delNo: () => this.setState({ asking: false }),
+      delYes: () => { const id = V.id; const nxt = shown[idx + 1] || shown[idx - 1]; this.setState({ view: nxt ? nxt.id : null, asking: false }); Z.deletePhoto(id).catch(fail); },
       setAvFor: (e) => this.setState({ avFor: e.target.value }),
       useAsAv: () => {
-        const url = urlOf(V);
+        const url = fullURL(V && V.path);
         if (!url || !avFor) { this.setState({ msg: t.noImg, msgErr: true }); return; }
         this.setState({ busy: true });
         fetch(url).then((r) => r.blob()).then((b) => Z.setAvatar(avFor, new File([b], 'avatar.jpg', { type: /^image\//.test(b.type) ? b.type : 'image/jpeg' })))
-          .then(() => this.setState({ busy: false, view: null, msg: t.avDone + nameOf(avFor), msgErr: false })).catch(fail);
+          .then(() => this.setState({ busy: false, view: null, info: false, msg: t.avDone + nameOf(avFor), msgErr: false })).catch(fail);
+      },
+      share: () => {
+        const url = fullURL(V && V.path);
+        if (!url) return;
+        const name = (V.title || 'photo').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.jpg';
+        fetch(url).then((r) => r.blob()).then((b) => {
+          const f = new File([b], name, { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: V.title || '' }).catch(() => {});
+          const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }).catch(() => {});
       },
       openUp: () => { this.setState({ upOpen: true, upMsg: '', upErr: false }); },
       closeUp: () => { clearFiles(); this.setState({ upOpen: false, upMsg: '' }); },
@@ -684,6 +932,171 @@ class Component extends DCLogic {
         next();
       }
     };
+  }
+  // Grid: pinch with two fingers (phone / iPad) or ctrl + wheel (trackpad pinch) to change the photo size.
+  _libGestures(el) {
+    if (!el || el === this._libEl) return;
+    this._libEl = el;
+    // Pinch anywhere on the page (not only on the photos), like the Photos app.
+    const T = el.closest('main') || document;
+    if (this._libT === T) return;
+    this._libT = T;
+    const busy = () => !!(this.state && this.state.view) || !this._libEl || !this._libEl.isConnected;
+    let d0 = 0;
+    let mid = null;
+    const dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    T.addEventListener('touchstart', (e) => { if (e.touches.length === 2 && !busy()) { d0 = dist(e); mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; } }, { passive: true });
+    T.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 2 || !d0) return;
+      if (e.cancelable) e.preventDefault();
+      const r = dist(e) / d0;
+      if (r > 1.28) { d0 = dist(e); this._setLv && this._setLv(this._lv - 1, mid); }
+      else if (r < 0.78) { d0 = dist(e); this._setLv && this._setLv(this._lv + 1, mid); }
+    }, { passive: false });
+    T.addEventListener('touchend', (e) => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+    // The month pill at the top follows the photos under it, like the Photos app.
+    let raf = 0;
+    const month = () => {
+      raf = 0;
+      const pill = el.querySelector('.ph-rg'); const grid = el.querySelector('.ph-grid');
+      if (!pill || !grid) return;
+      const vh = window.innerHeight; const hd = document.querySelector('.ph-head'); const pr = (hd || pill).getBoundingClientRect();
+      const top = Math.max(pr.bottom, 0); const bot = vh - 90;
+      let first = null, last = null;
+      for (const c of grid.children) {
+        const r = c.getBoundingClientRect();
+        if (r.bottom <= top) continue;
+        if (r.top >= bot) break;
+        if (!first) first = c;
+        last = c;
+      }
+      if (!first || !last) return;
+      const a = last.dataset.d || '', z = first.dataset.d || '';
+      const txt = a === z ? z : a + (this._phTo || ' to ') + z;
+      if (pill.textContent !== txt) pill.textContent = txt;
+    };
+    window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(month); }, { passive: true });
+    setTimeout(month, 60);
+    this._phMonth = month;
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(month); }, { passive: true });
+    let acc = 0;
+    T.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey || busy()) return;
+      e.preventDefault();
+      acc += e.deltaY;
+      if (acc < -40) { acc = 0; this._setLv && this._setLv(this._lv - 1, { x: e.clientX, y: e.clientY }); }
+      else if (acc > 40) { acc = 0; this._setLv && this._setLv(this._lv + 1, { x: e.clientX, y: e.clientY }); }
+    }, { passive: false });
+  }
+  // Viewer: swipe between photos, pinch or double-tap to zoom, drag down to close, tap to hide the bars.
+  _pvGestures(el) {
+    if (!el || el === this._stageEl) return;
+    this._stageEl = el;
+    const g = { s: 1, x: 0, y: 0 };
+    this._pvG = g;
+    const img = () => el.querySelector('.pv-slide.cur .pv-img, .pv-slide.cur .pv-ph');
+    const track = () => el.querySelector('.pv-track');
+    const apply = (anim) => { const i = img(); if (i) { i.style.transition = anim ? 'transform .25s ease' : 'none'; i.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px) scale(' + g.s + ')'; } };
+    const reset = (anim) => { g.s = 1; g.x = 0; g.y = 0; apply(anim); };
+    this._pvReset = reset;
+    const clampPan = () => { const r = el.getBoundingClientRect(); const mx = (r.width * (g.s - 1)) / 2; const my = (r.height * (g.s - 1)) / 2; g.x = Math.max(-mx, Math.min(mx, g.x)); g.y = Math.max(-my, Math.min(my, g.y)); };
+    const zoomAt = (s, cx, cy) => {
+      const r = el.getBoundingClientRect();
+      const ox = cx - (r.left + r.width / 2);
+      const oy = cy - (r.top + r.height / 2);
+      const k = s / g.s;
+      g.x = ox - (ox - g.x) * k; g.y = oy - (oy - g.y) * k; g.s = s;
+      if (g.s <= 1.01) { g.s = 1; g.x = 0; g.y = 0; }
+      clampPan();
+    };
+    let T = null;
+    let lastTap = 0;
+    let tapTimer = null;
+    const dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) { T = { mode: 'pinch', d0: dist(e), s0: g.s, cx: (e.touches[0].clientX + e.touches[1].clientX) / 2, cy: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+      if (e.touches.length !== 1) return;
+      const p = e.touches[0];
+      T = { mode: null, x0: p.clientX, y0: p.clientY, gx: g.x, gy: g.y, t0: Date.now(), moved: false };
+    }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+      if (!T) return;
+      if (T.mode === 'pinch' && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        const s = Math.max(1, Math.min(5, T.s0 * dist(e) / T.d0));
+        zoomAt(s, T.cx, T.cy); apply(false); return;
+      }
+      if (e.touches.length !== 1) return;
+      const p = e.touches[0];
+      const dx = p.clientX - T.x0;
+      const dy = p.clientY - T.y0;
+      if (!T.mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        T.moved = true;
+        T.mode = g.s > 1 ? 'pan' : (Math.abs(dx) > Math.abs(dy) ? 'swipe' : (dy > 0 ? 'down' : 'none'));
+      }
+      if (e.cancelable && T.mode !== 'none') e.preventDefault();
+      if (T.mode === 'pan') { g.x = T.gx + dx; g.y = T.gy + dy; clampPan(); apply(false); }
+      else if (T.mode === 'swipe') { const tr = track(); if (tr) { tr.style.transition = 'none'; tr.style.transform = 'translateX(calc(' + (this._trackX || 0) + '% + ' + dx + 'px))'; } }
+      else if (T.mode === 'down') { const i = img(); if (i) { i.style.transition = 'none'; i.style.transform = 'translate(' + dx * 0.4 + 'px,' + dy + 'px) scale(' + Math.max(0.7, 1 - dy / 900) + ')'; } const pv = el.closest('.pv'); if (pv) pv.style.setProperty('--pvbg', String(Math.max(0.2, 1 - dy / 400))); }
+    }, { passive: false });
+    el.addEventListener('touchend', (e) => {
+      if (!T) return;
+      const tt = T;
+      if (tt.mode === 'pinch') { if (e.touches.length === 0) { if (g.s < 1.05) reset(true); T = null; } return; }
+      T = null;
+      const ch = e.changedTouches && e.changedTouches[0];
+      const dx = ch ? ch.clientX - tt.x0 : 0;
+      const dy = ch ? ch.clientY - tt.y0 : 0;
+      const fast = Date.now() - tt.t0 < 250;
+      if (tt.mode === 'swipe') {
+        const tr = track();
+        const w = el.getBoundingClientRect().width;
+        const dir = (dx < -w * 0.18 || (fast && dx < -40)) ? 1 : ((dx > w * 0.18 || (fast && dx > 40)) ? -1 : 0);
+        if (dir && ((dir > 0 && this._hasNext) || (dir < 0 && this._hasPrev))) {
+          if (tr) { tr.style.transition = 'transform .22s ease-out'; tr.style.transform = 'translateX(calc(' + (this._trackX || 0) + '% + ' + (-dir * w) + 'px))'; }
+          setTimeout(() => { if (tr) { tr.style.transition = 'none'; tr.style.transform = ''; } reset(false); this._go && this._go(dir); }, 220);
+        } else if (tr) { tr.style.transition = 'transform .2s ease-out'; tr.style.transform = ''; }
+        return;
+      }
+      if (tt.mode === 'down') {
+        const pv = el.closest('.pv');
+        if (dy > 110 || (fast && dy > 50)) { this.setState({ view: null, info: false, editing: false, asking: false, bare: false }); }
+        else { reset(true); if (pv) pv.style.removeProperty('--pvbg'); }
+        return;
+      }
+      if (tt.moved) return;
+      // taps: double tap zooms, a single tap hides / shows the bars
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        clearTimeout(tapTimer); lastTap = 0;
+        if (g.s > 1) reset(true); else { zoomAt(2.5, tt.x0, tt.y0); apply(true); }
+        return;
+      }
+      lastTap = now;
+      tapTimer = setTimeout(() => { if (!this.state.info) this.setState({ bare: !this.state.bare }); }, 290);
+    }, { passive: true });
+    // mouse / trackpad: double-click zooms, drag pans when zoomed, ctrl + wheel zooms
+    el.addEventListener('dblclick', (e) => { if (g.s > 1) reset(true); else { zoomAt(2.5, e.clientX, e.clientY); apply(true); } });
+    let M = null;
+    el.addEventListener('mousedown', (e) => { if (g.s > 1) { M = { x: e.clientX, y: e.clientY, gx: g.x, gy: g.y }; e.preventDefault(); } });
+    window.addEventListener('mousemove', (e) => { if (!M) return; g.x = M.gx + e.clientX - M.x; g.y = M.gy + e.clientY - M.y; clampPan(); apply(false); });
+    window.addEventListener('mouseup', () => { M = null; });
+    el.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(Math.max(1, Math.min(5, g.s * (1 - e.deltaY / 200))), e.clientX, e.clientY); apply(false); }, { passive: false });
+  }
+  // Viewer keys: ← → to move, Esc to close, i for details.
+  _pvKeys(el) {
+    if (!el || this._pvKeyOn) return;
+    this._pvKeyOn = true;
+    window.addEventListener('keydown', (e) => {
+      if (!this.state.view) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+      if (e.key === 'ArrowRight') { this._pvReset && this._pvReset(false); this._go && this._go(1); }
+      else if (e.key === 'ArrowLeft') { this._pvReset && this._pvReset(false); this._go && this._go(-1); }
+      else if (e.key === 'Escape') this.setState({ view: null, info: false, editing: false, asking: false, bare: false });
+      else if (e.key === 'i') this.setState({ info: !this.state.info, editing: false });
+    });
   }
 }
 </script>
