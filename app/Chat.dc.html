@@ -185,6 +185,9 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cs-search input::-webkit-search-cancel-button{opacity:.6}
 .cnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--z1) 14%,transparent);font-size:13px;line-height:1.45}
 .cnote span{flex:1;min-width:0}
+.cpush{background:color-mix(in srgb,var(--z1) 16%,transparent)}
+.cp-on{flex:none;padding:6px 14px;border:none;border-radius:999px;background:var(--z1);color:#FFFFFF;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.cp-x{flex:none;width:28px;height:28px;border:none;border-radius:50%;background:transparent;color:var(--u-muted);font-size:18px;line-height:1;cursor:pointer}
 .cnote a{flex:none;padding:6px 12px;border-radius:999px;background:var(--z1);color:#FFFFFF;font-weight:700;font-size:12px;text-decoration:none}
 .clist{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .cli{display:flex;align-items:center;gap:14px;width:100%;border:none;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:10px 12px;border-radius:14px}
@@ -325,6 +328,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <aside class="cside" aria-label="{{t.title}}">
 <div class="cs-top"><h1>{{t.title}}</h1></div>
 <label class="cs-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" value="{{raw.q}}" onInput="{{setQ}}" placeholder="{{t.search}}" aria-label="{{t.search}}"></label>
+<sc-if value="{{pushAsk.show}}" hint-placeholder-val="{{false}}"><div class="cnote cpush"><span>{{pushAsk.text}}</span><sc-if value="{{pushAsk.canOn}}" hint-placeholder-val="{{true}}"><button type="button" class="cp-on" onClick="{{pushAsk.on}}">{{t.pOn}}</button></sc-if><button type="button" class="cp-x" onClick="{{pushAsk.no}}" aria-label="{{t.pLater}}">×</button></div></sc-if>
 <sc-if value="{{zyPill}}" hint-placeholder-val="{{false}}"><div class="cnote"><span>{{zyPillText}}</span><sc-if value="{{zyPillLink}}" hint-placeholder-val="{{true}}"><a href="{{zyPillHref}}">{{zyPillLink}}</a></sc-if></div></sc-if>
 <div class="clist">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
@@ -673,7 +677,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search chats", noMatch: "No chats match", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索聊天", noMatch: "没有找到这个聊天", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search chats", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No chats match", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索聊天", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到这个聊天", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
     const Z = window.ZY;
     const st = this.state || {};
     const en = st.lang === 'en';
@@ -791,6 +795,18 @@ class Component extends DCLogic {
     return {
       t: t, rows: rows, rows2: rows2, vList: !cur, vRoom: !!cur, vEmpty: !cur, shellCls: 'cshell' + (cur ? ' inroom' : ''),
       setQ: (e) => this.setState({ q: e.target.value }),
+      pushAsk: (() => {
+        let skip = false;
+        try { skip = window.localStorage.getItem('zy-push-ask') === 'no'; } catch (e) {}
+        if (!this._pushAsked && Z && Z.mode === 'cloud' && Z.pushState && !skip) { this._pushAsked = true; Z.pushState().then((s) => this.setState({ pushS: s }), () => {}); }
+        const s = st.pushS || '';
+        const text = s === 'off' ? t.pAsk : s === 'install' ? t.pInstall : s === 'done' ? t.pDone : s === 'denied' ? t.pDenied : '';
+        return {
+          show: !skip && !!text, text: text, canOn: s === 'off',
+          on: () => { Z.pushOn().then((r) => this.setState({ pushS: r === 'on' ? 'done' : r === 'denied' ? 'denied' : 'hide' }), () => this.setState({ pushS: 'hide' })); },
+          no: () => { try { window.localStorage.setItem('zy-push-ask', 'no'); } catch (e) {} this.setState({ pushS: 'hide' }); },
+        };
+      })(),
       raw: Object.assign({
         q: st.q || '', noRows: !rows.length && !!qq, pill: !isCloud,
         draft: draft, noDraft: !String(draft).trim(), noMsgs: !!cur && rows2.length === 0, viewPic: st.viewPic || '',

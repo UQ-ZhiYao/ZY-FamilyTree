@@ -118,6 +118,28 @@
       done(m);
     }, one);
   }
+  // ---------------------------------------------------------------- phone notifications (Web Push)
+  function isIOS() { try { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } }
+  function standalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) { return false; } }
+  function pushSupport() {
+    if (!('serviceWorker' in navigator)) return 'unsupported';
+    if (!('PushManager' in window) || !('Notification' in window)) return isIOS() && !standalone() ? 'install' : 'unsupported';
+    return 'ok';
+  }
+  function b64u(s) { var pad = '='.repeat((4 - s.length % 4) % 4); var b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); var u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function pushReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.ready; }); }
+  function pushSub() { return pushReg().then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; }); }
+  function pushSaveSub(sub) {
+    var j = sub.toJSON();
+    return q(sb.rpc('zy_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent || '' }));
+  }
+  function pushDropHere() {
+    return pushSub().then(function (sub) {
+      if (!sub) return;
+      var done = sb && state.user ? q(sb.rpc('zy_push_drop', { p_endpoint: sub.endpoint })).catch(function () {}) : Promise.resolve();
+      return done.then(function () { return sub.unsubscribe().catch(function () {}); });
+    }).catch(function () {});
+  }
   function errMsg(e) { return (e && (e.message || e.error_description || e.msg)) || String(e); }
   function resize(file, max, quality) {
     return new Promise(function (res, rej) {
@@ -331,6 +353,8 @@
         if (d) snapSave(d); else ls(K.snap, null);
         state.data = d ? finish(d) : (state.user ? finish({ family: { id: null, key: '', name: '' } }) : finish(demoRead()));
         emit();
+        // this phone already gets notifications: make sure they go to whoever is signed in now
+        try { if (d && mode() === 'cloud' && !state.pushSynced && pushSupport() === 'ok' && Notification.permission === 'granted') { state.pushSynced = true; pushSub().then(function (sub) { if (sub) pushSaveSub(sub).catch(function () {}); }); } } catch (e) {}
         // ask for every avatar link in one go, so faces appear at once on every page
         try { if (d && mode() === 'cloud') Object.keys(state.data.people).forEach(function (k) { var a = state.data.people[k].avatar; if (a) ZY.imageURL(a); }); } catch (e) {}
         return state.data;
@@ -597,12 +621,53 @@
     },
     signOut: function () {
       var c = client();
+      var stopPush = mode() === 'cloud' && pushSupport() === 'ok' ? pushDropHere() : Promise.resolve();
+      return stopPush.then(function () { return ZY._signOut(c); });
+    },
+    _signOut: function (c) {
       Object.keys(urlCache).forEach(function (k) { delete urlCache[k]; });
       ls(K.snap, null); ls(K.urls, null);
       state.loaded = false; state.data = null; state.families = []; state.familyId = null;
       if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} channel = null; }
       ls(K.mode, null); ls(K.family, null);
       return (c ? c.auth.signOut().catch(function () {}) : Promise.resolve()).then(function () { state.user = null; return load(true); });
+    },
+    // 'on' | 'off' | 'denied' | 'install' (iPhone: add to Home Screen first) | 'unsupported' | 'demo'
+    pushState: function () {
+      if (mode() !== 'cloud') return Promise.resolve('demo');
+      var s = pushSupport();
+      if (s !== 'ok') return Promise.resolve(s);
+      if (Notification.permission === 'denied') return Promise.resolve('denied');
+      return pushSub().then(function (sub) { return sub && Notification.permission === 'granted' ? 'on' : 'off'; });
+    },
+    // Turn notifications on for this phone. Must be called straight from a tap (iPhone asks permission only then).
+    // Resolves to the new state, or 'notready' when the server side is not set up yet.
+    pushOn: function () {
+      if (mode() !== 'cloud') return Promise.resolve('demo');
+      var s = pushSupport();
+      if (s !== 'ok') return Promise.resolve(s);
+      return Promise.resolve(Notification.requestPermission()).then(function (perm) {
+        if (perm !== 'granted') return perm === 'denied' ? 'denied' : 'off';
+        client();
+        return q(sb.rpc('zy_push_key')).then(function (key) {
+          if (!key) return 'notready';
+          var appKey = b64u(String(key));
+          return pushReg().then(function (reg) {
+            return reg.pushManager.getSubscription().then(function (old) {
+              // a subscription made with a different key cannot be reused
+              var same = old && old.options && old.options.applicationServerKey && (function (a) { a = new Uint8Array(a); if (a.length !== appKey.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== appKey[i]) return false; return true; })(old.options.applicationServerKey);
+              if (old && same) return old;
+              return (old ? old.unsubscribe().catch(function () {}) : Promise.resolve()).then(function () {
+                return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+              });
+            });
+          }).then(function (sub) { return pushSaveSub(sub).then(function () { return 'on'; }); });
+        });
+      });
+    },
+    pushOff: function () {
+      if (mode() !== 'cloud' || pushSupport() !== 'ok') return Promise.resolve('off');
+      return pushDropHere().then(function () { return 'off'; });
     },
     startDemo: function () { ls(K.mode, 'demo'); state.loaded = false; return load(true); },
     useCloud: function () { ls(K.mode, 'cloud'); state.loaded = false; return load(true); },
