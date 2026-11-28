@@ -2056,7 +2056,7 @@ class Component extends DCLogic {
         sp.by = by;
         sp.idx = bgs.length;
         // 第一层从前景里的那个人连出来；第二层从上一层星座的中心连出来
-        const from = far ? (sp.parent && sp.parent.bx !== undefined ? { x: sp.parent.bx, y: sp.parent.by } : null) : L.pos[sp.who];
+        const from = far ? (sp.parent && sp.parent.bx !== undefined ? { x: sp.parent.bx, y: sp.parent.by } : null) : L.pos[sp.kind === 'mother' ? ME : sp.who];
         const bend = (left ? -1 : 1) * (far ? 90 : 60);
         const pink = !left;
         bgs.push({
