@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<style id="zy-boot">html,body{margin:0;background:#0B1322;color:#E0E3EB}html.zy-boot-l,html.zy-boot-l body{background:#F6F8FC;color:#14171F}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}@media (max-width:899px){main>*,.top,.tabbar{animation:none !important}}</style>
+<style id="zy-boot">html,body{margin:0;background:#0B1322;color:#E0E3EB}html.zy-boot-l,html.zy-boot-l body{background:#F6F8FC;color:#14171F}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}@media (max-width:899px){main>*,.top,.tabbar{animation:none !important}}@media (min-width:900px){header.top{padding-top:calc(16px + env(safe-area-inset-top,0px)) !important}.infobtn,.centerpill,.sheet{top:calc(96px + env(safe-area-inset-top,0px)) !important}.me-side{top:calc(104px + env(safe-area-inset-top,0px)) !important}.tv-seg{top:calc(108px + env(safe-area-inset-top,0px)) !important}.cshell{height:calc(100dvh - 140px - env(safe-area-inset-top,0px)) !important}}</style>
 <script>try{if(localStorage.getItem('zhiye-theme')==='light')document.documentElement.className+=' zy-boot-l'}catch(e){}</script>
 <title>家族图谱 · 关系圈</title>
 <script src="../assets/zy-config.js"></script>
@@ -620,13 +620,6 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <button type="button" class="pill" onClick="{{resetView}}" style="height: 36px; min-width: 36px; padding: 0 10px; border: 1px solid var(--z42); border-radius: 9px; background: transparent; color: var(--z26); font: inherit; font-size: 15px; cursor: pointer; font-size: 13px">{{L.k42}}</button>
 
 </div>
-<div class="glass fgrp" role="group" aria-label="{{L.k13}}" style="display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 12px">
-<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
-<button type="button" class="pill" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{f.name}}</button>
-</sc-for>
-<button type="button" class="pill" onClick="{{toggleFam}}" aria-pressed="{{famOn}}" style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid {{famBd}}; background: {{famBg}}; color: {{famFg}}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{famLabel}}</button>
-</div>
-
 <span class="glass hintpill" style="padding: 8px 14px; border-radius: 999px; font-size: 12px; color: var(--z27)">{{hint}}</span>
 </div>
 
