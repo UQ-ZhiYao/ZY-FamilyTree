@@ -341,6 +341,20 @@ class Component extends DCLogic {
     window.ZY.imageURL(path).then((u) => { C[path] = u || ''; if (u) { window.__zyAvT = (window.__zyAvT || 0) + 1; this.setState({ zyAvT: window.__zyAvT }); } });
     return '';
   }
+  // Short relationship word for an avatar with no photo: 爸 / 妈 / 哥 / 姐 (Dad / Mum / Bro / Sis).
+  _zyRelShort(term, en) {
+    term = String(term || '').trim();
+    if (!term || term === '我' || term === 'Me' || term === '亲属' || term === 'Relative') return '';
+    if (en) {
+      const E = { Father: 'Dad', Mother: 'Mum', 'Older brother': 'Bro', 'Younger brother': 'Bro', 'Older sister': 'Sis', 'Younger sister': 'Sis', Son: 'Son', Daughter: 'Dau', Wife: 'Wife', Husband: 'Hub', Grandpa: 'Gpa', Grandma: 'Gma', Uncle: 'Unc', Aunt: 'Aunt', Cousin: 'Cuz', Nephew: 'Nep', Niece: 'Nie', Grandson: 'Gson', Granddaughter: 'Gdau' };
+      if (E[term]) return E[term];
+      const w = term.split(/[\s\-’']+/).filter((x) => x && !/^(s|of|in|law)$/i.test(x));
+      return w.slice(0, 3).map((x) => x.charAt(0).toUpperCase()).join('');
+    }
+    const Z = { 父亲: '爸', 母亲: '妈', 哥哥: '哥', 姐姐: '姐', 弟弟: '弟', 妹妹: '妹', 妻子: '妻', 丈夫: '夫', 儿子: '儿', 女儿: '女', 爷爷: '爷', 奶奶: '奶', 孙子: '孙', 孙女: '孙女', 叔叔: '叔', 伯父: '伯', 伯母: '伯母', 姑姑: '姑', 舅舅: '舅', 姨妈: '姨', 婶婶: '婶', 舅妈: '舅妈', 嫂子: '嫂', 弟媳: '弟媳', 姐夫: '姐夫', 妹夫: '妹夫' };
+    if (Z[term]) return Z[term];
+    return term.length <= 3 ? term : term.slice(0, 3);
+  }
   _zyInitials(n) {
     n = String(n || '').trim();
     if (!n) return '?';

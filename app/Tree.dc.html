@@ -134,6 +134,8 @@ header.top{position:relative;z-index:5}
 @keyframes tnIn{from{opacity:0;transform:translate(-50%,-14px) scale(.85)}}
 .tn-av{position:relative;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--ring);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;box-shadow:0 0 0 5px color-mix(in srgb,var(--ring) 16%,transparent);transition:transform .2s ease}
 .tn-av img{width:100%;height:100%;object-fit:cover}
+.tn-av.l2{font-size:14px}
+.tn-av.l3{font-size:11px;letter-spacing:-.5px}
 .tn:hover .tn-av{transform:scale(1.07)}
 .tn.me{transform:translate(-50%,-32px)}
 @keyframes tnInMe{from{opacity:0;transform:translate(-50%,-20px) scale(.85)}}
@@ -218,7 +220,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </svg>
 <sc-for list="{{nodes}}" as="n" hint-placeholder-count="12">
 <div class="{{n.cls}}" style="left: {{n.x}}px; top: {{n.y}}px; --ring: {{n.ring}}; animation-delay: {{n.delay}}s" onClick="{{n.open}}" role="button" title="{{n.name}}">
-<span class="tn-av" style="background: {{n.avBg}}; color: {{n.avFg}}"><sc-if value="{{n.img}}" hint-placeholder-val="{{false}}"><img src="{{n.img}}" alt=""></sc-if><sc-if value="{{n.noImg}}" hint-placeholder-val="{{true}}">{{n.ch}}</sc-if></span>
+<span class="tn-av {{n.chCls}}" style="background: {{n.avBg}}; color: {{n.avFg}}"><sc-if value="{{n.img}}" hint-placeholder-val="{{false}}"><img src="{{n.img}}" alt=""></sc-if><sc-if value="{{n.noImg}}" hint-placeholder-val="{{true}}">{{n.ch}}</sc-if></span>
 <span class="tn-nm">{{n.name}}</span>
 <span class="tn-tm">{{n.term}}</span>
 <sc-if value="{{n.hasUp}}" hint-placeholder-val="{{false}}"><button type="button" class="tn-x tn-up tv-ui" onClick="{{n.openUp}}" title="{{n.upTip}}" aria-label="{{n.upTip}}">{{n.up}}</button></sc-if>
@@ -357,6 +359,20 @@ class Component extends DCLogic {
     C[path] = '';
     window.ZY.imageURL(path).then((u) => { C[path] = u || ''; if (u) { window.__zyAvT = (window.__zyAvT || 0) + 1; this.setState({ zyAvT: window.__zyAvT }); } });
     return '';
+  }
+  // Short relationship word for an avatar with no photo: 爸 / 妈 / 哥 / 姐 (Dad / Mum / Bro / Sis).
+  _zyRelShort(term, en) {
+    term = String(term || '').trim();
+    if (!term || term === '我' || term === 'Me' || term === '亲属' || term === 'Relative') return '';
+    if (en) {
+      const E = { Father: 'Dad', Mother: 'Mum', 'Older brother': 'Bro', 'Younger brother': 'Bro', 'Older sister': 'Sis', 'Younger sister': 'Sis', Son: 'Son', Daughter: 'Dau', Wife: 'Wife', Husband: 'Hub', Grandpa: 'Gpa', Grandma: 'Gma', Uncle: 'Unc', Aunt: 'Aunt', Cousin: 'Cuz', Nephew: 'Nep', Niece: 'Nie', Grandson: 'Gson', Granddaughter: 'Gdau' };
+      if (E[term]) return E[term];
+      const w = term.split(/[\s\-’']+/).filter((x) => x && !/^(s|of|in|law)$/i.test(x));
+      return w.slice(0, 3).map((x) => x.charAt(0).toUpperCase()).join('');
+    }
+    const Z = { 父亲: '爸', 母亲: '妈', 哥哥: '哥', 姐姐: '姐', 弟弟: '弟', 妹妹: '妹', 妻子: '妻', 丈夫: '夫', 儿子: '儿', 女儿: '女', 爷爷: '爷', 奶奶: '奶', 孙子: '孙', 孙女: '孙女', 叔叔: '叔', 伯父: '伯', 伯母: '伯母', 姑姑: '姑', 舅舅: '舅', 姨妈: '姨', 婶婶: '婶', 舅妈: '舅妈', 嫂子: '嫂', 弟媳: '弟媳', 姐夫: '姐夫', 妹夫: '妹夫' };
+    if (Z[term]) return Z[term];
+    return term.length <= 3 ? term : term.slice(0, 3);
   }
   _zyInitials(n) {
     n = String(n || '').trim();
@@ -965,7 +981,7 @@ class Component extends DCLogic {
       const parHid = hidPar(id);
       const parOpen = !!openU[id] && parents(id).length > 0 && !(up0[id]);
       nodes.push({
-        x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: this._zyInitials(nm), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
+        x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: (isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm), chCls: (((isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm)).length >= 3 ? 'l3' : (((isMe ? '' : this._zyRelShort(term(id), en)) || 'x').length === 2 ? 'l2' : '')), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
         cls: 'tn' + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
         delay: (0.05 + gens.indexOf(u.g) * 0.06).toFixed(2),
         hasDown: kidsHid.length > 0 || kidsOpen, down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
