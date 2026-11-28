@@ -177,27 +177,60 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .zy-d,.zy-l{--u-card:var(--z10);--u-bd:var(--z11);--u-text:var(--z9);--u-muted:var(--z17);--u-in:var(--z15)}
 
 /* ---------- library: an edge-to-edge grid like the iPhone Photos app ---------- */
-.pmain{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:18px 0 120px;display:flex;flex-direction:column;gap:12px}
-.ph-head,.achips,.ph-msg,.ph-empty{margin-left:24px;margin-right:24px}
-.ph-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.ph-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ph-tt h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px}
-.ph-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px;color:var(--u-muted);font-weight:600}
-.ph-rg{color:var(--u-text);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.ph-sub i{font-style:normal}
-.ph-sub i{display:none}
+.pmain{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:8px 0 120px;display:flex;flex-direction:column;gap:0}
+/* date range + upload float over the photos at the top of the page */
+.ph-top{position:sticky;top:92px;z-index:20;height:0}
+.ph-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 24px 40px;background:linear-gradient(rgba(0,0,0,.56),rgba(0,0,0,.26) 55%,transparent);color:#FFFFFF;pointer-events:none}
+.ph-bar>*{pointer-events:auto}
+.ph-bar.solid{background:color-mix(in srgb,var(--z8) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--u-text);padding-bottom:12px}
+.ph-tt{display:flex;align-items:center;gap:10px;min-width:0}
+.ph-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ph-bt{font-size:20px;font-weight:800;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.ph-bar.solid .ph-bt{font-size:30px;text-shadow:none}
+.ph-sub{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600}
+.ph-rg{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.ph-bt+.ph-sub .ph-rg{font-size:14px;font-weight:600;opacity:.9}
+.ph-sub i{font-style:normal;display:none}
 .ph-rg:empty{display:none}
 .ph-rg:empty+i{display:inline}
-.ph-head{position:sticky;top:92px;z-index:20;margin-top:-6px;padding:6px 24px 10px;margin-left:0 !important;margin-right:0 !important;background:color-mix(in srgb,var(--z8) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.ph-act{display:flex;align-items:center;gap:10px}
-.ph-zoom{display:flex;border-radius:999px;background:color-mix(in srgb,var(--u-text) 8%,transparent);padding:3px}
-.ph-zoom button{width:38px;height:34px;border:none;background:transparent;color:var(--u-text);font:inherit;font-size:20px;font-weight:600;border-radius:999px;cursor:pointer}
-.ph-zoom button:hover:not(:disabled){background:color-mix(in srgb,var(--u-text) 10%,transparent)}
-.ph-zoom button:disabled{opacity:.3;cursor:default}
-.achips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.achips::-webkit-scrollbar{display:none}
-.achips .u-chip{flex:none;white-space:nowrap}
-.ph-empty{display:flex;flex-direction:column;align-items:center;gap:12px;border:2px dashed var(--z15);border-radius:18px;background:transparent;color:var(--u-muted);font:inherit;font-size:15px;padding:56px 20px;cursor:pointer}
+.ph-back,.ph-up{width:38px;height:38px;border-radius:50%;border:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;background:rgba(255,255,255,.2);color:#FFFFFF;box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ph-back:hover,.ph-up:hover{background:rgba(255,255,255,.32)}
+.ph-bar.solid .ph-up{background:var(--z1);color:#FFFFFF;box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.ph-bar.solid .ph-back{background:color-mix(in srgb,var(--u-text) 10%,transparent);color:var(--u-text)}
+.ph-empty{display:flex;flex-direction:column;align-items:center;gap:12px;margin:72px 24px 0;border:2px dashed var(--z15);border-radius:18px;background:transparent;color:var(--u-muted);font:inherit;font-size:15px;padding:56px 20px;cursor:pointer}
+.ph-msg{position:fixed;z-index:45;left:50%;transform:translateX(-50%);top:160px;margin:0;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+/* 图库 / 合集 switch at the bottom left */
+.ph-seg{position:fixed;z-index:40;left:24px;bottom:24px;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(28,32,44,.74);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.zy-l .ph-seg{background:rgba(255,255,255,.82);box-shadow:0 8px 26px rgba(0,0,0,.14)}
+.ph-seg button{border:none;background:transparent;color:rgba(255,255,255,.78);font:inherit;font-size:15px;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
+.zy-l .ph-seg button{color:rgba(17,17,17,.7)}
+.ph-seg button.on{background:rgba(255,255,255,.2);color:#FFFFFF;font-weight:800}
+.zy-l .ph-seg button.on{background:rgba(0,0,0,.08);color:#111111}
+html.zy-pv .ph-seg{display:none}
+/* collections */
+.ph-col{padding:76px 24px 0;display:flex;flex-direction:column;gap:30px}
+.ph-none{margin:20px 0;color:var(--u-muted);text-align:center;font-size:15px;line-height:1.6}
+.cl-sec{display:flex;flex-direction:column;gap:12px}
+.cl-sec h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 14px}
+.cl-card{border:none;background:transparent;color:inherit;font:inherit;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
+.cl-cv{position:relative;display:block;aspect-ratio:1/1;border-radius:14px;overflow:hidden;margin-bottom:6px}
+.cl-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.cl-card:hover .cl-cv img{transform:scale(1.04)}
+.cl-card b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-card>span:last-child{font-size:13px;color:var(--u-muted)}
+.cl-yrs{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.cl-yr .cl-cv{aspect-ratio:4/3}
+.cl-yr .cl-cv::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
+.cl-yr em{position:absolute;z-index:1;left:14px;bottom:10px;font-style:normal;font-size:30px;font-weight:800;color:#FFFFFF;letter-spacing:-.5px}
+.cl-ppl{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.cl-ppl::-webkit-scrollbar{display:none}
+.cl-p{flex:none;width:96px;border:none;background:transparent;color:inherit;font:inherit;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.cl-pv{position:relative;width:88px;height:88px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+.cl-pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cl-pv i{font-style:normal;font-size:28px;font-weight:700;color:#FFFFFF}
+.cl-p b{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-p span{font-size:12px;color:var(--u-muted)}
 .ph-lib{position:relative}
 .ph-lib.za .ph-grid{animation:phZa .24s ease}
 .ph-lib.zb .ph-grid{animation:phZb .24s ease}
@@ -211,12 +244,19 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .ph-c:active img{filter:brightness(.85)}
 .ph-cap{position:relative;padding:6px 8px;font-size:12px;font-weight:700;line-height:1.25;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ph-lib.dense .ph-cap{display:none}
-.ph-msg{align-self:flex-start}
 @media (max-width:699px){
-.ph-head{top:0;margin-top:calc(-14px - env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
-.pmain{padding:calc(14px + env(safe-area-inset-top)) 0 110px !important;gap:10px}
-.achips,.ph-msg,.ph-empty{margin:0 16px}
-.ph-tt h1{font-size:32px}
+.pmain{padding:0 0 160px !important;gap:0}
+.ph-top{top:0}
+.ph-bar{padding:calc(10px + env(safe-area-inset-top)) 16px 40px}
+.ph-bar.solid{padding-bottom:12px}
+.ph-empty{margin:calc(72px + env(safe-area-inset-top)) 16px 0}
+.ph-col{padding:calc(74px + env(safe-area-inset-top)) 16px 0;gap:26px}
+.cl-grid,.cl-yrs{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.cl-p{width:82px}
+.cl-pv{width:76px;height:76px}
+.ph-seg{left:16px;bottom:calc(72px + env(safe-area-inset-bottom))}
+.ph-msg{top:calc(70px + env(safe-area-inset-top))}
+.zy-pill{bottom:calc(128px + env(safe-area-inset-bottom)) !important}
 .ph-grid{gap:2px}
 .ph-lib.dense .ph-grid{gap:1px}
 }
@@ -311,22 +351,21 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </header>
 
 <main class="pmain">
-<div class="ph-head">
-<div class="ph-tt"><h1>{{t.title}}</h1><span class="ph-sub"><b class="ph-rg">{{raw.range}}</b><i>{{raw.sub}}</i></span></div>
-<div class="ph-act">
-<sc-if value="{{raw.hasPhotos}}" hint-placeholder-val="{{true}}"><div class="ph-zoom" role="group" aria-label="{{t.pinchHint}}"><button type="button" onClick="{{zoomOut}}" disabled="{{raw.minZoom}}" aria-label="{{t.zoomOut}}" title="{{t.zoomOut}}">−</button><button type="button" onClick="{{zoomIn}}" disabled="{{raw.maxZoom}}" aria-label="{{t.zoomIn}}" title="{{t.zoomIn}}">+</button></div></sc-if>
-<button type="button" class="u-plus" onClick="{{openUp}}" aria-label="{{t.drop}}" title="{{t.drop}}">+</button>
+<div class="ph-top"><div class="{{raw.barCls}}">
+<div class="ph-tt">
+<sc-if value="{{raw.inColl}}" hint-placeholder-val="{{false}}"><button type="button" class="ph-back" onClick="{{backColl}}" aria-label="{{t.collections}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button></sc-if>
+<div class="ph-tx">
+<sc-if value="{{raw.barTitle}}" hint-placeholder-val="{{false}}"><b class="ph-bt">{{raw.barTitle}}</b></sc-if>
+<sc-if value="{{raw.showLib}}" hint-placeholder-val="{{true}}"><span class="ph-sub"><b class="ph-rg">{{raw.range}}</b><i>{{raw.sub}}</i></span></sc-if>
 </div>
 </div>
-<sc-if value="{{hasChips}}" hint-placeholder-val="{{true}}">
-<div role="group" aria-label="{{t.album}}" class="achips">
-<sc-for list="{{opts.chips}}" as="al" hint-placeholder-count="4"><button type="button" class="{{al.cls}}" onClick="{{al.pick}}" aria-pressed="{{al.on}}">{{al.name}} · {{al.n}}</button></sc-for>
-</div>
-</sc-if>
+<button type="button" class="u-plus ph-up" onClick="{{openUp}}" aria-label="{{t.drop}}" title="{{t.drop}}">+</button>
+</div></div>
 <sc-if value="{{raw.msg}}" hint-placeholder-val="{{false}}"><span class="{{raw.msgCls}} ph-msg" role="status">{{raw.msg}}</span></sc-if>
 <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
 <button type="button" class="ph-empty" onClick="{{openUp}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg><span>{{t.empty}}</span></button>
 </sc-if>
+<sc-if value="{{raw.showLib}}" hint-placeholder-val="{{true}}">
 <div class="{{raw.libCls}}" ref="{{libRef}}" style="--cols: {{raw.cols}}">
 <div class="ph-grid">
 <sc-for list="{{items}}" as="ph" hint-placeholder-count="12">
@@ -337,6 +376,40 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </sc-for>
 </div>
 </div>
+</sc-if>
+<sc-if value="{{raw.showCol}}" hint-placeholder-val="{{false}}">
+<div class="ph-col">
+<sc-if value="{{raw.noColl}}" hint-placeholder-val="{{false}}"><p class="ph-none">{{t.noColl}}</p></sc-if>
+<sc-if value="{{raw.hasAlbums}}" hint-placeholder-val="{{true}}">
+<section class="cl-sec"><h2>{{t.albums}}</h2>
+<div class="cl-grid">
+<sc-for list="{{cards.albums}}" as="c" hint-placeholder-count="4">
+<button type="button" class="cl-card" onClick="{{c.open}}"><span class="cl-cv" style="background: {{c.bg}}"><sc-if value="{{c.url}}" hint-placeholder-val="{{false}}"><img src="{{c.url}}" alt="" loading="lazy" decoding="async" draggable="false"></sc-if></span><b>{{c.name}}</b><span>{{c.n}}</span></button>
+</sc-for>
+</div></section>
+</sc-if>
+<sc-if value="{{raw.hasWho}}" hint-placeholder-val="{{true}}">
+<section class="cl-sec"><h2>{{t.peopleC}}</h2>
+<div class="cl-ppl">
+<sc-for list="{{cards.who}}" as="c" hint-placeholder-count="5">
+<button type="button" class="cl-p" onClick="{{c.open}}"><span class="cl-pv" style="background: {{c.bg}}"><sc-if value="{{c.url}}" hint-placeholder-val="{{false}}"><img src="{{c.url}}" alt="" loading="lazy" decoding="async" draggable="false"></sc-if><sc-if value="{{c.noUrl}}" hint-placeholder-val="{{true}}"><i>{{c.ch}}</i></sc-if></span><b>{{c.name}}</b><span>{{c.n}}</span></button>
+</sc-for>
+</div></section>
+</sc-if>
+<sc-if value="{{raw.hasYears}}" hint-placeholder-val="{{true}}">
+<section class="cl-sec"><h2>{{t.years}}</h2>
+<div class="cl-grid cl-yrs">
+<sc-for list="{{cards.years}}" as="c" hint-placeholder-count="3">
+<button type="button" class="cl-card cl-yr" onClick="{{c.open}}"><span class="cl-cv" style="background: {{c.bg}}"><sc-if value="{{c.url}}" hint-placeholder-val="{{false}}"><img src="{{c.url}}" alt="" loading="lazy" decoding="async" draggable="false"></sc-if><em>{{c.name}}</em></span><span>{{c.n}}</span></button>
+</sc-for>
+</div></section>
+</sc-if>
+</div>
+</sc-if>
+<nav class="ph-seg" aria-label="{{t.viewSwitch}}">
+<button type="button" class="{{raw.segLib}}" onClick="{{goLib}}" aria-pressed="{{raw.segLibOn}}">{{t.library}}</button>
+<button type="button" class="{{raw.segCol}}" onClick="{{goCol}}" aria-pressed="{{raw.segColOn}}">{{t.collections}}</button>
+</nav>
 
 <sc-if value="{{vwOpen}}" hint-placeholder-val="{{false}}">
 <div class="{{raw.pvCls}}" role="dialog" aria-modal="true" aria-label="{{raw.vTitle}}" ref="{{pvRef}}">
@@ -712,7 +785,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark', album: '' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Photos", photos: "photos", drop: "Upload photos", pick: "Choose photos", picked: "Selected", pickHint: "Pick several at once if you like. Photos are resized before saving.", ptitle: "Title", ptitlePh: "e.g. New Year dinner", album: "Album", tagWho: "Tag family", all: "All", uploading: "Uploading", uploaded: "Upload complete", failed: "Failed: ", empty: "No photos yet. Tap + at the top right to upload the first one!", edit: "Edit", done: "Save", del: "Delete", delQ: "Delete this photo?", no: "Cancel", addTag: "+ Tag someone", untagged: "Nobody tagged yet", unnamed: "Unnamed", noImage: "Demo photo (no image file)", close: "Close", upBtn: "Upload", needFile: "Please choose a photo first.", asAv: "Use as profile photo", asAvFor: "Profile photo for", avDone: "Profile photo set: ", noImg: "This photo has no image file.", zoomIn: "Bigger", zoomOut: "Smaller", back: "Back", info: "Details", share: "Share", prev: "Previous", next: "Next", addTitle: "Add a title", taken: "Date", uploadedAt: "Uploaded", uploader: "Uploaded by", people: "People", size: "Image", mp: "MP", someone: "A family member", pinchHint: "Pinch to zoom in and out", editInfo: "Edit details", download: "Download"} : {title: "照片", photos: "张", drop: "上传照片", pick: "选择照片", picked: "已选择", pickHint: "可以一次选多张，照片会自动缩小后保存。", ptitle: "标题", ptitlePh: "例如：春节团圆饭", album: "相册", tagWho: "标记家人", all: "全部", uploading: "正在上传", uploaded: "上传完成", failed: "失败：", empty: "还没有照片。点右上角的 + 上传第一张吧！", edit: "编辑", done: "保存", del: "删除", delQ: "删除这张照片？", no: "取消", addTag: "+ 标记家人", untagged: "还没有标记家人", unnamed: "未命名", noImage: "示例照片（没有图片文件）", close: "关闭", upBtn: "上传", needFile: "请先选择照片。", asAv: "设为头像", asAvFor: "设为谁的头像", avDone: "已设为头像：", noImg: "这张照片没有图片文件。", zoomIn: "放大", zoomOut: "缩小", back: "返回", info: "详细信息", share: "分享", prev: "上一张", next: "下一张", addTitle: "添加标题", taken: "拍摄日期", uploadedAt: "上传时间", uploader: "上传者", people: "照片里的家人", size: "图片", mp: "万像素", someone: "家人", pinchHint: "双指捏合可以放大缩小", editInfo: "编辑资料", download: "下载"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Photos", photos: "photos", drop: "Upload photos", pick: "Choose photos", picked: "Selected", pickHint: "Pick several at once if you like. Photos are resized before saving.", ptitle: "Title", ptitlePh: "e.g. New Year dinner", album: "Album", tagWho: "Tag family", all: "All", uploading: "Uploading", uploaded: "Upload complete", failed: "Failed: ", empty: "No photos yet. Tap + at the top right to upload the first one!", edit: "Edit", done: "Save", del: "Delete", delQ: "Delete this photo?", no: "Cancel", addTag: "+ Tag someone", untagged: "Nobody tagged yet", unnamed: "Unnamed", noImage: "Demo photo (no image file)", close: "Close", upBtn: "Upload", needFile: "Please choose a photo first.", asAv: "Use as profile photo", asAvFor: "Profile photo for", avDone: "Profile photo set: ", noImg: "This photo has no image file.", zoomIn: "Bigger", zoomOut: "Smaller", back: "Back", info: "Details", share: "Share", prev: "Previous", next: "Next", addTitle: "Add a title", taken: "Date", uploadedAt: "Uploaded", uploader: "Uploaded by", people: "People", size: "Image", mp: "MP", someone: "A family member", pinchHint: "Pinch to zoom in and out", editInfo: "Edit details", download: "Download", library: "Library", collections: "Collections", albums: "Albums", peopleC: "People", years: "Years", viewSwitch: "Library or collections", noColl: "No collections yet. Choose an album and tag family when you upload, and they will appear here."} : {title: "照片", photos: "张", drop: "上传照片", pick: "选择照片", picked: "已选择", pickHint: "可以一次选多张，照片会自动缩小后保存。", ptitle: "标题", ptitlePh: "例如：春节团圆饭", album: "相册", tagWho: "标记家人", all: "全部", uploading: "正在上传", uploaded: "上传完成", failed: "失败：", empty: "还没有照片。点右上角的 + 上传第一张吧！", edit: "编辑", done: "保存", del: "删除", delQ: "删除这张照片？", no: "取消", addTag: "+ 标记家人", untagged: "还没有标记家人", unnamed: "未命名", noImage: "示例照片（没有图片文件）", close: "关闭", upBtn: "上传", needFile: "请先选择照片。", asAv: "设为头像", asAvFor: "设为谁的头像", avDone: "已设为头像：", noImg: "这张照片没有图片文件。", zoomIn: "放大", zoomOut: "缩小", back: "返回", info: "详细信息", share: "分享", prev: "上一张", next: "下一张", addTitle: "添加标题", taken: "拍摄日期", uploadedAt: "上传时间", uploader: "上传者", people: "照片里的家人", size: "图片", mp: "万像素", someone: "家人", pinchHint: "双指捏合可以放大缩小", editInfo: "编辑资料", download: "下载", library: "图库", collections: "合集", albums: "相册", peopleC: "家人", years: "年份", viewSwitch: "图库或合集", noColl: "还没有合集。上传照片时选好相册、标记家人，这里就会自动整理。"});
     const AL = [["节日团聚", "Festivals"], ["婚礼喜事", "Weddings"], ["老照片", "Old photos"], ["旅行", "Travel"], ["日常", "Everyday"]];
     const Z = window.ZY;
     const st = this.state || {};
@@ -751,7 +824,9 @@ class Component extends DCLogic {
     photos.forEach((ph) => { if (ph.album && albumsUsed.indexOf(ph.album) < 0) albumsUsed.push(ph.album); });
     const optAlbums = albumsUsed.map((a) => ({ v: a, label: albumName(a) }));
     const optPeople = people.map((p) => ({ id: p.id, label: (this._zyName(p) || t.unnamed) + (p.birth ? ' · ' + String(p.birth).slice(0, 4) : '') })).sort((a, b) => a.label.localeCompare(b.label));
-    const cur = st.album || '';
+    const C = st.coll || null;
+    const tab = st.tab === 'col' ? 'col' : 'lib';
+    const cur = '';
     const withPhotos = albumsUsed.filter((a) => photos.some((p) => p.album === a));
     const chips = [{ v: '', name: t.all, n: photos.length }].concat(withPhotos.map((a) => ({ v: a, name: albumName(a), n: photos.filter((p) => p.album === a).length })))
       .map((c) => ({ name: c.name, n: c.n, on: cur === c.v ? 'true' : 'false', cls: cur === c.v ? 'u-chip on' : 'u-chip', pick: () => this.setState({ album: c.v }) }));
@@ -767,7 +842,8 @@ class Component extends DCLogic {
     const fmtDay = (d) => d ? (en ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日') : '';
     const fmtAt = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return fmtDay(d) + ' ' + hh; };
     // newest first, grouped by month
-    const shown = photos.filter((p) => !cur || p.album === cur).slice().sort((a, b) => (dayOf(b) + (b.at || '')).localeCompare(dayOf(a) + (a.at || '')));
+    const inC = (p, c) => c.k === 'album' ? p.album === c.v : c.k === 'who' ? (p.tags || []).indexOf(c.v) >= 0 : String(p.date || p.at || '').slice(0, 4) === c.v;
+    const shown = photos.filter((p) => !C || inC(p, C)).slice().sort((a, b) => (dayOf(b) + (b.at || '')).localeCompare(dayOf(a) + (a.at || '')));
     const months = [];
     const items = [];
     shown.forEach((ph, i) => {
@@ -782,6 +858,18 @@ class Component extends DCLogic {
       const u = thumbURL(ph.path);
       items.push({ dd: fmtR(d), i: i, url: u, noUrl: !u, title: ph.title || t.unnamed, bg: u ? 'var(--z3)' : GR[i % GR.length], open: () => this.setState({ view: ph.id, editing: false, asking: false, avFor: '', msg: '', info: false, bare: false }) });
     });
+    // ----- collections: albums, people, years (each opens as its own grid) -----
+    const newest = photos.slice().sort((a, b) => (dayOf(b) + (b.at || '')).localeCompare(dayOf(a) + (a.at || '')));
+    const cover = (list, k) => { const ph = list.find((x) => x.path); const u = ph ? thumbURL(ph.path) : ''; return { url: u, noUrl: !u, bg: u ? 'var(--z3)' : GR[k % GR.length] }; };
+    const openC = (c) => () => { this.setState({ tab: 'col', coll: c, view: null }); try { window.scrollTo(0, 0); } catch (e) {} };
+    const cAlbums = withPhotos.map((a, k) => { const l = newest.filter((p) => p.album === a); return Object.assign({ name: albumName(a), n: l.length + ' ' + t.photos, open: openC({ k: 'album', v: a, name: albumName(a) }) }, cover(l, k)); });
+    const cWho = people.map((pp) => ({ pp: pp, l: newest.filter((p) => (p.tags || []).indexOf(pp.id) >= 0) })).filter((x) => x.l.length)
+      .sort((a, b) => b.l.length - a.l.length)
+      .map((x, k) => { const nm = this._zyName(x.pp) || t.unnamed; return Object.assign({ name: nm, ch: this._zyInitials(nm), n: x.l.length + ' ' + t.photos, open: openC({ k: 'who', v: x.pp.id, name: nm }) }, cover(x.l, k + 2)); });
+    const yrs = [];
+    newest.forEach((p) => { const y = dayOf(p).slice(0, 4); if (y && yrs.indexOf(y) < 0) yrs.push(y); });
+    const cYears = yrs.map((y, k) => { const l = newest.filter((p) => dayOf(p).slice(0, 4) === y); return Object.assign({ name: y, n: l.length + ' ' + t.photos, open: openC({ k: 'year', v: y, name: y }) }, cover(l, k + 4)); });
+    const showLib = tab === 'lib' || !!C;
     // ----- zoom levels (pinch, ctrl + wheel, or the − / + buttons) -----
     let phone = false;
     try { phone = window.innerWidth < 700; } catch (e) {}
@@ -846,6 +934,7 @@ class Component extends DCLogic {
     try { document.documentElement.classList.toggle('zy-pv', !!V); } catch (e) {}
     const canShare = (() => { try { return !!navigator.share; } catch (e) { return false; } })();
     return {
+      cards: { albums: cAlbums, who: cWho, years: cYears },
       t: t, items: items, slides: slides, empty: photos.length === 0, hasChips: withPhotos.length > 1,
       opts: {
         chips: chips, albums: optAlbums, people: optPeople,
@@ -856,6 +945,10 @@ class Component extends DCLogic {
       },
       raw: {
         sub: photos.length ? photos.length + ' ' + t.photos : '', hasPhotos: photos.length > 0, msg: st.msg || '', msgCls: st.msgErr ? 'u-err' : 'u-msg', busy: !!st.busy,
+        showLib: showLib, showCol: !showLib, inColl: !!C, barTitle: C ? C.name : (showLib ? '' : t.collections),
+        barCls: 'ph-bar' + (!showLib || !items.length ? ' solid' : ''),
+        hasAlbums: cAlbums.length > 0, hasWho: cWho.length > 0, hasYears: cYears.length > 0, noColl: !photos.length,
+        segLib: tab === 'lib' ? 'on' : '', segCol: tab === 'col' ? 'on' : '', segLibOn: tab === 'lib' ? 'true' : 'false', segColOn: tab === 'col' ? 'true' : 'false',
         range: items.length ? (items[items.length - 1].dd === items[0].dd ? items[0].dd : items[items.length - 1].dd + TO + items[0].dd) : '', cols: LV[lv], minZoom: lv >= LV.length - 1, maxZoom: lv <= 0, libCls: 'ph-lib' + (LV[lv] >= 9 ? ' dense' : '') + ((st.lvAnim || 0) % 2 ? ' za' : ' zb'),
         pvCls: 'pv' + (st.bare ? ' bare' : '') + (st.info ? ' with-info' : ''), trackX: -100 * curSlide, hasPrev: idx > 0, hasNext: idx >= 0 && idx < shown.length - 1,
         vTitle: V ? (V.title || t.unnamed) : '', vTitleOrAdd: V && V.title ? V.title : t.addTitle, titleCls: V && V.title ? '' : 'pi-add',
@@ -873,6 +966,9 @@ class Component extends DCLogic {
       libRef: this._libRefCb || (this._libRefCb = (el) => this._libGestures(el)),
       stageRef: this._stageRefCb || (this._stageRefCb = (el) => this._pvGestures(el)),
       pvRef: this._pvRefCb || (this._pvRefCb = (el) => this._pvKeys(el)),
+      goLib: () => { this.setState({ tab: 'lib', coll: null }); try { window.scrollTo(0, 0); } catch (e) {} },
+      goCol: () => { this.setState({ tab: 'col', coll: null }); try { window.scrollTo(0, 0); } catch (e) {} },
+      backColl: () => { this.setState({ coll: null }); try { window.scrollTo(0, 0); } catch (e) {} },
       zoomIn: () => setLv(lv - 1), zoomOut: () => setLv(lv + 1),
       goPrev: (e) => { if (e && e.stopPropagation) e.stopPropagation(); go(-1); }, goNext: (e) => { if (e && e.stopPropagation) e.stopPropagation(); go(1); },
       stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
@@ -960,7 +1056,7 @@ class Component extends DCLogic {
       raf = 0;
       const pill = el.querySelector('.ph-rg'); const grid = el.querySelector('.ph-grid');
       if (!pill || !grid) return;
-      const vh = window.innerHeight; const hd = document.querySelector('.ph-head'); const pr = (hd || pill).getBoundingClientRect();
+      const vh = window.innerHeight; const hd = document.querySelector('.ph-bar'); const pr = (hd || pill).getBoundingClientRect();
       const top = Math.max(pr.bottom, 0); const bot = vh - 90;
       let first = null, last = null;
       for (const c of grid.children) {
