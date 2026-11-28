@@ -184,6 +184,24 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 @media (max-width:640px){.amain{padding:calc(16px + env(safe-area-inset-top)) 12px 110px !important}.redit{display:none !important}}
 html:has(.zy-d),html:has(.zy-d) body{background:#0B1532}
 html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
+/* ---- 我的 sub-pages: phone = no boxes at all; desktop / tablet = the whole page in one box, sections inside without boxes ---- */
+@media (max-width:899px){
+.me-main .u-card,.me-main form.u-card{background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}
+.me-main .u-card+.u-card,.me-main .u-card+form.u-card{border-top:1px solid color-mix(in srgb,var(--u-text) 8%,transparent) !important;padding-top:22px !important}
+.me-main .pfrows{background:transparent;border-radius:0;padding:0}
+.me-main .pfr+.pfr{border-top:1px solid color-mix(in srgb,var(--u-text) 7%,transparent)}
+}
+@media (min-width:900px){
+.me-main:not(:has(.ov-id)){background:var(--u-card);border:1px solid var(--u-bd);border-radius:20px;padding:28px 32px 32px;box-shadow:0 2px 12px rgba(0,0,0,.06);box-sizing:border-box;width:100%;max-width:820px}
+.me-shell:not(.has-side) .me-main:not(:has(.ov-id)){margin:0 auto}
+.me-main:not(:has(.ov-id)) .u-card,.me-main:not(:has(.ov-id)) form.u-card,.me-main:not(:has(.ov-id)) .pfwrap{background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important;max-width:none !important;margin-left:0 !important;margin-right:0 !important;width:100%}
+.me-main:not(:has(.ov-id)) .u-card+.u-card,.me-main:not(:has(.ov-id)) .u-card+form.u-card{border-top:1px solid color-mix(in srgb,var(--u-text) 8%,transparent) !important;padding-top:24px !important}
+.me-main:not(:has(.ov-id)) .pfrows{background:transparent;border-radius:0;padding:0}
+.me-main:not(:has(.ov-id)) .pfr+.pfr{border-top:1px solid color-mix(in srgb,var(--u-text) 7%,transparent)}
+}
+/* one title style for every 我的 sub-page, small grey headings for the sections under it */
+.me-main .u-top h1,.me-main .pftop h1,.me-main section.u-card:first-of-type>.u-h2:first-child,.me-main form.u-card:first-of-type>.u-h2:first-child{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px;color:var(--u-text)}
+.me-main section.u-card:not(:first-of-type)>.u-h2:first-child{margin:0;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--u-muted)}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
