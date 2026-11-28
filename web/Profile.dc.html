@@ -430,15 +430,6 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{addNote}}" hint-placeholder-val="{{false}}"><span class="u-msg">{{t.addFor}}{{addNote}}</span></sc-if>
 <form class="pfform" onSubmit="{{onSubmit}}">
 <div class="pfh pftop"><h1>{{pageTitle}}</h1><sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><button type="button" class="pfedit ed-all" onClick="{{editAll}}">{{t.edit}}</button></sc-if><sc-if value="{{editing}}" hint-placeholder-val="{{false}}"><span class="pfact"><button type="button" class="pfcan" onClick="{{discard}}">{{t.cancel}}</button><button type="submit" class="pfsave" disabled="{{busy}}">{{saveText}}</button></span></sc-if></div>
-<div class="pfav">
-<span class="u-av" style="width: 72px; height: 72px; font-size: 28px; background: var(--z1); color: var(--z10)"><sc-if value="{{avUrl}}" hint-placeholder-val="{{false}}"><img src="{{avUrl}}" alt=""></sc-if><sc-if value="{{noAv}}" hint-placeholder-val="{{true}}">{{f.ch}}</sc-if></span>
-<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
-<span style="font-size: 18px; font-weight: 700; word-break: break-word">{{f.show}}</span>
-<div class="u-row" style="gap: 8px">
-<sc-if value="{{mapHref}}" hint-placeholder-val="{{true}}"><a class="u-btn2 u-sm" href="{{mapHref}}">{{t.viewMapShort}}</a></sc-if>
-</div>
-</div>
-</div>
 <section class="pfsec">
 <div class="pfh"><h2>{{t.basicU}}</h2></div>
 <sc-if value="{{vw.basic}}" hint-placeholder-val="{{true}}">
