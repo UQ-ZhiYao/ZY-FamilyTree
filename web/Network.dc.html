@@ -161,6 +161,9 @@ header.top{position:relative;z-index:5}
 .tv-box .tv-all{background:var(--z1);border-color:var(--z1);color:#FFFFFF}
 .tv-box .tv-all:hover{background:var(--z1);filter:brightness(1.08)}
 .tv-pct{min-width:46px;text-align:center;font-size:13px;color:var(--z18);font-variant-numeric:tabular-nums}
+.tv-flt{position:relative;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--z10);color:var(--z8);cursor:pointer}
+.tv-flt select{appearance:none;-webkit-appearance:none;border:none;background:transparent;color:inherit;font:600 14px Inter,'Noto Sans SC',system-ui,sans-serif;padding:0 16px 0 0;cursor:pointer;outline:none}
+.tv-car{position:absolute;right:10px;font-style:normal;font-size:11px;color:var(--z16);pointer-events:none}
 .tv-cnt{padding:0 8px 0 4px;font-size:12px;color:var(--z16);white-space:nowrap}
 .zy-d{--tpat:#FFC857;--tmat:#FF8FC0}
 .zy-l{--tpat:#D1961F;--tmat:#DE2174}
@@ -257,9 +260,8 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <span class="tv-lab tv-labh" data-y="{{b.y}}" style="left: {{b.top}}px"><b style="color: {{b.color}}">{{b.name}}</b><span>{{b.sub}}</span></span>
 </sc-for>
 <sc-if value="{{sel.on}}" hint-placeholder-val="{{false}}"><div class="nv-card tv-ui"><span class="nv-av" style="background: {{sel.bg}}; color: {{sel.fg}}"><sc-if value="{{sel.img}}" hint-placeholder-val="{{false}}"><img src="{{sel.img}}" alt=""></sc-if><sc-if value="{{sel.noImg}}" hint-placeholder-val="{{true}}">{{sel.ch}}</sc-if></span><span class="nv-tx"><b>{{sel.name}}</b><span>{{sel.term}}</span></span><a class="nv-b" href="{{sel.href}}">{{t.profile}}</a><sc-if value="{{sel.chat}}" hint-placeholder-val="{{false}}"><a class="nv-b nv-msg" href="{{sel.chat}}" aria-label="{{t.msg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path></svg></a></sc-if><button type="button" class="nv-x" onClick="{{sel.close}}" aria-label="{{t.close}}">×</button></div></sc-if>
-<div class="tv-seg tv-ui" role="group"><a href="Circle.dc.html" data-zy-view="1">{{t.circle}}</a><a href="Tree.dc.html" data-zy-view="1">{{t.tree}}</a><a href="Network.dc.html" data-zy-view="1" aria-current="page" class="on">{{t.network}}</a></div>
 <div class="tv-ctl tv-ui">
-<div class="tv-box"><button type="button" class="{{dirCls}}" onClick="{{pickDir}}" aria-pressed="{{dirAria}}">{{t.direct}}</button><button type="button" class="{{patCls}}" onClick="{{pickPat}}" aria-pressed="{{patAria}}"><i></i>{{t.pat}}</button><button type="button" class="{{matCls}}" onClick="{{pickMat}}" aria-pressed="{{matAria}}"><i></i>{{t.mat}}</button><span class="tv-cnt">{{count}}</span></div>
+<div class="tv-box tv-fbox"><label class="tv-flt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg><select value="{{fmode}}" onChange="{{pickF}}" aria-label="{{t.filter}}"><option value="all">{{t.fAll}}</option><option value="direct">{{t.direct}}</option><option value="pat">{{t.pat}}</option><option value="mat">{{t.mat}}</option></select><i class="tv-car" aria-hidden="true">▾</i></label><span class="tv-cnt">{{count}}</span></div>
 </div>
 </main>
 <sc-if value="{{zyPill}}" hint-placeholder-val="{{false}}"><div class="{{zyPillErr}}" role="status"><span>{{zyPillText}}</span><sc-if value="{{zyPillHref}}" hint-placeholder-val="{{true}}"><a href="{{zyPillHref}}">{{zyPillLink}}</a></sc-if></div></sc-if>
@@ -575,7 +577,7 @@ class Component extends DCLogic {
     return o;
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系"});
+    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct line", filter: "Filter", fAll: "Everyone"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系", filter: "筛选", fAll: "全部"});
     const en = (this.state || {}).lang === 'en';
     const Z = window.ZY;
     const people = (Z && Z.data && Z.data.people) || {};
@@ -991,7 +993,20 @@ class Component extends DCLogic {
     const shiftX = LM - minX;
     Object.keys(X).forEach((k) => { X[k] = Math.round(X[k] + shiftX); });
     const W = Math.max(1, Math.round(maxX + shiftX));
-    const RG = 230;
+    const vw = window.innerWidth || 1200;
+    const vh = window.innerHeight || 800;
+    const phone = vw < 700;
+    const top0 = phone ? 70 : 110;
+    const bot0 = phone ? 150 : 110;
+    const left0 = phone ? 70 : 150;
+    // every generation always fits on screen; the gap between generations (and so the lines) stretches to fill it
+    const RGMIN = 190;
+    const RGMAX = 380;
+    const nG = Math.max(1, gens.length - 1);
+    const genAvail = Math.max(200, vw - 60 - 140);
+    const sBase = phone ? 0.62 : 0.85;
+    const RG = Math.max(RGMIN, Math.min(RGMAX, genAvail / sBase / nG));
+    const sGen = Math.max(phone ? 0.45 : 0.2, Math.min(1.15, genAvail / (nG * RG)));
     const Y = {};
     gens.forEach((g, i) => { Y[g] = i * RG; });
     const H = (gens.length - 1) * RG;
@@ -1063,28 +1078,15 @@ class Component extends DCLogic {
     const GN = en ? { '-4': 'Great-great-grandparents', '-3': 'Great-grandparents', '-2': 'Grandparents', '-1': 'Parents', 0: 'My generation', 1: 'Children', 2: 'Grandchildren', 3: 'Great-grandchildren' }
       : { '-4': '高祖辈', '-3': '曾祖辈', '-2': '祖辈', '-1': '父辈', 0: '本辈', 1: '子辈', 2: '孙辈', 3: '曾孙辈' };
     // view: pan / zoom kept on the component; fit everything the first time
-    const vw = window.innerWidth || 1200;
-    const vh = window.innerHeight || 800;
-    const phone = vw < 700;
-    const top0 = phone ? 70 : 110;
-    const bot0 = phone ? 150 : 110;
-    const left0 = phone ? 70 : 150;
-    // generations run left to right: width = generations, height = people in a generation
+    // generations run left to right and always fit the width; people in a generation run down, centred on me
     const fit = () => {
+      const s2 = sGen;
       const top1 = top0 + (phone ? 0 : 40);
       const cw = H + 130;
       const ch = W + 70;
-      const wF = (vw - 60) / cw;
-      const hF = (vh - top1 - bot0) / ch;
-      let s2 = Math.min(1.15, wF, hF);
-      let x2 = 30 + ((vw - 60) - cw * s2) / 2 + 65 * s2;
-      let y2 = top1 + ((vh - top1 - bot0) - ch * s2) / 2 + 30 * s2;
-      // too many people to fit and stay readable: keep a readable size and centre on me
-      if (s2 < 0.35 && has(meId) && unitOf[meId] !== undefined) {
-        s2 = Math.max(phone ? 0.55 : 0.5, Math.min(0.8, wF));
-        x2 = wF >= s2 ? 30 + ((vw - 60) - cw * s2) / 2 + 65 * s2 : vw / 2 - Y[gen[meId]] * s2;
-        y2 = (top1 + vh - bot0) / 2 - memX(meId) * s2;
-      }
+      const meOk = has(meId) && unitOf[meId] !== undefined;
+      const x2 = cw * s2 <= vw - 60 || !meOk ? 30 + ((vw - 60) - cw * s2) / 2 + 65 * s2 : vw / 2 - Y[gen[meId]] * s2;
+      const y2 = ch * s2 <= vh - top1 - bot0 || !meOk ? top1 + ((vh - top1 - bot0) - ch * s2) / 2 + 30 * s2 : (top1 + vh - bot0) / 2 - memX(meId) * s2;
       return { s: s2, x: x2, y: y2 };
     };
     if (!this._tv) this._tv = fit();
@@ -1104,7 +1106,7 @@ class Component extends DCLogic {
       if (pc) pc.textContent = Math.round(tv.s * 100) + '%';
     };
     const zoomAt = (f, cx, cy) => {
-      const ns = Math.max(0.25, Math.min(2.5, tv.s * f));
+      const ns = Math.max(sGen, Math.min(2.5, tv.s * f));
       tv.x = cx - (cx - tv.x) * ns / tv.s;
       tv.y = cy - (cy - tv.y) * ns / tv.s;
       tv.s = ns;
@@ -1114,11 +1116,11 @@ class Component extends DCLogic {
     const shownN = Vids.length;
     // filter: 直系 (my line and my partner's parents), 父系 (all of father's side), 母系 (all of mother's side)
     const fmode = fm0;
-    const pickMode = (m) => () => {
+    const setMode = (m) => {
       Object.keys(openD).forEach((k) => delete openD[k]);
       Object.keys(openU).forEach((k) => delete openU[k]);
       // tapping the filter that is on turns it off (everyone)
-      const nm = fm0 === m ? 'all' : m;
+      const nm = m || 'all';
       this._tvMode = nm;
       if (nm === 'all' || nm === 'direct') { this._tvAll = false; this._tvSide = 0; } else { this._tvAll = true; setFocus(nm === 'pat' ? -1 : 1); }
       this._tvRefit = true;
@@ -1142,7 +1144,7 @@ class Component extends DCLogic {
       allTxt: this._tvAll ? (en ? 'Direct line only' : '只看直系') : (en ? 'Show whole side' : '展开整边'),
       dirCls: 'tv-sd dir' + (fmode === 'direct' ? ' on' : ''), patCls: 'tv-sd pat' + (fmode === 'pat' ? ' on' : ''), matCls: 'tv-sd mat' + (fmode === 'mat' ? ' on' : ''),
       dirAria: fmode === 'direct' ? 'true' : 'false', patAria: fmode === 'pat' ? 'true' : 'false', matAria: fmode === 'mat' ? 'true' : 'false',
-      pickDir: pickMode('direct'), pickPat: pickMode('pat'), pickMat: pickMode('mat'),
+      fmode: fmode, pickF: (e) => setMode(e && e.target ? e.target.value : 'all'), pickDir: () => setMode(fm0 === 'direct' ? 'all' : 'direct'), pickPat: () => setMode(fm0 === 'pat' ? 'all' : 'pat'), pickMat: () => setMode(fm0 === 'mat' ? 'all' : 'mat'),
       zin: () => zoomAt(1.2, vw / 2, vh / 2), zout: () => zoomAt(1 / 1.2, vw / 2, vh / 2),
       zfit: (this._zfit = () => { const f2 = fit(); tv.x = f2.x; tv.y = f2.y; tv.s = f2.s; apply(); }),
       onWheel: (e) => { if (e.preventDefault) e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); },
