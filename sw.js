@@ -1,8 +1,8 @@
 // Zenith Yield service worker: caches the app's own files so it opens offline after the first visit.
 // Family data (Supabase) is never cached here.
-const CACHE = 'zenith-yield-v61';
+const CACHE = 'zenith-yield-v62';
 // Photos and avatars: kept on the device by file name (each upload has its own name, so a saved copy never goes stale).
-const MEDIA = 'zenith-media-v1';
+const MEDIA = 'zenith-media-v2';
 const MEDIA_MAX = 400;
 const SHELL = [
   './app/Login.dc.html', './app/Circle.dc.html', './app/Tree.dc.html', './app/Photos.dc.html', './app/Chat.dc.html', './app/Profile.dc.html', './app/Admin.dc.html', './app/Discover.dc.html',
@@ -22,8 +22,9 @@ self.addEventListener('fetch', (e) => {
   // Family photos and avatars from Supabase Storage: the link carries a changing token, so match on the file path only.
   if (/\/storage\/v1\/object\/(sign|public|authenticated)\//.test(url.pathname)) {
     const key = url.origin + url.pathname.replace('/object/sign/', '/object/').replace('/object/authenticated/', '/object/');
-    e.respondWith(caches.open(MEDIA).then((c) => c.match(key).then((hit) => hit || fetch(req).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) {
+    // Fetch in CORS mode so the real status is known: a file that is not there yet (404/400) is never saved as the photo.
+    e.respondWith(caches.open(MEDIA).then((c) => c.match(key).then((hit) => hit || fetch(req.url, { mode: 'cors', credentials: 'omit' }).then((res) => {
+      if (res && res.ok) {
         c.put(key, res.clone()).then(() => c.keys()).then((ks) => { if (ks.length > MEDIA_MAX) return Promise.all(ks.slice(0, ks.length - MEDIA_MAX).map((k) => c.delete(k))); }).catch(() => {});
       }
       return res;
