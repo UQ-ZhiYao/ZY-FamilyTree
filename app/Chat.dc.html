@@ -204,6 +204,11 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cli-l2>span{flex:1;min-width:0;font-size:14px;color:var(--u-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cli.unr .cli-l2>span{color:var(--u-text);font-weight:500}
 .cbadge{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--z1);color:#FFFFFF;font-size:11px;font-style:normal;font-weight:700;line-height:20px;text-align:center;flex:none}
+.cs-h{margin:14px 12px 4px;font-size:13px;font-weight:600;color:var(--u-muted)}
+.cct-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--z1) 14%,transparent);color:var(--z1)}
+.chit{background:color-mix(in srgb,var(--z1) 24%,transparent);color:var(--u-text);border-radius:3px;padding:0 1px}
+.cmsg.flash .cbub{animation:cflash 1.8s ease-out}
+@keyframes cflash{0%,45%{box-shadow:0 0 0 3px var(--z1)}100%{box-shadow:0 0 0 3px transparent}}
 .cs-none{margin:24px 0;text-align:center;color:var(--u-muted);font-size:14px}
 .cs-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 12px 4px;font-size:13px;color:var(--u-muted);line-height:1.5}
 .cs-foot span{flex:1;min-width:200px}
@@ -341,6 +346,14 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </span>
 </button>
 </sc-for>
+<sc-if value="{{raw.hasCt}}" hint-placeholder-val="{{false}}"><h3 class="cs-h">{{t.contacts}}</h3>
+<sc-for list="{{cts}}" as="c" hint-placeholder-count="2">
+<button type="button" class="cli cct" onClick="{{c.open}}"><span class="u-av cav" style="background: {{c.bg}}; color: {{c.fg}}"><sc-if value="{{c.img}}" hint-placeholder-val="{false}"><img src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.group}}" hint-placeholder-val="{false}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg></sc-if><sc-if value="{{c.initials}}" hint-placeholder-val="{true}">{{c.ch}}</sc-if></span><span class="cli-tx"><span class="cli-l1"><b>{{c.name}}</b></span></span><span class="cct-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path></svg></span></button>
+</sc-for></sc-if>
+<sc-if value="{{raw.hasHits}}" hint-placeholder-val="{{false}}"><h3 class="cs-h">{{t.msgHits}}</h3>
+<sc-for list="{{hits}}" as="h" hint-placeholder-count="2">
+<button type="button" class="cli" onClick="{{h.open}}"><span class="u-av cav" style="background: {{h.bg}}; color: {{h.fg}}"><sc-if value="{{h.img}}" hint-placeholder-val="{false}"><img src="{{h.img}}" alt=""></sc-if><sc-if value="{{h.group}}" hint-placeholder-val="{false}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg></sc-if><sc-if value="{{h.initials}}" hint-placeholder-val="{true}">{{h.ch}}</sc-if></span><span class="cli-tx"><span class="cli-l1"><b>{{h.name}}</b><small class="cli-t">{{h.time}}</small></span><span class="cli-l2"><span>{{h.pre}}<mark class="chit">{{h.hit}}</mark>{{h.post}}</span></span></span></button>
+</sc-for></sc-if>
 <sc-if value="{{raw.noRows}}" hint-placeholder-val="{{false}}"><p class="cs-none">{{t.noMatch}}</p></sc-if>
 </div>
 <sc-if value="{{raw.note}}" hint-placeholder-val="{{false}}"><div class="cs-foot"><span>{{raw.note}}</span><sc-if value="{{raw.inviteHref}}" hint-placeholder-val="{{false}}"><a class="u-btn2 u-sm" href="{{raw.inviteHref}}">{{t.invite}}</a></sc-if></div></sc-if>
@@ -361,7 +374,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{raw.noMsgs}}" hint-placeholder-val="{{false}}"><p class="cday"><span>{{t.empty}}</span></p></sc-if>
 <sc-for list="{{rows2}}" as="m" hint-placeholder-count="6">
 <sc-if value="{{m.day}}" hint-placeholder-val="{{false}}"><div class="cday"><span>{{m.day}}</span></div></sc-if>
-<div class="{{m.cls}}">
+<div class="{{m.cls}}" data-mid="{{m.mid}}">
 <sc-if value="{{m.showAv}}" hint-placeholder-val="{{true}}"><span class="u-av cm-av" style="background: {{m.bg}}; color: {{m.fg}}"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span></sc-if>
 <sc-if value="{{m.gap}}" hint-placeholder-val="{{false}}"><span class="cm-gap"></span></sc-if>
 <div class="cbody">
@@ -695,7 +708,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search chats", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No chats match", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索聊天", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到这个聊天", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search people or messages", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No results", contacts: "Contacts", msgHits: "Messages", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索联系人或聊天记录", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到结果", contacts: "联系人", msgHits: "聊天记录", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
     const Z = window.ZY;
     const st = this.state || {};
     const en = st.lang === 'en';
@@ -729,9 +742,32 @@ class Component extends DCLogic {
     };
     const preview = (m) => !m ? t.noMsg : ((m.sender === me ? t.you + '：' : (m.room.indexOf('dm:') !== 0 ? senderName(m) + '：' : '')) + (m.body || (m.photo ? t.sentPhoto : '')));
     const senderName = (m) => { const p = pByUid[m.sender]; return (p ? this._zyName(p) : '') || m.name || t.unnamed; };
-    const open = (id) => { try { document.documentElement.classList.add('zy-room'); } catch (e) {} this._scrolled = 0; this.setState({ room: id, sel: null }); };
+    const open = (id) => { try { document.documentElement.classList.add('zy-room'); } catch (e) {} this._scrolled = 0; this.setState({ room: id, sel: null, jump: null }); };
     const qq = String(st.q || '').trim().toLowerCase();
-    const rows = rooms.map((r) => ({ r: r, ri: roomInfo(r) })).filter((x) => !qq || x.ri.name.toLowerCase().indexOf(qq) >= 0).map((x) => {
+    const has = (v) => String(v || '').toLowerCase().indexOf(qq) >= 0;
+    const cts = [];
+    const hits = [];
+    if (qq) {
+      rooms.forEach((r) => { if (r.kind !== 'dm') { const ri = roomInfo(r); if (has(ri.name)) cts.push({ name: ri.name, ch: ri.ch, img: ri.img, group: true, initials: false, bg: ri.col[0], fg: ri.col[1], open: () => open(r.id) }); } });
+      const lastAt = (rid) => { const l = rid ? Z.messages(rid) : []; return l.length ? (Date.parse(l[l.length - 1].at) || 0) : 0; };
+      people.filter((p) => p.id !== Z.meId && p.name !== '（待补充）' && p.nameEn !== '(to be added)' && [this._zyName(p), p.name, p.nameEn].some(has))
+        .map((p) => ({ p: p, rid: Z.dmRoomFor(p.id) })).filter((x) => x.rid)
+        .sort((a, b) => lastAt(b.rid) - lastAt(a.rid)).slice(0, 20)
+        .forEach((x) => { const nm = this._zyName(x.p); const img = this._zyAv(x.p.avatar); const col = colOf(x.p.userId || x.p.id); cts.push({ name: nm, ch: this._zyInitials(nm), img: img, group: false, initials: !img, bg: col[0], fg: col[1], open: () => open(x.rid) }); });
+      const found = [];
+      rooms.forEach((r) => { Z.messages(r.id).forEach((m) => { if (m.body && has(m.body)) found.push({ r: r, m: m }); }); });
+      found.sort((a, b) => (Date.parse(b.m.at) || 0) - (Date.parse(a.m.at) || 0)).slice(0, 50).forEach((x) => {
+        const ri = roomInfo(x.r);
+        const m = x.m;
+        const who = m.sender === me ? t.you + '：' : (x.r.kind !== 'dm' ? senderName(m) + '：' : '');
+        const i = m.body.toLowerCase().indexOf(qq);
+        const st0 = Math.max(0, i - 14);
+        hits.push({ name: ri.name, ch: ri.ch, img: ri.img, group: ri.group, initials: !ri.img && !ri.group, bg: ri.col[0], fg: ri.col[1], time: shortTime(m.at),
+          pre: who + (st0 > 0 ? '…' : '') + m.body.slice(st0, i), hit: m.body.slice(i, i + qq.length), post: m.body.slice(i + qq.length),
+          open: () => { try { document.documentElement.classList.add('zy-room'); } catch (e) {} this._scrolled = 0; this.setState({ room: x.r.id, sel: null, jump: m.id }); } });
+      });
+    }
+    const rows = (qq ? [] : rooms).map((r) => ({ r: r, ri: roomInfo(r) })).map((x) => {
       const r = x.r;
       const ri = x.ri;
       return { cls: 'cli' + (r.id === room ? ' on' : '') + (r.unread ? ' unr' : ''), timeCls: r.unread ? 'cli-t unr' : 'cli-t', name: ri.name, ch: ri.ch, img: ri.img, group: ri.group, initials: !ri.img && !ri.group, bg: ri.col[0], fg: ri.col[1], time: r.last ? shortTime(r.last.at) : '', preview: preview(r.last), unread: r.unread ? String(r.unread) : '', open: () => open(r.id) };
@@ -783,6 +819,7 @@ class Component extends DCLogic {
         const col = colOf(m.sender || m.name);
         const img = p ? this._zyAv(p.avatar) : '';
         rows2.push({
+          mid: m.id,
           day: dk !== prevDay && !isNaN(d) ? dayLabel(d) : '',
           cls: 'cmsg' + (mine ? ' mine' : '') + (firstOfRun ? ' first' : '') + (m.photo && !m.body ? ' picOnly' : ''),
           showAv: !mine && !nextSame, gap: !mine && !!nextSame,
@@ -799,6 +836,11 @@ class Component extends DCLogic {
         prevSender = m.sender;
       });
       const last = list[list.length - 1];
+      if (st.jump && this._jumped !== st.jump) {
+        this._jumped = st.jump;
+        const jid = st.jump;
+        setTimeout(() => { try { const el = document.querySelector('[data-mid="' + jid + '"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); } } catch (e) {} }, 140);
+      }
       const sig = cur.id + '|' + list.length + '|' + (last ? last.id + (last.pending ? 'p' : '') : '');
       if (this._sig !== sig) {
         this._sig = sig;
@@ -811,7 +853,7 @@ class Component extends DCLogic {
     const draft = st.draft || '';
     const send = (body, file) => { if (!cur) return; Z.sendMessage(cur.id, body, file).catch(() => bump()); };
     return {
-      t: t, rows: rows, rows2: rows2, vList: !cur, vRoom: !!cur, vEmpty: !cur, shellCls: 'cshell' + (cur ? ' inroom' : ''),
+      t: t, rows: rows, cts: cts, hits: hits, rows2: rows2, vList: !cur, vRoom: !!cur, vEmpty: !cur, shellCls: 'cshell' + (cur ? ' inroom' : ''),
       setQ: (e) => this.setState({ q: e.target.value }),
       pushAsk: (() => {
         let skip = false;
@@ -826,7 +868,7 @@ class Component extends DCLogic {
         };
       })(),
       raw: Object.assign({
-        q: st.q || '', noRows: !rows.length && !!qq, pill: !isCloud,
+        q: st.q || '', noRows: !!qq && !cts.length && !hits.length, hasCt: cts.length > 0, hasHits: hits.length > 0, pill: !isCloud,
         draft: draft, noDraft: !String(draft).trim(), noMsgs: !!cur && rows2.length === 0, viewPic: st.viewPic || '',
         note: !isCloud ? t.demoNote : (rooms.length <= 1 ? t.noOthers : ''), inviteHref: isCloud && rooms.length <= 1 ? this._zyHref('Admin', 'tab=invite') : ''
       }, rawRoom),
