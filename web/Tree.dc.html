@@ -775,6 +775,9 @@ class Component extends DCLogic {
     // ---------- what is shown: my direct line; everyone else stays folded until opened ----------
     const openD = this._tvOpenD || (this._tvOpenD = {});
     const openU = this._tvOpenU || (this._tvOpenU = {});
+    // no filter picked: everyone connected to me is shown
+    const fm0 = this._tvMode || 'all';
+    if (fm0 === 'all') ids.forEach((id) => { openD[id] = 1; openU[id] = 1; });
     const V = {};
     const addV = (id) => { if (has(id) && !V[id]) { V[id] = 1; if (spouse[id] && !V[spouse[id]]) V[spouse[id]] = 1; } };
     if (has(meId)) {
@@ -992,8 +995,8 @@ class Component extends DCLogic {
         x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: (isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm), chCls: (((isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm)).length >= 3 ? 'l3' : (((isMe ? '' : this._zyRelShort(term(id), en)) || 'x').length === 2 ? 'l2' : '')), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
         cls: 'tn' + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
         delay: (0.05 + gens.indexOf(u.g) * 0.06).toFixed(2),
-        hasDown: kidsHid.length > 0 || kidsOpen, down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
-        hasUp: parHid.length > 0 || parOpen, up: parHid.length ? '+' + parHid.length : '−',
+        hasDown: fm0 !== 'all' && (kidsHid.length > 0 || kidsOpen), down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
+        hasUp: fm0 !== 'all' && (parHid.length > 0 || parOpen), up: parHid.length ? '+' + parHid.length : '−',
         upTip: (() => {
           if (!parHid.length) return en ? 'Fold' : '收起';
           const ps = parents(id).map(sideOf).filter((z) => z)[0] || 0;
@@ -1049,6 +1052,8 @@ class Component extends DCLogic {
       let x2 = left0 + ((vw - left0 - 30) - W * s2) / 2;
       // phones: stay readable and centre on me instead of shrinking the whole tree
       if (phone && s2 < 0.6) { s2 = Math.max(s2, Math.min(0.6, (vh - top0 - bot0) / (H + 150))); if (has(meId) && unitOf[meId] !== undefined) x2 = vw / 2 - memX(meId) * s2; }
+      // whole family on a wide screen: stay readable and centre on me
+      else if (!phone && s2 < 0.35 && has(meId) && unitOf[meId] !== undefined) { s2 = Math.min(0.6, (vh - top0 - bot0) / (H + 150)); x2 = vw / 2 - memX(meId) * s2; }
       return { s: s2, x: x2, y: top0 + 40 * s2 + ((vh - top0 - bot0) - (H + 120) * s2) / 2 };
     };
     if (!this._tv) this._tv = fit();
@@ -1077,11 +1082,14 @@ class Component extends DCLogic {
     const ptr = this._tvPtr || (this._tvPtr = {});
     const shownN = Vids.length;
     // filter: 直系 (my line and my partner's parents), 父系 (all of father's side), 母系 (all of mother's side)
-    const fmode = this._tvAll ? (focus > 0 ? 'mat' : 'pat') : 'direct';
+    const fmode = fm0;
     const pickMode = (m) => () => {
       Object.keys(openD).forEach((k) => delete openD[k]);
       Object.keys(openU).forEach((k) => delete openU[k]);
-      if (m === 'direct') { this._tvAll = false; this._tvSide = 0; } else { this._tvAll = true; setFocus(m === 'pat' ? -1 : 1); }
+      // tapping the filter that is on turns it off (everyone)
+      const nm = fm0 === m ? 'all' : m;
+      this._tvMode = nm;
+      if (nm === 'all' || nm === 'direct') { this._tvAll = false; this._tvSide = 0; } else { this._tvAll = true; setFocus(nm === 'pat' ? -1 : 1); }
       this._tvRefit = true;
       this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1, nhl: null });
     };
