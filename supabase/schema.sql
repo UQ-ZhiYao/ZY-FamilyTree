@@ -506,7 +506,7 @@ create policy messages_add on public.messages for insert to authenticated
     or (room like 'clan:%' and substr(room, 6)::uuid = any (public.zy_my_clans(family_id)))));
 drop policy if exists messages_remove on public.messages;
 create policy messages_remove on public.messages for delete to authenticated using (sender = auth.uid());
--- One answer per person for each poll or event ('' = no answer). Anyone who can read the message can answer it.
+-- One answer per person for each poll ('' = no answer). Anyone who can read the message can answer it.
 create table if not exists public.message_votes (
   message_id uuid not null references public.messages (id) on delete cascade,
   user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -522,11 +522,11 @@ create policy votes_read on public.message_votes for select to authenticated
   using (exists (select 1 from public.messages m where m.id = message_id));
 drop policy if exists votes_add on public.message_votes;
 create policy votes_add on public.message_votes for insert to authenticated
-  with check (user_id = auth.uid() and exists (select 1 from public.messages m where m.id = message_id and m.family_id = message_votes.family_id and m.kind in ('poll', 'event')));
+  with check (user_id = auth.uid() and exists (select 1 from public.messages m where m.id = message_id and m.family_id = message_votes.family_id and m.kind = 'poll'));
 drop policy if exists votes_change on public.message_votes;
 create policy votes_change on public.message_votes for update to authenticated
   using (user_id = auth.uid())
-  with check (user_id = auth.uid() and exists (select 1 from public.messages m where m.id = message_id and m.family_id = message_votes.family_id and m.kind in ('poll', 'event')));
+  with check (user_id = auth.uid() and exists (select 1 from public.messages m where m.id = message_id and m.family_id = message_votes.family_id and m.kind = 'poll'));
 
 -- Keys and join codes cannot be edited directly (join codes change only through zy_new_join_code).
 grant usage on schema public to anon, authenticated;
