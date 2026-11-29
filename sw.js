@@ -1,6 +1,6 @@
 // Zenith Yield service worker: caches the app's own files so it opens offline after the first visit.
 // Family data (Supabase) is never cached here.
-const CACHE = 'zenith-yield-v66';
+const CACHE = 'zenith-yield-v67';
 // Photos and avatars: kept on the device by file name (each upload has its own name, so a saved copy never goes stale).
 const MEDIA = 'zenith-media-v2';
 const MEDIA_MAX = 400;

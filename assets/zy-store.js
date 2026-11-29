@@ -634,6 +634,12 @@
       if (!c) return Promise.reject(new Error('NOT_CONFIGURED'));
       return q(c.auth.resetPasswordForEmail(String(email || '').trim(), { redirectTo: window.location.href.split('#')[0].split('?')[0] }));
     },
+    // Check the current password (signs in again with the same account; nothing else changes).
+    verifyPassword: function (pw) {
+      var c = client();
+      if (!c || !state.user || !state.user.email) return Promise.reject(new Error('NOT_SIGNED_IN'));
+      return q(c.auth.signInWithPassword({ email: state.user.email, password: String(pw || '') })).then(function () { return true; });
+    },
     updatePassword: function (pw) {
       var c = client();
       return q(c.auth.updateUser({ password: pw })).then(function () { state.recovery = false; emit(); });
