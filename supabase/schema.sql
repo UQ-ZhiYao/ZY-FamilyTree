@@ -299,6 +299,18 @@ begin
   if tg_op = 'UPDATE' then
     new.member_key := old.member_key;   -- keys never change
     new.family_id := old.family_id;
+    -- Profiles: only an admin, the person themself, or whoever added them may change them.
+    -- Everyone else may still change family links (father, mother, spouse) and link their own account.
+    if auth.uid() is not null and pg_trigger_depth() = 1 and not public.zy_is_admin(old.family_id)
+       and old.user_id is distinct from auth.uid() and old.created_by is distinct from auth.uid()
+       and (row(new.name, new.name_en, new.surname, new.surname_zh, new.sex, new.birth, new.death, new.nationality, new.hometown,
+                new.city, new.job, new.phone, new.email, new.bio, new.privacy, new.avatar_path)
+            is distinct from
+            row(old.name, old.name_en, old.surname, old.surname_zh, old.sex, old.birth, old.death, old.nationality, old.hometown,
+                old.city, old.job, old.phone, old.email, old.bio, old.privacy, old.avatar_path)
+            or (new.user_id is distinct from old.user_id and not (old.user_id is null and new.user_id = auth.uid()))) then
+      raise exception 'Only an admin can edit this profile';
+    end if;
   end if;
   new.updated_at := now();
   new.updated_by := coalesce(auth.uid(), new.updated_by);
@@ -447,7 +459,8 @@ create policy members_add on public.members for insert to authenticated with che
 drop policy if exists members_edit on public.members;
 create policy members_edit on public.members for update to authenticated using (id = any ((select public.zy_visible_members())::uuid[])) with check (public.zy_is_member(family_id));
 drop policy if exists members_remove on public.members;
-create policy members_remove on public.members for delete to authenticated using (id = any ((select public.zy_visible_members())::uuid[]));
+create policy members_remove on public.members for delete to authenticated using (id = any ((select public.zy_visible_members())::uuid[])
+  and (public.zy_is_admin(family_id) or (user_id is null and (created_by = auth.uid() or name = '（待补充）' or name_en = '(to be added)'))));
 
 -- Photos: yours, untagged ones, and ones showing someone you can see.
 drop policy if exists photos_all on public.photos;

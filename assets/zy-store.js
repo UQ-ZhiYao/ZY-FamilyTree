@@ -257,7 +257,7 @@
   function q(p) { return p.then(function (r) { if (r.error) throw r.error; return r.data; }); }
   function fromMsg(m) { return { id: m.id, room: m.room || 'family', sender: m.sender, name: m.sender_name || '', body: m.body || '', photo: m.photo_path || '', at: m.created_at }; }
   function fromRow(r) {
-    var p = { id: r.id, key: r.member_key, clanId: r.clan_id, userId: r.user_id, avatar: r.avatar_path || '', updatedAt: r.updated_at };
+    var p = { id: r.id, key: r.member_key, clanId: r.clan_id, userId: r.user_id, createdBy: r.created_by || null, avatar: r.avatar_path || '', updatedAt: r.updated_at };
     Object.keys(COLS).forEach(function (k) { var v = r[COLS[k]]; p[k] = v === null || v === undefined ? (k === 'father' || k === 'mother' || k === 'spouse' ? null : '') : v; });
     return p;
   }
@@ -812,6 +812,8 @@
 
     // ----- chat -----
     get myUid() { return myUid(); },
+    // Admins edit everyone; others edit themselves and the people they added.
+    canEdit: function (id) { if (mode() !== 'cloud' || ZY.isAdmin) return true; var p = ZY.person(id); if (!p) return true; var u = myUid(); return p.userId === u || (!!p.createdBy && p.createdBy === u); },
     dmRoom: function (uid) { return 'dm:' + [myUid(), uid].sort().join(':'); },
     rooms: function (extra) {
       var d = state.data || {};
