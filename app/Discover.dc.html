@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style id="zy-boot">html,body{margin:0;background:#0B1322;color:#E0E3EB}html.zy-boot-l,html.zy-boot-l body{background:#F6F8FC;color:#14171F}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}@media (max-width:899px){main>*,.top,.tabbar{animation:none !important}}@media (min-width:900px){header.top{padding-top:calc(16px + env(safe-area-inset-top,0px)) !important}.infobtn,.centerpill,.sheet{top:calc(96px + env(safe-area-inset-top,0px)) !important}.me-side{top:calc(104px + env(safe-area-inset-top,0px)) !important}.tv-seg{top:calc(108px + env(safe-area-inset-top,0px)) !important}.cshell{height:calc(100dvh - 140px - env(safe-area-inset-top,0px)) !important}}</style>
+<script>try{if(localStorage.getItem('zhiye-theme')==='light')document.documentElement.className+=' zy-boot-l'}catch(e){}</script>
+<title>Zenith Yield · 发现</title>
+<script src="../assets/zy-config.js"></script>
+<script src="../assets/vendor/supabase.js"></script>
+<script src="../assets/zy-store.js"></script>
+<script src="../assets/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0B1532">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zenith Yield">
+<meta name="application-name" content="Zenith Yield">
+<link rel="apple-touch-icon" href="../assets/icons/zy-apple-touch-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/zy-icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap">
+<style>
+.zy-d{--z1:#496FED;--z2:#92A6EC;--z3:#06102C;--z4:rgba(73,111,237,0.15);--z5:rgba(20,23,31,0.08);--z6:rgba(73,111,237,0.16);--z7:#081024;--z8:#0B1322;--z9:#E0E3EB;--z10:#0B0D14;--z11:#1F2531;--z12:rgba(20,23,31,0.07);--z13:#BDC1CC;--z14:#051136;--z15:#242A36;--z16:#C8D0F6;--z17:#A6B2CF;--z18:#0F131E;--z19:#130538;--z20:#7C5DD7;--z21:#AFB9D4;--z22:#0B2F3C;--z23:#8FD5EE}
+.zy-l{--z1:#2F5BEA;--z2:#1E3FAF;--z3:#F1F4FD;--z4:rgba(47,91,234,.15);--z5:rgba(20,23,31,.06);--z6:rgba(47,91,234,.16);--z7:#F6F8FD;--z8:#F6F8FC;--z9:#14171F;--z10:#FFFFFF;--z11:#E6E9EF;--z12:rgba(20,23,31,0.05);--z13:#4A5060;--z14:#E9EEFD;--z15:#DADEE6;--z16:#0E1A52;--z17:#6A7080;--z18:#F7F8FB;--z19:#EEE8FD;--z20:#6A47D1;--z21:#545A6A;--z22:#E3F4FA;--z23:#1C8DB5}
+.zy-d,.zy-l{transition:background .5s ease,color .5s ease}
+.themebtn{transition:background .2s ease}
+.themebtn:hover{background:rgba(127,140,170,.16)}
+
+body{margin:0}
+a{color:var(--z1)}a:hover{color:var(--z2)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.top{animation:slideDown .5s ease backwards}
+main > *{animation:fadeUp .6s ease backwards}
+main > *:nth-child(1){animation-delay:.08s}
+main > *:nth-child(2){animation-delay:.16s}
+main > *:nth-child(3){animation-delay:.24s}
+main > *:nth-child(4){animation-delay:.32s}
+main > *:nth-child(5){animation-delay:.4s}
+.tab{transition:background .2s ease,color .2s ease}
+.tab:hover{background:var(--z3)}
+button{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button:hover{transform:translateY(-1px)}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--z1) !important;box-shadow:0 0 0 4px var(--z4)}
+section,aside{transition:box-shadow .25s ease}
+section:hover,aside:hover{box-shadow:0 10px 28px var(--z5)}
+figure{animation:rise .55s cubic-bezier(.2,.8,.3,1.1) backwards;transition:transform .25s ease,box-shadow .25s ease}
+figure:hover{transform:translateY(-5px);box-shadow:0 14px 30px var(--z6)}
+figure:nth-child(2){animation-delay:.05s}figure:nth-child(3){animation-delay:.1s}figure:nth-child(4){animation-delay:.15s}
+figure:nth-child(5){animation-delay:.2s}figure:nth-child(6){animation-delay:.25s}figure:nth-child(7){animation-delay:.3s}figure:nth-child(8){animation-delay:.35s}
+tbody tr{transition:background .2s ease}
+tbody tr:hover{background:var(--z7)}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+.langbtn{transition:background .2s ease}
+.lang-en{letter-spacing:0}
+
+.zy-d{--tbg:rgba(10,18,44,.84);--tbd:rgba(157,203,255,.18);--tfg:#A3B5DA;--ton:#FFFFFF;--tpill:rgba(157,203,255,.16)}
+.zy-l{--tbg:rgba(255,255,255,.9);--tbd:rgba(46,71,158,.14);--tfg:#5A6380;--ton:#1748E6;--tpill:rgba(23,72,230,.1)}
+.tabbar{display:none}
+.tbi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border-radius:14px;font-size:11px;font-weight:500;text-decoration:none;color:var(--tfg);-webkit-tap-highlight-color:transparent}
+.tbi.on{color:var(--ton);font-weight:600;background:var(--tpill)}
+@media (max-width:640px){
+header nav{display:none !important}
+header .uname{display:none !important}
+header{padding:10px 12px 0 !important}
+.tabbar{display:flex;position:fixed;z-index:60;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;gap:4px;border-radius:20px;background:var(--tbg);border:1px solid var(--tbd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+main{padding:20px 16px calc(110px + env(safe-area-inset-bottom)) !important}
+main h1{font-size:24px !important}
+}
+
+.zp{height:32px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.55;font:inherit;font-size:13px;cursor:pointer}
+.zp.on{opacity:1;font-weight:600}
+.zprefs{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+@media (max-width:640px){input,select,textarea{font-size:16px !important}}
+
+/* desktop: the top bar stays put, and 我的 / family management share a fixed left menu */
+@media (min-width:900px){
+header.top{position:sticky;top:0;z-index:60;background:linear-gradient(var(--z8) 78%,transparent);padding-bottom:10px !important}
+.me-side{display:none}
+.me-shell{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.me-shell.has-side{display:grid;grid-template-columns:268px minmax(0,1fr);gap:28px;align-items:start}
+.me-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.has-side .u-backbar{display:none}
+.me-side{position:sticky;top:104px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 124px);overflow-y:auto;background:var(--u-card);border:1px solid var(--u-bd);border-radius:20px;padding:22px 12px 12px;box-sizing:border-box;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.ms-id{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px 16px;border-bottom:1px solid var(--u-bd);text-align:center}
+.ms-av{width:76px;height:76px;border-radius:50%;background:var(--z3);color:var(--z1);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;font-weight:800;box-shadow:0 0 0 3px var(--z1)}
+.ms-av img{width:100%;height:100%;object-fit:cover}
+.ms-id b{font-size:18px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-id .mbadge{font-size:12px;font-weight:600;color:var(--z1);padding:4px 12px;border-radius:999px;border:1px solid var(--u-bd)}
+.ms-nav{display:flex;flex-direction:column;gap:2px}
+.ms-i{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:12px;border:none;background:transparent;color:var(--u-text);font:inherit;font-size:15px;text-decoration:none;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}
+.ms-i svg{width:20px;height:20px;flex:none;color:var(--u-muted)}
+.ms-i:hover{background:color-mix(in srgb,var(--u-text) 6%,transparent)}
+.ms-i.on{background:color-mix(in srgb,var(--z1) 15%,transparent);color:var(--z1);font-weight:700}
+.ms-i.on svg{color:var(--z1)}
+.ms-out{margin-top:6px;border-top:1px solid var(--u-bd);border-radius:0 0 12px 12px;color:#D1453B}
+.ms-out svg{color:inherit}
+.ms-gt{font-size:12px;font-weight:700;color:var(--u-muted);letter-spacing:1px;padding:14px 12px 4px}
+}
+@media (max-width:899px){.me-side{display:none !important}.me-shell,.me-main{display:contents}}
+
+@media (max-width:640px){
+html.zy-sub .tabbar{display:none !important}
+html.zy-sub .zy-pill{bottom:calc(16px + env(safe-area-inset-bottom)) !important}
+.u-backbar{position:sticky;top:0;z-index:30;margin-top:calc(-18px - env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 0 10px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);clip-path:inset(0 -100vmax);animation:none !important}
+.zy-d .u-backbar{background:rgba(11,21,50,.92);box-shadow:0 0 0 100vmax rgba(11,21,50,.92)}
+.zy-l .u-backbar{background:rgba(246,248,252,.94);box-shadow:0 0 0 100vmax rgba(246,248,252,.94)}
+}
+.tabbar{transition:transform .28s ease,opacity .28s ease}
+html.zy-hidebar .tabbar{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}
+.tbi{position:relative}
+.tbdot{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#E5484D;color:#FFFFFF;font-size:10px;font-style:normal;font-weight:700;line-height:16px;text-align:center}
+
+.zy-pill{position:fixed;z-index:58;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 16px;border-radius:999px;font-size:13px;line-height:1.4;background:var(--tbg);color:var(--pfg);border:1px solid var(--tbd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.zy-pill a{flex:none;padding:6px 12px;border-radius:999px;background:var(--ton);color:var(--pbtn) !important;text-decoration:none;font-weight:600}
+.zy-pill.err{border-color:#E5534B}
+.zy-d{--pfg:#EAF2FF;--pbtn:#0B1532}
+.zy-l{--pfg:#14171F;--pbtn:#FFFFFF}
+.has-sheet .zy-pill{display:none}
+@media (max-width:640px){header{display:none !important}main{padding-top:calc(16px + env(safe-area-inset-top)) !important}.centerpill{top:calc(12px + env(safe-area-inset-top)) !important}}
+@media (max-width:640px){.zy-pill{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:16px}}
+@media (max-width:640px){.tabbar{left:22px !important;right:22px !important;padding:3px !important;gap:2px !important;border-radius:16px !important;bottom:calc(6px + env(safe-area-inset-bottom)) !important}.tbi{height:44px !important;font-size:10px !important;gap:2px !important;border-radius:12px !important}.tbi svg{width:19px !important;height:19px !important}.zy-pill{bottom:calc(64px + env(safe-area-inset-bottom)) !important}.ctrls{bottom:calc(62px + env(safe-area-inset-bottom)) !important}.ctrls .glass{padding:4px !important;gap:4px !important}.ctrls .pill{height:30px !important;min-width:30px !important;font-size:12px !important;padding:0 8px !important}}
+a.tab.zy-me-on{background:rgba(77,124,254,.16) !important;box-shadow:inset 0 0 0 1.5px rgba(77,124,254,.55)}
+
+.u-card{background:var(--u-card);border:1px solid var(--u-bd);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;min-width:0}
+.u-h2{margin:0;font-size:19px;font-weight:700}
+.u-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.u-label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500;min-width:0}
+.u-in{height:46px;width:100%;box-sizing:border-box;padding:0 12px;border:1px solid var(--u-in);border-radius:10px;font:inherit;font-size:15px;font-weight:400;color:var(--u-text);background:var(--u-card)}
+textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
+.u-in:focus{outline:none;border-color:var(--z1);box-shadow:0 0 0 3px var(--z4)}
+.u-btn,.u-btn2,.u-dng{height:44px;padding:0 18px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.u-btn{border:none;background:var(--z1);color:#FFFFFF;font-weight:600}
+.u-btn2{border:1px solid var(--u-in);background:transparent;color:var(--u-text);font-weight:500}
+.u-dng{border:none;background:#D1453B;color:#FFFFFF;font-weight:600}
+.u-btn:disabled,.u-btn2:disabled,.u-dng:disabled{opacity:.5;cursor:default}
+.u-sm{height:36px;padding:0 12px;font-size:13px}
+.u-muted{color:var(--u-muted);font-size:13px;line-height:1.5}
+.u-msg{font-size:14px;color:var(--z1)}
+.u-err{font-size:14px;color:#D1453B}
+.u-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.u-av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--z3);color:var(--z1);font-weight:700;font-size:15px;overflow:hidden}
+.u-av img{width:100%;height:100%;object-fit:cover}
+.u-li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--u-bd);min-width:0}
+.u-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--u-in);background:transparent;color:var(--u-text);font:inherit;font-size:13px;cursor:pointer}
+.u-chip.on{background:var(--z1);border-color:var(--z1);color:#FFFFFF}
+.u-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--z3);color:var(--u-text);font-size:12px}
+.u-tag button{width:20px;height:20px;border:none;border-radius:50%;background:transparent;color:var(--u-muted);cursor:pointer;font:inherit;font-size:14px;line-height:1}
+.u-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.u-plus{width:38px;height:38px;border-radius:50%;border:none;background:var(--z1);color:#FFFFFF;font:inherit;font-size:24px;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;position:relative;text-decoration:none;box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.u-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.u-top h1{margin:0;font-size:24px;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.u-top h1 small{font-size:14px;font-weight:500;color:var(--u-muted)}
+@keyframes uOvIn{from{opacity:0}to{opacity:1}}
+.u-ov{animation:uOvIn .15s ease both !important;position:fixed;inset:0;z-index:80;background:rgba(5,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.u-sheet{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--u-card);color:var(--u-text);border-radius:20px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+.u-sheet.wide{max-width:760px}
+.u-shh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.u-shh h2{margin:0;font-size:18px;font-weight:700}
+.u-x{width:34px;height:34px;flex:none;border-radius:50%;border:none;background:var(--z3);color:var(--u-text);font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.u-menu{background:var(--u-card);border:1px solid var(--u-bd);border-radius:18px;overflow:hidden}
+.u-mi{display:flex;align-items:center;gap:14px;padding:16px 18px;width:100%;box-sizing:border-box;border:none;background:transparent;color:var(--u-text);font:inherit;font-size:16px;text-align:left;cursor:pointer;text-decoration:none}
+.u-mi + .u-mi{border-top:1px solid var(--u-bd)}
+.u-mi svg{flex:none;opacity:.85}
+.u-mi .u-chev{margin-left:auto;opacity:.45;font-size:18px}
+@media (max-width:640px){.u-ov{align-items:flex-end;padding:0}.u-sheet{border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}}
+.zy-d,.zy-l{--u-card:var(--z10);--u-bd:var(--z11);--u-text:var(--z9);--u-muted:var(--z17);--u-in:var(--z15)}
+
+/* ---------- 发现 (Discover) ---------- */
+.dvmain{width:100%;max-width:880px;margin:0 auto;box-sizing:border-box;padding:24px 24px 120px;display:flex;flex-direction:column;gap:16px}
+.dv-head{display:flex;align-items:center;gap:12px;padding:2px 2px 4px}
+.dv-head h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.4px}
+.dv-me{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:var(--z1);color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none}
+.dv-me img{width:100%;height:100%;object-fit:cover}
+.dv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dv-br{grid-column:1/-1;height:0;display:block}
+.dv-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:1.15/1;border:none;border-radius:18px;background:var(--u-card);box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--u-text);font:inherit;text-decoration:none;cursor:pointer;padding:10px 4px;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
+.zy-d .dv-tile,.zy-d .dv-today,.zy-d .dv-panel{border:1px solid var(--u-bd)}
+.dv-tile:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.dv-tile:active{transform:scale(.96)}
+.dv-tile b{font-size:15px;font-weight:600}
+.dv-ic{color:var(--c);display:flex}
+.dv-dot{position:absolute;top:10px;right:12px;min-width:18px;height:18px;border-radius:9px;background:#EF4444;color:#FFFFFF;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}
+.dv-today{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;border-radius:18px;background:var(--u-card);box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--u-text);text-decoration:none}
+.dv-tk{display:flex;justify-content:space-between;font-size:15px;color:var(--u-muted)}
+.dv-tk i{font-style:normal;font-size:18px}
+.dv-tb{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dv-tt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dv-tt b{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.dv-lu{font-size:15px;font-weight:600;color:#D98E1C}
+.zy-d .dv-lu{color:#F2B84B}
+.dv-next{font-size:14px;color:var(--u-muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-next em{font-style:normal;font-weight:700;color:#16A34A;margin-right:6px}
+.zy-d .dv-next em{color:#34D399}
+/* the moon: lit part grows from 初一 to 十五 and shrinks after */
+.dv-moon{--sz:92px;position:relative;flex:none;width:var(--sz);height:var(--sz);border-radius:50%;background:#2B3245;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,#F5D77A 18%,transparent)}
+.dv-moon span{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF6D2,#F2CF6B 70%,#E0B04A);clip-path:inset(0 0 0 calc((1 - var(--ph)) * 100%));}
+.dv-moon.big{--sz:110px}
+.dvmain .u-backbar{margin-bottom:-6px}
+/* sub pages */
+.dv-panel{display:flex;flex-direction:column;gap:18px;background:var(--u-card);border-radius:20px;padding:26px 28px 30px;box-sizing:border-box}
+.dv-ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dv-ph h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
+.dv-lk{border:none;background:transparent;color:var(--z1);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px 0}
+.dv-sec{display:flex;flex-direction:column;gap:10px;border-top:1px solid color-mix(in srgb,var(--u-text) 8%,transparent);padding-top:18px}
+.dv-sec h2{margin:0;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--u-muted)}
+.dv-none{margin:0;color:var(--u-muted);font-size:14px}
+.dv-foot{margin:0;color:var(--u-muted);font-size:13px;line-height:1.6}
+.dv-more{align-self:flex-start;color:var(--z1);font-weight:600;font-size:15px;text-decoration:none}
+/* calendar */
+.cal-nav{display:flex;align-items:center;justify-content:space-between}
+.cal-nav b{font-size:18px;font-weight:800}
+.cal-ar{width:40px;height:40px;border-radius:50%;border:none;background:color-mix(in srgb,var(--u-text) 7%,transparent);color:var(--u-text);font-size:22px;cursor:pointer}
+.cal-wk,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wk span{text-align:center;font-size:12px;font-weight:600;color:var(--u-muted)}
+.cal-d{position:relative;border:none;background:transparent;color:var(--u-text);font:inherit;border-radius:12px;padding:6px 0 14px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:58px}
+.cal-d b{font-size:16px;font-weight:600;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cal-d small{font-size:10px;color:var(--u-muted);white-space:nowrap}
+.cal-d small.fest{color:#EF5B5B;font-weight:700}
+.cal-d.out{opacity:.35}
+.cal-d.today b{background:#EF5B5B;color:#FFFFFF}
+.cal-d.sel{background:color-mix(in srgb,var(--z1) 14%,transparent)}
+.cal-d:hover{background:color-mix(in srgb,var(--u-text) 6%,transparent)}
+.cal-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.cal-dots i{width:5px;height:5px;border-radius:50%;background:#4D7CFE}
+.cal-dots i.lbd{background:#E2A23B}.cal-dots i.ann,.cal-dots i.mem{background:#94A3B8}.cal-dots i.fest{background:#EF5B5B}
+.ev-list{display:flex;flex-direction:column}
+.ev{display:flex;align-items:center;gap:12px;padding:10px 0}
+.ev+.ev{border-top:1px solid color-mix(in srgb,var(--u-text) 6%,transparent)}
+.ev-av{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:#FFFFFF}
+.ev-av.sm{width:24px;height:24px}
+.ev-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ev-av i{font-style:normal;font-size:15px;font-weight:700}
+.ev-av i.two{font-size:12px}.ev-av i.three{font-size:10px;letter-spacing:-.5px}
+.ev-av.sm i{font-size:10px}.ev-av.sm i.two,.ev-av.sm i.three{font-size:8px}
+.ev-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ev-tx b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-tx span{font-size:13px;color:var(--u-muted)}
+.ev-tag{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#4D7CFE 16%,transparent);color:#4D7CFE}
+.ev-tag.lbd{background:color-mix(in srgb,#E2A23B 18%,transparent);color:#C98613}.ev-tag.ann,.ev-tag.mem{background:color-mix(in srgb,#94A3B8 20%,transparent);color:#64748B}.ev-tag.fest{background:color-mix(in srgb,#EF5B5B 16%,transparent);color:#EF5B5B}
+.ev-dt{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.ev-dt small{font-size:11px;color:#EF5B5B;font-weight:700}
+.ev-dt b{font-size:20px;font-weight:800}
+.ev-in{flex:none;font-size:13px;font-weight:600;color:var(--u-muted)}
+/* zodiac */
+.dv-seg{display:flex;align-self:flex-start;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--u-text) 8%,transparent)}
+.dv-seg button{border:none;background:transparent;color:var(--u-muted);font:inherit;font-size:15px;font-weight:600;padding:8px 20px;border-radius:999px;cursor:pointer}
+.dv-seg button.on{background:var(--u-card);color:var(--u-text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.zd-mine{margin:0;font-size:15px;font-weight:600}
+.zd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zd-c{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--u-text) 4%,transparent)}
+.zd-c.me{box-shadow:inset 0 0 0 2px var(--z1)}
+.zd-c.dim{opacity:.55}
+.zd-top{display:flex;align-items:center;gap:10px}
+.zd-g{width:42px;height:42px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:color-mix(in srgb,#A26BFA 16%,transparent);color:#A26BFA}
+.zd-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.zd-nm b{font-size:16px;font-weight:700}
+.zd-nm span{font-size:12px;color:var(--u-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zd-me{font-style:normal;font-size:11px;font-weight:700;color:#FFFFFF;background:var(--z1);padding:3px 8px;border-radius:999px}
+.zd-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.zd-p{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:color-mix(in srgb,var(--u-text) 7%,transparent);font-size:13px}
+.zd-none{font-size:13px;color:var(--u-muted)}
+/* lunar */
+.lu-hero{display:flex;align-items:center;gap:22px}
+.lu-hx{display:flex;flex-direction:column;gap:3px}
+.lu-k{font-size:13px;color:var(--u-muted);font-weight:600}
+.lu-hx b{font-size:32px;font-weight:800;letter-spacing:-.3px;color:#D98E1C}
+.zy-d .lu-hx b{color:#F2B84B}
+.lu-hx span{font-size:15px}
+.lu-sol{color:var(--u-muted);font-size:14px !important}
+.lu-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.lu-in{max-width:200px}
+.lu-y{width:96px}
+.lu-sel{width:auto;min-width:96px}
+.lu-out{font-size:16px;font-weight:600}
+.lu-out.big{font-size:18px;font-weight:700}
+@media (max-width:899px){
+.dvmain{padding:calc(14px + env(safe-area-inset-top)) 16px 120px}
+.dv-grid{gap:10px}
+.dv-tile{border-radius:16px;gap:8px}
+.dv-tile b{font-size:14px}
+.dv-tt b{font-size:21px}
+.dv-moon{--sz:76px}
+.dv-panel{background:transparent !important;border:none !important;border-radius:0;padding:0}
+.zd-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:900px){
+.dvmain .dv-bk{position:static;margin:0 0 -6px;padding:0;background:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.dv-bk .u-back{border:none !important;background:none !important;box-shadow:none !important;color:var(--z1);font:inherit;font-size:17px;font-weight:600;padding:4px 0;cursor:pointer}
+@media (min-width:900px){.dv-tile{aspect-ratio:1.45/1}.dv-ic svg{width:34px;height:34px}}
+.dv-moon.wane span{clip-path:inset(0 calc((1 - var(--ph)) * 100%) 0 0)}
+
+</style>
+</helmet>
+<div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
+
+<header class="top" style="padding: 16px 24px 0">
+<div style="max-width: 1360px; margin: 0 auto; background: var(--z10); border: 1px solid var(--z11); border-radius: 16px; padding: 10px 12px 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 6px 20px var(--z12)">
+<a href="Circle.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--z9)">
+<span style="width: 32px; height: 32px; border-radius: 9px; background: var(--z1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21V10M12 14l-5-4M12 12l5-4"></path><circle cx="7" cy="8" r="2" fill="#FFFFFF" stroke="none"></circle><circle cx="17" cy="6" r="2" fill="#FFFFFF" stroke="none"></circle><circle cx="12" cy="5" r="2" fill="#FFFFFF" stroke="none"></circle></svg></span>
+<span style="font-size: 17px; letter-spacing: -.2px; font-weight: 700">Zenith Yield</span>
+</a>
+<nav aria-label="{{tabAria}}" style="display: flex; flex-wrap: wrap; gap: 4px; font-size: 15px">
+<a href="Circle.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z13); text-decoration: none">{{tabMap}}</a>
+<a href="Photos.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z13); text-decoration: none">{{tabPhotos}}</a>
+<a href="Chat.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z13); text-decoration: none">{{tabChat}}</a>
+<a href="Discover.dc.html" class="tab" aria-current="page" style="padding: 10px 16px; border-radius: 10px; background: rgba(77,124,254,.16); color: #4D7CFE; font-weight: 600; text-decoration: none">{{tabFind}}</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 10px">
+
+<a href="Profile.dc.html" class="tab" title="{{L.k1}}" aria-label="{{L.k2}}" style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 999px; text-decoration: none; color: var(--z9)">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: var(--z16); color: var(--z10); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{meCh}}</span>
+<span class="uname" style="font-size: 14px; font-weight: 600">{{meName}}</span>
+</a>
+<a href="Login.dc.html" onClick="{{zyLogout}}" aria-label="{{L.k3}}" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--z17)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"></path></svg></a>
+</div>
+</div>
+</header>
+
+<main class="dvmain">
+<sc-if value="{{vHome}}" hint-placeholder-val="{{true}}">
+<div class="dv-head">
+<a class="dv-me" href="{{hMe}}" aria-label="{{t.me}}"><sc-if value="{{me.img}}" hint-placeholder-val="{{false}}"><img src="{{me.img}}" alt=""></sc-if><sc-if value="{{me.noImg}}" hint-placeholder-val="{{true}}">{{me.ch}}</sc-if></a>
+<h1>{{t.title}}</h1>
+</div>
+<div class="dv-grid">
+<a class="dv-tile" href="{{hMe}}" style="--c: #F0883E"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></span><b>{{t.me}}</b></a>
+<a class="dv-today" href="{{hCal}}">
+<span class="dv-tk">{{t.today}}<i>›</i></span>
+<div class="dv-tb">
+<div class="dv-tt">
+<b>{{today.big}}</b>
+<span class="dv-lu">{{today.lunar}}</span>
+<sc-if value="{{today.hasNext}}" hint-placeholder-val="{{true}}"><span class="dv-next"><em>{{today.nextWhen}}</em>{{today.next}}</span></sc-if>
+</div>
+<span class="{{today.moonCls}}" style="--ph: {{today.ph}}" aria-hidden="true"><span></span></span>
+</div>
+</a>
+<a class="dv-tile" href="{{hChat}}" style="--c: #4D7CFE"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"></path><path d="M9 12h.01M12 12h.01M15 12h.01"></path></svg></span><b>{{t.chat}}</b><sc-if value="{{unread}}" hint-placeholder-val="{{false}}"><i class="dv-dot">{{unread}}</i></sc-if></a>
+<a class="dv-tile" href="{{hPhotos}}" style="--c: #14B8A6"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg></span><b>{{t.photos}}</b></a>
+<button type="button" class="dv-tile" onClick="{{go.cal}}" style="--c: #EF5B5B; grid-column: 1"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"></path></svg></span><b>{{t.cal}}</b></button>
+<button type="button" class="dv-tile" onClick="{{go.zodiac}}" style="--c: #A26BFA"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L19 8l-3.8 3.3 1.2 5L12 13.7 7.6 16.3l1.2-5L5 8l5.1-.4z"></path><path d="M5 20h.01M19 20h.01M12 21h.01"></path></svg></span><b>{{t.zodiac}}</b></button>
+<button type="button" class="dv-tile" onClick="{{go.lunar}}" style="--c: #E2A23B"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span><b>{{t.lunar}}</b></button>
+</div>
+</sc-if>
+
+<sc-if value="{{vSub}}" hint-placeholder-val="{{false}}">
+<div class="u-backbar dv-bk"><button type="button" class="u-back" onClick="{{go.home}}">‹ {{t.title}}</button></div>
+</sc-if>
+
+<sc-if value="{{vCal}}" hint-placeholder-val="{{false}}">
+<section class="dv-panel">
+<div class="dv-ph"><h1>{{t.cal}}</h1><button type="button" class="dv-lk" onClick="{{cal.today}}">{{t.todayBtn}}</button></div>
+<div class="cal-nav"><button type="button" class="cal-ar" onClick="{{cal.prev}}" aria-label="{{t.prevM}}">‹</button><b>{{cal.title}}</b><button type="button" class="cal-ar" onClick="{{cal.next}}" aria-label="{{t.nextM}}">›</button></div>
+<div class="cal-wk"><sc-for list="{{cal.wk}}" as="w" hint-placeholder-count="7"><span>{{w}}</span></sc-for></div>
+<div class="cal-grid">
+<sc-for list="{{cal.cells}}" as="c" hint-placeholder-count="35">
+<button type="button" class="{{c.cls}}" onClick="{{c.pick}}"><b>{{c.n}}</b><small>{{c.lu}}</small><span class="cal-dots"><sc-for list="{{c.dots}}" as="dt" hint-placeholder-count="1"><i class="{{dt}}"></i></sc-for></span></button>
+</sc-for>
+</div>
+<div class="dv-sec">
+<h2>{{cal.selTitle}}</h2>
+<sc-if value="{{cal.selNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noDay}}</p></sc-if>
+<div class="ev-list"><sc-for list="{{cal.sel}}" as="e" hint-placeholder-count="1">
+<div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="{{e.tagCls}}">{{e.tag}}</span></div>
+</sc-for></div>
+</div>
+<div class="dv-sec">
+<h2>{{t.upcoming}}</h2>
+<sc-if value="{{cal.upNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noUp}}</p></sc-if>
+<div class="ev-list"><sc-for list="{{cal.up}}" as="e" hint-placeholder-count="4">
+<div class="ev"><span class="ev-dt"><small>{{e.mo}}</small><b>{{e.dd}}</b></span><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
+</sc-for></div>
+<sc-if value="{{cal.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{cal.missing}}</p></sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{vZodiac}}" hint-placeholder-val="{{false}}">
+<section class="dv-panel">
+<div class="dv-ph"><h1>{{t.zodiac}}</h1></div>
+<div class="dv-seg" role="group" aria-label="{{t.zodiac}}"><button type="button" class="{{zd.segA}}" onClick="{{zd.toA}}">{{t.sx}}</button><button type="button" class="{{zd.segB}}" onClick="{{zd.toB}}">{{t.xz}}</button></div>
+<sc-if value="{{zd.mine}}" hint-placeholder-val="{{false}}"><p class="zd-mine">{{zd.mine}}</p></sc-if>
+<div class="zd-grid">
+<sc-for list="{{zd.cards}}" as="z" hint-placeholder-count="12">
+<div class="{{z.cls}}">
+<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
+<sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-ppl"><sc-for list="{{z.ppl}}" as="p" hint-placeholder-count="2"><span class="zd-p"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span>{{p.name}}</span></sc-for></div></sc-if>
+<sc-if value="{{z.empty}}" hint-placeholder-val="{{true}}"><span class="zd-none">{{t.nobody}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{zd.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{zd.missing}}</p></sc-if>
+<a class="dv-more" href="{{zd.more}}">{{zd.moreText}} ›</a>
+</section>
+</sc-if>
+
+<sc-if value="{{vLunar}}" hint-placeholder-val="{{false}}">
+<section class="dv-panel">
+<div class="dv-ph"><h1>{{t.lunar}}</h1></div>
+<div class="lu-hero">
+<span class="{{today.moonCls}} big" style="--ph: {{today.ph}}" aria-hidden="true"><span></span></span>
+<div class="lu-hx"><span class="lu-k">{{t.todayLunar}}</span><b>{{lu.big}}</b><span>{{lu.year}}</span><span class="lu-sol">{{lu.solar}}</span></div>
+</div>
+<sc-if value="{{lu.noIntl}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{t.noIntl}}</p></sc-if>
+<div class="dv-sec">
+<h2>{{t.s2l}}</h2>
+<div class="lu-row"><input class="u-in lu-in" type="date" value="{{lu.sd}}" onChange="{{lu.setSd}}" aria-label="{{t.s2l}}"><span class="lu-out">{{lu.s2l}}</span></div>
+</div>
+<div class="dv-sec">
+<h2>{{t.l2s}}</h2>
+<div class="lu-row">
+<input class="u-in lu-y" type="number" inputmode="numeric" min="1901" max="2099" value="{{lu.ly}}" onInput="{{lu.setLy}}" aria-label="{{t.year}}">
+<select class="u-in lu-sel" value="{{lu.lm}}" onChange="{{lu.setLm}}" aria-label="{{t.month}}"><sc-for list="{{lu.months}}" as="o" hint-placeholder-count="12"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
+<select class="u-in lu-sel" value="{{lu.ld}}" onChange="{{lu.setLd}}" aria-label="{{t.day}}"><sc-for list="{{lu.days}}" as="o" hint-placeholder-count="30"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
+</div>
+<span class="lu-out big">{{lu.l2s}}</span>
+</div>
+<div class="dv-sec">
+<h2>{{t.lunarBd}}</h2>
+<sc-if value="{{lu.bdNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noLunarBd}}</p></sc-if>
+<div class="ev-list"><sc-for list="{{lu.bds}}" as="e" hint-placeholder-count="3">
+<div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
+</sc-for></div>
+</div>
+</section>
+</sc-if>
+</main>
+<sc-if value="{{zyPill}}" hint-placeholder-val="{{false}}"><div class="{{zyPillErr}}" role="status"><span>{{zyPillText}}</span><sc-if value="{{zyPillHref}}" hint-placeholder-val="{{true}}"><a href="{{zyPillHref}}">{{zyPillLink}}</a></sc-if></div></sc-if>
+<nav class="tabbar" aria-label="{{tabAria}}"><a href="Circle.dc.html" class="tbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"></circle><circle cx="19" cy="7" r="1.4" fill="currentColor"></circle><circle cx="5" cy="16" r="1.4" fill="currentColor"></circle></svg><span>{{tabMap}}</span></a><a href="Photos.dc.html" class="tbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg><span>{{tabPhotos}}</span></a><a href="Chat.dc.html" class="tbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"></path></svg><sc-if value="{{zyUnread}}" hint-placeholder-val="{{false}}"><i class="tbdot">{{zyUnread}}</i></sc-if><span>{{tabChat}}</span></a><a href="Discover.dc.html" class="tbi on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg><span>{{tabFind}}</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  _zyPWA() {
+    try { if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}); } catch (e) {}
+    // Phone: pages do not zoom (pinch or double-tap). Only the family map zooms, with its own controls.
+    try {
+      if (!window.__zyNoZoom && !/Circle\.dc\.html/.test(window.location.pathname)) {
+        window.__zyNoZoom = 1;
+        const stop = (e) => { e.preventDefault(); };
+        document.addEventListener('gesturestart', stop, { passive: false });
+        document.addEventListener('gesturechange', stop, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      }
+    } catch (e) {}
+  }
+  componentWillUnmount() {
+    this._zyStop();
+  }
+  componentDidMount() {
+    this._loadTheme();
+    this._zyPWA();
+    this._zyBar();
+  }
+  _loadTheme() {
+    if (window.ZY && !this._zyUnsub) {
+      this._zyUnsub = window.ZY.subscribe(() => this.setState({ zyRev: window.ZY.rev }));
+      window.ZY.ready().then(() => this.setState({ zyRev: window.ZY.rev }));
+    }
+    this._zyApply();
+    if (this._zySync) return;
+    // 跨页面同步：任何页面切换主题或语言，其它已打开的页面立刻跟着变
+    this._zySync = () => this._zyApply();
+    try { window.addEventListener('storage', this._zySync); window.addEventListener('focus', this._zySync); window.addEventListener('pageshow', this._zySync); document.addEventListener('visibilitychange', this._zySync); } catch (e) {}
+    try { this._zyBC = new BroadcastChannel('zy-prefs'); this._zyBC.onmessage = this._zySync; } catch (e) {}
+    try { this._zyPoll = setInterval(this._zySync, 1500); } catch (e) {}
+  }
+  _zyRead() {
+    const o = {};
+    try { const t = window.localStorage.getItem('zhiye-theme'); if (t === 'light' || t === 'dark') o.theme = t; } catch (e) {}
+    try { const l = window.localStorage.getItem('zy-lang'); if (l === 'en' || l === 'zh') o.lang = l; } catch (e) {}
+    return o;
+  }
+  _zyApply() {
+    const o = this._zyRead();
+    const st = this.state || {};
+    const d = {};
+    if (o.theme && o.theme !== (st.theme || 'dark')) d.theme = o.theme;
+    if (o.lang && o.lang !== (st.lang || 'zh')) d.lang = o.lang;
+    try { document.documentElement.lang = (d.lang || st.lang) === 'en' ? 'en' : 'zh-CN'; } catch (e) {}
+    if (d.theme || d.lang) this.setState(d);
+  }
+  _zyStop() {
+    if (this._zyUnsub) { this._zyUnsub(); this._zyUnsub = null; }
+    if (!this._zySync) return;
+    try { window.removeEventListener('storage', this._zySync); window.removeEventListener('focus', this._zySync); window.removeEventListener('pageshow', this._zySync); document.removeEventListener('visibilitychange', this._zySync); } catch (e) {}
+    try { if (this._zyBC) this._zyBC.close(); } catch (e) {}
+    try { clearInterval(this._zyPoll); } catch (e) {}
+    this._zySync = null;
+  }
+  _zyPost() {
+    try { if (this._zyBC) this._zyBC.postMessage(1); } catch (e) {}
+  }
+  renderVals() {
+    this._zyBoot();
+    const st = this.state || {};
+    let v = this._rv();
+    if (st.lang === 'en') v = this._zyI18n(v, 0);
+    return Object.assign(v, this._zyChrome(st));
+  }
+  _zyChrome(st) {
+    const light = st.theme === 'light';
+    const en = st.lang === 'en';
+    return {
+      isLight: light, isDark: !light, isEn: en, isZh: !en,
+      themeCls: (light ? 'zy-l' : 'zy-d') + (en ? ' lang-en' : ' lang-zh'),
+      themeAria: en ? (light ? 'Switch to dark' : 'Switch to light') : (light ? '切换到深色' : '切换到浅色'),
+      langText: en ? '中文' : 'EN', langAria: en ? '切换到中文' : 'Switch to English',
+      L: en ? Component.__zy.LEN : Component.__zy.LZH,
+      zyp: this._zyPrefs(st),
+      meName: this._zyMeName(en), meCh: this._zyInitials(this._zyMeName(en)),
+      zyPill: this._zyPill(en).show, zyPillText: this._zyPill(en).text, zyPillHref: this._zyPill(en).href, zyPillLink: this._zyPill(en).link, zyPillErr: this._zyPill(en).err ? 'zy-pill err' : 'zy-pill',
+      zyLogout: (e) => { if (e && e.preventDefault) e.preventDefault(); const go = () => this._zyGo(this._zyHref('Login')); try { if (window.ZY) window.ZY.signOut().then(go, go); else go(); } catch (er) { go(); } },
+      tabMap: en ? 'Family' : '图谱', tabFind: en ? 'Discover' : '发现', tabPhotos: en ? 'Photos' : '照片', tabAdmin: en ? 'Admin' : '管理', tabChat: en ? 'Chat' : '聊天', zyUnread: (() => { try { const Z = window.ZY; if (!Z || !Z.rooms || !Z.signedIn) return ''; const n = Z.rooms().reduce((x, r) => x + (r.unread || 0), 0); return n ? (n > 99 ? '99+' : String(n)) : ''; } catch (e) { return ''; } })(), tabMe: en ? 'Me' : '我的', tabAria: en ? 'App navigation' : 'App 导航',
+      toggleTheme: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const nt = light ? 'dark' : 'light';
+        try { window.localStorage.setItem('zhiye-theme', nt); } catch (err) {}
+        this.setState({ theme: nt }, () => this._zyPost());
+      },
+      toggleLang: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const nl = en ? 'zh' : 'en';
+        try { window.localStorage.setItem('zy-lang', nl); } catch (err) {}
+        try { document.documentElement.lang = nl === 'en' ? 'en' : 'zh-CN'; } catch (err) {}
+        this.setState({ lang: nl }, () => this._zyPost());
+      }
+    };
+  }
+  _zyAv(path) {
+    if (!path || !window.ZY) return '';
+    const C = window.__zyAvC || (window.__zyAvC = {});
+    if (C[path] !== undefined) return C[path];
+    const ready = window.ZY.imageURLNow ? window.ZY.imageURLNow(path) : '';
+    if (ready) { C[path] = ready; return ready; }
+    C[path] = '';
+    window.ZY.imageURL(path).then((u) => { C[path] = u || ''; if (u) { window.__zyAvT = (window.__zyAvT || 0) + 1; this.setState({ zyAvT: window.__zyAvT }); } });
+    return '';
+  }
+  // Short relationship word for an avatar with no photo: 爸 / 妈 / 哥 / 姐 (Dad / Mum / Bro / Sis).
+  _zyRelShort(term, en) {
+    term = String(term || '').trim();
+    if (term.indexOf('的') >= 0) term = term.slice(term.lastIndexOf('的') + 1);
+    if (/[’']s /.test(term)) term = term.split(/[’']s /).pop();
+    if (term) term = term.charAt(0).toUpperCase() === term.charAt(0) ? term : term.charAt(0).toUpperCase() + term.slice(1);
+    if (!term || term === '我' || term === 'Me' || term === '亲属' || term === 'Relative') return '';
+    if (en) {
+      const E = { Father: 'Dad', Mother: 'Mum', 'Older brother': 'Bro', 'Younger brother': 'Bro', 'Older sister': 'Sis', 'Younger sister': 'Sis', Son: 'Son', Daughter: 'Dau', Wife: 'Wife', Husband: 'Hub', Grandpa: 'Gpa', Grandma: 'Gma', Uncle: 'Unc', Aunt: 'Aunt', Cousin: 'Cuz', Nephew: 'Nep', Niece: 'Nie', Grandson: 'Gson', Granddaughter: 'Gdau' };
+      if (E[term]) return E[term];
+      const w = term.split(/[\s\-’']+/).filter((x) => x && !/^(s|of|in|law)$/i.test(x));
+      return w.slice(0, 3).map((x) => x.charAt(0).toUpperCase()).join('');
+    }
+    const Z = { 父亲: '爸', 母亲: '妈', 哥哥: '哥', 姐姐: '姐', 弟弟: '弟', 妹妹: '妹', 妻子: '妻', 丈夫: '夫', 儿子: '儿', 女儿: '女', 爷爷: '爷', 奶奶: '奶', 孙子: '孙', 孙女: '孙女', 叔叔: '叔', 伯父: '伯', 伯母: '伯母', 姑姑: '姑', 舅舅: '舅', 姨妈: '姨', 婶婶: '婶', 舅妈: '舅妈', 嫂子: '嫂', 弟媳: '弟媳', 姐夫: '姐夫', 妹夫: '妹夫' };
+    if (Z[term]) return Z[term];
+    return term.length <= 3 ? term : term.slice(0, 3);
+  }
+  _zyInitials(n) {
+    n = String(n || '').trim();
+    if (!n) return '?';
+    if (/[㐀-鿿]/.test(n.charAt(0))) return n.charAt(0);
+    const w = n.split(/\s+/).filter(Boolean);
+    return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  _zyPrefs(st) {
+    const en = st.lang === 'en';
+    const light = st.theme === 'light';
+    const setT = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zhiye-theme', v); } catch (er) {} this.setState({ theme: v }, () => this._zyPost()); };
+    let view = 'circle';
+    try { if (window.localStorage.getItem('zy-view') === 'tree') view = 'tree'; } catch (er) {}
+    const setV = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zy-view', v); } catch (er) {} this.setState({ zyView: v }); };
+    const setL = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zy-lang', v); } catch (er) {} try { document.documentElement.lang = v === 'en' ? 'en' : 'zh-CN'; } catch (er) {} this.setState({ lang: v }, () => this._zyPost()); };
+    return {
+      setLangZh: setL('zh'), setLangEn: setL('en'), setThemeDark: setT('dark'), setThemeLight: setT('light'),
+      toggleLang: setL(en ? 'zh' : 'en'), toggleTheme: setT(light ? 'dark' : 'light'), langNext: en ? '中' : 'EN', langAria: en ? '切换到中文' : 'Switch to English', themeAria: light ? (en ? 'Dark theme' : '深色') : (en ? 'Light theme' : '浅色'), isLightTheme: light, isDarkTheme: !light,
+      setViewCircle: setV('circle'), setViewTree: setV('tree'), vcCls: view === 'tree' ? 'zp' : 'zp on', vtCls: view === 'tree' ? 'zp on' : 'zp',
+      prefView: en ? 'Family map' : '家族图谱', circleText: en ? 'Circle' : '关系圈', treeText: en ? 'Tree' : '族谱树',
+      lzCls: en ? 'zp' : 'zp on', leCls: en ? 'zp on' : 'zp', tdCls: light ? 'zp' : 'zp on', tlCls: light ? 'zp on' : 'zp',
+      darkText: en ? 'Dark' : '深色', lightText: en ? 'Light' : '浅色', navHome: en ? 'Home' : '首页', navStar: en ? 'Zodiac' : '星座', navSx: en ? 'Lunar' : '生肖', navAbout: en ? 'About' : '关于我们', prefLang: en ? 'Language' : '语言', prefTheme: en ? 'Appearance' : '外观'
+    };
+  }
+  _zyHref(name, query) {
+    // web/ and app/ have pages with the same names, so links stay inside the current folder
+    return name + '.dc.html' + (query ? '?' + query : '');
+  }
+  _zyQ(name) {
+    try { return new URLSearchParams(window.location.search).get(name); } catch (e) { return null; }
+  }
+  _zyName(p) {
+    if (!p) return '';
+    const en = (this.state || {}).lang === 'en';
+    return (en ? (p.nameEn || p.name) : (p.name || p.nameEn)) || '';
+  }
+  _zyGo(href) {
+    try { window.location.href = href; } catch (e) {}
+  }
+  _zyMeName(en) {
+    const Z = window.ZY;
+    const me = Z && Z.me;
+    if (me) return (en ? (me.nameEn || me.name) : (me.name || me.nameEn)) || '';
+    return (Z && Z.login) || (en ? 'Me' : '我');
+  }
+  _zyPill(en) {
+    const Z = window.ZY;
+    if (!Z) return { show: false };
+    if (Z.saving) return { show: true, text: en ? 'Saving…' : '正在保存…' };
+    if (Z.error) return { show: true, err: true, text: (en ? 'Could not reach the family data: ' : '无法读取家族资料：') + Z.error, href: this._zyHref('Login'), link: en ? 'Sign in again' : '重新登入' };
+    if (Z.needFamily) return { show: true, text: en ? 'You have not joined a family yet.' : '你还没有加入任何家族。', href: this._zyHref('Login'), link: en ? 'Create or join' : '新建或加入' };
+    if (Z.mode === 'demo') return { show: true, text: en ? 'Demo family: changes stay on this device.' : '示例家族：修改只保存在这台设备上。', href: this._zyHref('Login'), link: en ? 'Sign in to your family' : '登入你的家族' };
+    if (!Z.meId && Z.loaded) return { show: true, text: en ? 'Tell us which person is you.' : '请先在家人名单里选出你自己。', href: this._zyHref('Admin', 'link=1'), link: en ? 'Choose' : '去选择' };
+    return { show: false };
+  }
+  _zySide(active, en, on) {
+    const Z = window.ZY;
+    const me = Z && Z.me;
+    const nm = this._zyMeName(en);
+    const img = me ? this._zyAv(me.avatar) : '';
+    const fam = (Z && Z.data && Z.data.family) || {};
+    const T = (zh, e2) => (en ? e2 : zh);
+    const cls = {};
+    ['home', 'profile', 'pass', 'settings', 'people', 'invite', 'clans', 'family'].forEach((k) => { cls[k] = 'ms-i' + (k === active ? ' on' : ''); });
+    const H = (pg, q) => this._zyHref(pg, q);
+    const nop = () => {};
+    const o = on || {};
+    return { name: nm, ch: this._zyInitials(nm), img: img, noImg: !img, badge: fam.name || T('示例家族', 'Sample family'), cloud: !!(Z && Z.mode === 'cloud'), cls: cls,
+      href: { home: H('Profile'), profile: H('Profile', 'view=profile'), pass: H('Profile', 'view=pass'), settings: H('Profile', 'view=settings'), people: H('Admin'), invite: H('Admin', 'tab=invite'), clans: H('Admin', 'tab=clans'), family: H('Admin', 'tab=family') },
+      on: { home: o.home || nop, profile: o.profile || nop, pass: o.pass || nop, settings: o.settings || nop },
+      tx: { me: T('我的', 'Me'), home: T('概览', 'Overview'), profile: T('个人资料', 'Personal profile'), pass: T('密码与安全', 'Password & security'), manage: T('家族管理', 'FAMILY'), people: T('家人名单', 'Family members'), invite: T('邀请家人与账号', 'Invite family & accounts'), clans: T('姓氏宗族', 'Surname lines'), family: T('家族设置与备份', 'Family settings & backup'), settings: T('设置', 'Settings'), logout: T('退出登入', 'Log out') } };
+  }
+  _zyBar() {
+    if (window.__zyBar) return;
+    window.__zyBar = 1;
+    let last = 0;
+    let t = 0;
+    const root = document.documentElement;
+    const on = () => {
+      const y = window.scrollY || 0;
+      if (y > last + 6 && y > 60) root.classList.add('zy-hidebar');
+      else if (y < last - 6) root.classList.remove('zy-hidebar');
+      last = y;
+      clearTimeout(t);
+      t = setTimeout(() => root.classList.remove('zy-hidebar'), 650);
+    };
+    try { window.addEventListener('scroll', on, { passive: true }); } catch (e) {}
+    // 家族图谱: the circle or the tree, whichever the person chose (in settings or with the switch on the map)
+    try {
+      document.addEventListener('click', (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        const h = a.getAttribute('href') || '';
+        const m = /^(Circle|Tree)\.dc\.html/.exec(h);
+        if (!m) return;
+        if (a.hasAttribute('data-zy-view')) { try { window.localStorage.setItem('zy-view', m[1] === 'Tree' ? 'tree' : 'circle'); } catch (er) {} return; }
+        let v = '';
+        try { v = window.localStorage.getItem('zy-view') || ''; } catch (er) {}
+        if (v === 'tree' && m[1] === 'Circle' && h === 'Circle.dc.html') a.setAttribute('href', 'Tree.dc.html');
+      }, true);
+    } catch (e) {}
+  }
+  _zyBoot() {
+    // 第一次渲染就用已保存的主题和语言，换页时不会先闪一下默认样式
+    if (!this._zyFirst && !this._inner) {
+      this._zyFirst = true;
+      const o = this._zyRead();
+      if (o.theme || o.lang) this.state = Object.assign({}, this.state || {}, o);
+    }
+    if (!Component.__zy) Component.__zy = { cache: {}, E: {"全部": "All", "节日团聚": "Festivals", "婚礼喜事": "Weddings", "老照片": "Old photos", "旅行": "Travel", "春节团圆饭": "Lunar New Year dinner", "我": "Me", "祖屋门前": "At the ancestral home", "表姐婚礼": "Cousin's wedding", "中秋赏月": "Mid-Autumn moon viewing", "外公外婆年轻时": "Grandparents when young", "全家出游": "Family trip", "爷爷八十大寿": "Grandpa's 80th birthday", "父母结婚照": "Parents' wedding photo"}, CH: {"高": "G", "曾": "G", "公": "G", "婆": "G", "母": "M", "舅": "U", "妈": "M", "妻": "W", "爷": "G", "奶": "G", "岳": "F", "伯": "U", "嫂": "S", "姨": "A", "襟": "B", "堂": "C", "叔": "U", "姑": "A", "父": "F", "婶": "A", "兄": "B", "姐": "S", "夫": "H", "妹": "S", "表": "C", "儿": "S", "女": "D", "侄": "N", "甥": "N", "丈": "U", "弟": "B", "媳": "D", "婿": "S", "孙": "G", "娌": "S", "哥": "B", "辈": "·", "祖": "A", "我": "Me", "人": "K", "影": "P", "连": "T"}, LZH: {"k0": "家族空间导航", "k1": "编辑个人资料", "k2": "编辑个人资料", "k3": "退出登入", "k4": "相册筛选", "k5": "枝叶", "k6": "家族图谱", "k7": "照片与上传", "k8": "管理后台", "k9": "照片与上传", "k10": "保存家族的每一个重要时刻", "k11": "上传照片", "k12": "把照片拖到这里，或点击选择文件", "k13": "上传后可以选择相册，并标记照片里的家人", "k14": "· [日期]", "k15": "已标记"}, LEN: {"k0": "Family space navigation", "k1": "Edit profile", "k2": "Edit profile", "k3": "Log out", "k4": "Album filter", "k5": "ZY", "k6": "Family map", "k7": "Photos", "k8": "Admin", "k9": "Photos", "k10": "Keep every important family moment", "k11": "Upload photos", "k12": "Drag photos here, or click to choose files", "k13": "After uploading, choose an album and tag family members in the photo", "k14": "· [date]", "k15": "Tagged"} };
+  }
+  _zyTr(s) {
+    const Z = Component.__zy;
+    if (Z.cache[s] !== undefined) return Z.cache[s];
+    let r = this._zyTr1(s);
+    if (r && /^[a-z]/.test(r)) r = r.charAt(0).toUpperCase() + r.slice(1);
+    Z.cache[s] = r;
+    return r;
+  }
+  _zyTr1(s) {
+    const E = Component.__zy.E;
+    const HAN = /[一-鿿]/;
+    if (!HAN.test(s)) return s;
+    if (E[s] !== undefined) return E[s];
+    if (s.length === 1 && Component.__zy.CH[s]) return Component.__zy.CH[s];
+    const t = (x) => this._zyTr1(x);
+    const low = (src, x) => (HAN.test(src) && /^[A-Z][a-z]/.test(x)) ? x.charAt(0).toLowerCase() + x.slice(1) : x;
+    const poss = (src, a) => (src === 'TA' ? 'Their' : (/[^s]s$/.test(a) && HAN.test(src) ? a + "'" : a + "'s"));
+    let m;
+    const tpl = s.replace(/\d+/g, '#');
+    if (tpl !== s && E[tpl] !== undefined) { const nums = s.match(/\d+/g); let k = 0; return E[tpl].replace(/#/g, () => nums[k++]); }
+    if ((m = s.match(/^(\d+) 位$/))) return m[1];
+    if ((m = s.match(/^查看(.+)的资料$/))) return 'View ' + poss(m[1], low(m[1], t(m[1]))) + ' profile';
+    if ((m = s.match(/^点击进入(.+)$/))) return 'Open ' + t(m[1]);
+    if ((m = s.match(/^(.+) 称 TA「(.+)」$/))) return t(m[1]) + ' calls them “' + t(m[2]) + '”';
+    if (s.indexOf(' · ') >= 0) return s.split(' · ').map(t).join(' · ');
+    if (s.indexOf('，') >= 0) return s.split('，').map((x, i) => i ? low(x, t(x)) : t(x)).join(', ');
+    if ((m = s.match(/^(.+)（(.+)）$/))) return t(m[1]) + ' (' + low(m[2], t(m[2])) + ')';
+    const i = s.indexOf('的');
+    if (i > 0 && i < s.length - 1) { const a = s.slice(0, i); const b = s.slice(i + 1); return poss(a, t(a)) + ' ' + low(b, t(b)); }
+    if ((m = s.match(/^其他(.+)$/))) return 'other ' + low(m[1], t(m[1]));
+    if ((m = s.match(/^(.+)之(子|女)$/))) return poss(m[1], t(m[1])) + (m[2] === '子' ? ' son' : ' daughter');
+    if ((m = s.match(/^(.+)(长子|次子|三子|幼子|长女|幼女)$/))) return poss(m[1], t(m[1])) + ' ' + t(m[2]);
+    if ((m = s.match(/^(.+)氏$/)) && E[m[1]]) return E[m[1]];
+    if ((m = s.match(/^(.+)家$/))) return poss(m[1], t(m[1])) + ' family';
+    return s;
+  }
+  _zyInit(m) {
+    const MAX = 3;
+    const ch = (src, title) => {
+      if (!/[一-鿿]/.test(src)) return src;
+      const C = Component.__zy.CH;
+      if (title && Component.__zy.TI && !/[一-鿿]/.test(title)) {
+        const w = title.replace(/[“”"()]/g, ' ').split(/[\s\-]+/).filter((x) => x && !/^(of|in|law|the|and|&|·|'s|older|younger|eldest|youngest|distant)$/i.test(x));
+        const out = w.slice(0, 2).map((x) => (/^\d/.test(x) ? x.charAt(0) : x.charAt(0).toUpperCase())).join('');
+        if (out) return out.slice(0, MAX);
+      }
+      return C[src] || src.charAt(0);
+    };
+    return ch(m.ch, m.title);
+  }
+  _zyI18n(v, d) {
+    if (typeof v === 'string') return /[一-鿿]/.test(v) ? this._zyTr(v) : v;
+    if (d > 7 || v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map((x) => this._zyI18n(x, d + 1));
+    if (Object.getPrototypeOf(v) !== Object.prototype) return v;
+    const o = {};
+    for (const k in v) o[k] = (k === 'L' || k === 't' || k === 'f' || k === 'raw' || k === 'rows' || k === 'rows2' || k === 'rows3' || k === 'opts' || k === 'cards' || k === 'keys' || k === 'rows4') ? v[k] : this._zyI18n(v[k], d + 1);
+    if (typeof v.ch === 'string' && /[一-鿿]/.test(v.ch)) o.ch = this._zyInit({ ch: v.ch, title: o.title });
+    return o;
+  }
+
+  constructor(props) {
+    super(props);
+    this.state = { theme: 'dark' };
+  }
+  // 农历 (Chinese calendar) from the browser's own calendar data, so no lookup tables are needed.
+  _lunar() {
+    if (this.__L) return this.__L;
+    const DN = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+    const MN = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+    let fz = null, fn = null;
+    try {
+      fz = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { year: 'numeric', month: 'long', day: 'numeric' });
+      fn = new Intl.DateTimeFormat('en-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric' });
+      if (fz.resolvedOptions().calendar !== 'chinese') { fz = null; fn = null; }
+    } catch (e) { fz = null; fn = null; }
+    const cache = {};
+    const years = {};
+    const g = (ps, ty) => { const x = ps.filter((p) => p.type === ty)[0]; return x ? x.value : ''; };
+    const of = (d) => {
+      if (!fz) return null;
+      const k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      if (cache[k] !== undefined) return cache[k];
+      let r = null;
+      try {
+        const noon = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+        const pz = fz.formatToParts(noon), pn = fn.formatToParts(noon);
+        const mz = g(pz, 'month');
+        const m = parseInt(g(pn, 'month'), 10);
+        const day = parseInt(g(pn, 'day'), 10);
+        const y = parseInt(g(pz, 'relatedYear') || g(pn, 'relatedYear') || g(pn, 'year'), 10);
+        let yn = g(pz, 'yearName');
+        if (!yn) { const s = (y - 4) % 12; yn = '甲乙丙丁戊己庚辛壬癸'.charAt(((y - 4) % 10 + 10) % 10) + '子丑寅卯辰巳午未申酉戌亥'.charAt((s + 12) % 12); }
+        if (m && day && y) r = { y: y, m: m, d: day, leap: /^闰/.test(mz), yn: yn, mName: (/^闰/.test(mz) ? '闰' : '') + (MN[m - 1] || mz), dName: DN[day - 1] || String(day) };
+      } catch (e) { r = null; }
+      cache[k] = r;
+      return r;
+    };
+    // every day of one lunar year, keyed "month-leap-day"
+    const yearMap = (y) => {
+      if (years[y]) return years[y];
+      const map = {};
+      if (fz) {
+        const d = new Date(y, 0, 15, 12);
+        const end = new Date(y + 1, 2, 5, 12);
+        while (d < end) {
+          const l = of(d);
+          if (l && l.y === y) map[l.m + '-' + (l.leap ? 1 : 0) + '-' + l.d] = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          d.setDate(d.getDate() + 1);
+        }
+      }
+      years[y] = map;
+      return map;
+    };
+    const toSolar = (y, m, d, leap) => {
+      const map = yearMap(y);
+      return map[m + '-' + (leap ? 1 : 0) + '-' + d] || (d === 30 && !leap ? map[m + '-0-29'] : null) || null;
+    };
+    this.__L = { ok: !!fz, of: of, toSolar: toSolar, DN: DN, MN: MN };
+    return this.__L;
+  }
+  _rv() {
+    const Z = window.ZY;
+    const st = this.state || {};
+    const en = st.lang === 'en';
+    const t = en ? {
+      title: 'Discover', me: 'Me', chat: 'Chat', photos: 'Photos', cal: 'Calendar', zodiac: 'Zodiac', lunar: 'Lunar', today: 'Today', todayBtn: 'Today',
+      prevM: 'Previous month', nextM: 'Next month', noDay: 'Nothing on this day.', upcoming: 'COMING UP', noUp: 'No family dates in the next 90 days.',
+      sx: 'Chinese zodiac', xz: 'Star signs', meTag: 'Me', nobody: 'No one yet', todayLunar: 'Lunar date today', s2l: 'DATE → LUNAR', l2s: 'LUNAR → DATE',
+      year: 'Year', month: 'Month', day: 'Day', lunarBd: 'LUNAR BIRTHDAYS', noLunarBd: 'Add full birth dates (year, month and day) in profiles to see lunar birthdays.',
+      noIntl: 'This browser cannot show lunar dates. Please update it.', birthday: 'Birthday', lunarBirthday: 'Lunar birthday', anniv: 'Born', memorial: 'Memorial', fest: 'Festival'
+    } : {
+      title: '发现', me: '我的', chat: '聊天', photos: '照片', cal: '日历', zodiac: '生肖星座', lunar: '农历', today: '今天', todayBtn: '今天',
+      prevM: '上个月', nextM: '下个月', noDay: '这一天没有家人的日子。', upcoming: '即将到来', noUp: '接下来 90 天没有家人的日子。',
+      sx: '生肖', xz: '星座', meTag: '我', nobody: '暂时没有家人', todayLunar: '今日农历', s2l: '公历 → 农历', l2s: '农历 → 公历',
+      year: '年', month: '月', day: '日', lunarBd: '家人农历生日', noLunarBd: '在个人资料里填写完整的出生日期（年月日），这里就会显示农历生日。',
+      noIntl: '这个浏览器无法显示农历，请更新浏览器。', birthday: '生日', lunarBirthday: '农历生日', anniv: '诞辰', memorial: '忌日', fest: '节日'
+    };
+    const L = this._lunar();
+    const q = (k) => { try { return new URLSearchParams(window.location.search).get(k) || ''; } catch (e) { return ''; } };
+    if (!this._popOn) {
+      this._popOn = true;
+      try { window.addEventListener('popstate', () => this.setState({ v: q('v') })); } catch (e) {}
+    }
+    const view = st.v !== undefined ? st.v : q('v');
+    const goV = (v) => () => {
+      try { window.history.pushState(null, '', v ? ('?v=' + v) : (window.location.pathname.split('/').pop() || 'Discover.dc.html')); } catch (e) {}
+      this.setState({ v: v });
+      try { window.scrollTo(0, 0); } catch (e) {}
+    };
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const WK = en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    const fmtMD = (d) => (en ? d.getDate() + ' ' + MON[d.getMonth()] : (d.getMonth() + 1) + '月' + d.getDate() + '日');
+    const fmtYMD = (d) => (en ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日');
+    const BR = '子丑寅卯辰巳午未申酉戌亥';
+    const AN = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+    const AN_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+    const luText = (l) => (l ? (en ? 'Lunar ' + (l.leap ? 'leap ' : '') + l.m + '/' + l.d : '农历' + l.mName + l.dName) : '');
+    const animalOfYn = (yn) => { const i = BR.indexOf((yn || '').charAt(1)); return i; };
+    const yearText = (l) => { if (!l) return ''; const i = animalOfYn(l.yn); return en ? 'Year of the ' + (AN_EN[i] || '') + ' · ' + l.yn : l.yn + (AN.charAt(i) || '') + '年'; };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayMs = 86400000;
+    const daysTo = (d) => Math.round((d - today) / dayMs);
+    const key = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    // ----- family -----
+    const people = Z ? Z.people() : [];
+    const meId = Z ? Z.meId : null;
+    let TERMS = {};
+    try { TERMS = this._zyTerms(en) || {}; } catch (e) { TERMS = {}; }
+    const GR = ['#F59E0B', '#4D7CFE', '#14B8A6', '#EF5B5B', '#A26BFA', '#22C55E', '#EC4899', '#0EA5E9'];
+    const face = (p, k) => {
+      const nm = this._zyName(p) || '?';
+      const img = this._zyAv(p.avatar);
+      const ch = (p.id === meId ? '' : this._zyRelShort(TERMS[p.id], en)) || this._zyInitials(nm);
+      return { name: nm, img: img, noImg: !img, ch: ch, chCls: ch.length >= 3 ? 'three' : ch.length === 2 ? 'two' : '', bg: img ? 'var(--z3)' : GR[k % GR.length] };
+    };
+    const parse = (s) => { const m = /^(\d{4})(?:[-/.](\d{1,2})(?:[-/.](\d{1,2}))?)?/.exec(String(s || '').trim()); if (!m) return null; return { y: +m[1], m: m[2] ? +m[2] : 0, d: m[3] ? +m[3] : 0 }; };
+    const fam = people.map((p, k) => {
+      const b = parse(p.birth); const dd = parse(p.death);
+      const full = !!(b && b.m && b.d);
+      const bd = full ? new Date(b.y, b.m - 1, b.d) : null;
+      return { p: p, k: k, b: b, dd: dd, full: full, bd: bd, lb: bd ? L.of(bd) : null, gone: !!(dd && dd.y), f: face(p, k) };
+    });
+    // ----- dates for one solar year -----
+    const FEST = [[1, 1, '春节', 'Lunar New Year'], [1, 15, '元宵节', 'Lantern Festival'], [5, 5, '端午节', 'Dragon Boat Festival'], [7, 7, '七夕', 'Qixi'], [7, 15, '中元节', 'Ghost Festival'], [8, 15, '中秋节', 'Mid-Autumn Festival'], [9, 9, '重阳节', 'Double Ninth'], [12, 8, '腊八', 'Laba']];
+    const yearCache = this._evY || (this._evY = {});
+    const sig = (Z && Z.rev) + '|' + en + '|' + people.length + '|' + (window.__zyAvT || 0);
+    if (this._evSig !== sig) { this._evSig = sig; for (const k in yearCache) delete yearCache[k]; }
+    const eventsFor = (Y) => {
+      if (yearCache[Y]) return yearCache[Y];
+      const out = {};
+      const add = (d, e) => { if (!d || d.getFullYear() !== Y) return; const k = key(d); (out[k] = out[k] || []).push(Object.assign({ date: d }, e)); };
+      const fix = (y, m, d) => (m === 2 && d === 29 && new Date(y, 1, 29).getMonth() !== 1 ? new Date(y, 1, 28) : new Date(y, m - 1, d));
+      fam.forEach((x) => {
+        const nm = x.f.name;
+        if (x.full) {
+          const n = Y - x.b.y;
+          if (n >= 0) {
+            if (!x.gone) add(fix(Y, x.b.m, x.b.d), Object.assign({ kind: 'bd', tag: t.birthday, title: en ? nm + (n ? '’s ' + n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th') + ' birthday' : ' born') : nm + (n ? ' ' + n + '岁生日' : ' 出生') }, x.f));
+            else add(fix(Y, x.b.m, x.b.d), Object.assign({ kind: 'ann', tag: t.anniv, title: en ? nm + ' — born ' + n + ' years ago' : nm + ' 诞辰' + n + '周年' }, x.f));
+          }
+          if (x.lb && !x.gone) {
+            [Y - 1, Y].forEach((ly) => {
+              const s = L.toSolar(ly, x.lb.m, x.lb.d, false);
+              if (s && s > x.bd) add(s, Object.assign({ kind: 'lbd', tag: t.lunarBirthday, title: en ? nm + '’s lunar birthday' : nm + ' 农历生日', lu: luText(x.lb) }, x.f));
+            });
+          }
+        }
+        if (x.gone && x.dd && x.dd.m && x.dd.d && Y > x.dd.y) add(fix(Y, x.dd.m, x.dd.d), Object.assign({ kind: 'mem', tag: t.memorial, title: en ? nm + ' — ' + (Y - x.dd.y) + ' years' : nm + ' 忌日 · ' + (Y - x.dd.y) + '周年' }, x.f));
+      });
+      const fest = (d, zh, enN) => add(d, { kind: 'fest', tag: t.fest, title: en ? enN : zh, name: '', img: '', noImg: true, ch: '🎉', chCls: '', bg: '#EF5B5B', fest: en ? enN : zh });
+      [Y - 1, Y].forEach((ly) => {
+        FEST.forEach((f) => fest(L.toSolar(ly, f[0], f[1], false), f[2], f[3]));
+        const ny = L.toSolar(ly + 1, 1, 1, false);
+        if (ny) fest(new Date(ny.getFullYear(), ny.getMonth(), ny.getDate() - 1), '除夕', 'New Year’s Eve (lunar)');
+      });
+      fest(new Date(Y, 0, 1), '元旦', 'New Year’s Day');
+      yearCache[Y] = out;
+      return out;
+    };
+    const evOn = (d) => (eventsFor(d.getFullYear())[key(d)] || []);
+    const order = { bd: 0, lbd: 1, ann: 2, mem: 3, fest: 4 };
+    const sortEv = (a) => a.slice().sort((x, y) => order[x.kind] - order[y.kind]);
+    const inText = (n) => (n === 0 ? (en ? 'Today' : '今天') : n === 1 ? (en ? 'Tomorrow' : '明天') : (en ? 'in ' + n + ' days' : n + ' 天后'));
+    const upcoming = [];
+    for (let i = 0; i < 90; i++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      sortEv(evOn(d)).forEach((e) => upcoming.push(Object.assign({}, e, { n: i })));
+    }
+    // ----- today card -----
+    const lt = L.of(today);
+    const lday = lt ? lt.d : 1;
+    const ph = lday <= 15 ? lday / 15 : (30 - lday) / 15;
+    const nextFam = upcoming.filter((e) => e.kind !== 'fest')[0] || upcoming[0];
+    const todayO = {
+      big: en ? WK[today.getDay()] + ', ' + fmtMD(today) : fmtMD(today) + ' ' + WK[today.getDay()],
+      lunar: lt ? (en ? luText(lt) + ' · ' + yearText(lt) : luText(lt) + ' · ' + yearText(lt)) : '',
+      ph: Math.max(0.06, Math.min(1, ph)).toFixed(2), moonCls: 'dv-moon' + (lday > 15 ? ' wane' : ''),
+      hasNext: !!nextFam, nextWhen: nextFam ? inText(nextFam.n) : '', next: nextFam ? nextFam.title + ' · ' + fmtMD(nextFam.date) : ''
+    };
+    // ----- calendar -----
+    let cm = st.cm;
+    if (!cm) cm = today.getFullYear() * 12 + today.getMonth();
+    const cy = Math.floor(cm / 12), cmo = cm % 12;
+    const first = new Date(cy, cmo, 1);
+    const startOff = (first.getDay() + 6) % 7; // Monday first
+    const selK = st.sel || key(today);
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(cy, cmo, 1 - startOff + i);
+      if (i >= 35 && d.getMonth() !== cmo) break;
+      const evs = evOn(d);
+      const l = L.of(d);
+      const fest = evs.filter((e) => e.kind === 'fest')[0];
+      const kinds = [];
+      evs.forEach((e) => { if (kinds.indexOf(e.kind) < 0) kinds.push(e.kind); });
+      const k = key(d);
+      cells.push({
+        n: d.getDate(), lu: fest ? fest.fest : (l ? (l.d === 1 ? l.mName : l.dName) : ''),
+        cls: 'cal-d' + (d.getMonth() !== cmo ? ' out' : '') + (k === key(today) ? ' today' : '') + (k === selK ? ' sel' : '') + (fest ? ' f' : ''),
+        dots: kinds.slice(0, 3), pick: () => this.setState({ sel: k })
+      });
+    }
+    const sp = selK.split('-');
+    const selD = new Date(+sp[0], +sp[1] - 1, +sp[2]);
+    const selL = L.of(selD);
+    const selEv = sortEv(evOn(selD)).map((e) => Object.assign({}, e, { sub: e.lu || (e.kind === 'fest' ? luText(L.of(e.date)) : fmtYMD(e.date)), tagCls: 'ev-tag ' + e.kind }));
+    const missing = fam.filter((x) => !x.full).length;
+    const cal = {
+      title: en ? MON[cmo] + ' ' + cy : cy + '年' + (cmo + 1) + '月',
+      wk: en ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['一', '二', '三', '四', '五', '六', '日'],
+      cells: cells,
+      prev: () => this.setState({ cm: cm - 1 }), next: () => this.setState({ cm: cm + 1 }),
+      today: () => this.setState({ cm: today.getFullYear() * 12 + today.getMonth(), sel: key(today) }),
+      selTitle: (en ? WK[selD.getDay()] + ', ' + fmtYMD(selD) : fmtYMD(selD) + ' ' + WK[selD.getDay()]) + (selL ? ' · ' + luText(selL) : ''),
+      sel: selEv, selNone: !selEv.length,
+      up: upcoming.slice(0, 40).map((e) => Object.assign({}, e, { mo: en ? MON[e.date.getMonth()] : (e.date.getMonth() + 1) + '月', dd: e.date.getDate(), sub: e.tag + (e.lu ? ' · ' + e.lu : ''), inTxt: inText(e.n) })),
+      upNone: !upcoming.length,
+      missing: missing ? (en ? missing + ' family members have no full birth date, so their birthdays are not shown.' : '有 ' + missing + ' 位家人没有填写完整的出生日期（年月日），所以没有显示他们的生日。') : ''
+    };
+    // ----- zodiac -----
+    const zs = st.zs === 'xz' ? 'xz' : 'sx';
+    const XZ = [['摩羯座', 'Capricorn', '♑︎', '12/22 – 1/19'], ['水瓶座', 'Aquarius', '♒︎', '1/20 – 2/18'], ['双鱼座', 'Pisces', '♓︎', '2/19 – 3/20'], ['白羊座', 'Aries', '♈︎', '3/21 – 4/19'], ['金牛座', 'Taurus', '♉︎', '4/20 – 5/20'], ['双子座', 'Gemini', '♊︎', '5/21 – 6/20'], ['巨蟹座', 'Cancer', '♋︎', '6/21 – 7/22'], ['狮子座', 'Leo', '♌︎', '7/23 – 8/22'], ['处女座', 'Virgo', '♍︎', '8/23 – 9/22'], ['天秤座', 'Libra', '♎︎', '9/23 – 10/22'], ['天蝎座', 'Scorpio', '♏︎', '10/23 – 11/21'], ['射手座', 'Sagittarius', '♐︎', '11/22 – 12/21']];
+    const CUT = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22]; // first day of the next sign, per month
+    const signOf = (m, d) => { const i = d >= CUT[m - 1] ? m : m - 1; return i % 12; };
+    const animalOf = (x) => { if (!x.b) return -1; if (x.lb) return animalOfYn(x.lb.yn); return ((x.b.y - 4) % 12 + 12) % 12; };
+    const sxYears = (i) => { const ys = []; for (let y = 1900 + ((i - 8 + 12) % 12); y <= today.getFullYear() + 11; y += 12) if (y >= 1924) ys.push(y); return ys.slice(-6).join(' · '); };
+    const meX = fam.filter((x) => x.p.id === meId)[0];
+    const groups = {};
+    let zMissing = 0;
+    fam.forEach((x) => {
+      const i = zs === 'sx' ? animalOf(x) : (x.full ? signOf(x.b.m, x.b.d) : -1);
+      if (i < 0) { zMissing++; return; }
+      (groups[i] = groups[i] || []).push(x.f);
+    });
+    const myI = meX ? (zs === 'sx' ? animalOf(meX) : (meX.full ? signOf(meX.b.m, meX.b.d) : -1)) : -1;
+    const zcards = [];
+    for (let i = 0; i < 12; i++) {
+      const ppl = groups[i] || [];
+      zcards.push({
+        g: zs === 'sx' ? AN.charAt(i) : XZ[i][2],
+        name: zs === 'sx' ? (en ? AN_EN[i] : BR.charAt(i) + AN.charAt(i)) : (en ? XZ[i][1] : XZ[i][0]),
+        when: zs === 'sx' ? sxYears(i) : XZ[i][3],
+        ppl: ppl, hasPpl: ppl.length > 0, empty: !ppl.length, isMe: i === myI,
+        cls: 'zd-c' + (i === myI ? ' me' : '') + (ppl.length ? '' : ' dim')
+      });
+    }
+    const zd = {
+      segA: zs === 'sx' ? 'on' : '', segB: zs === 'xz' ? 'on' : '',
+      toA: () => this.setState({ zs: 'sx' }), toB: () => this.setState({ zs: 'xz' }),
+      cards: zcards,
+      mine: myI >= 0 ? (zs === 'sx' ? (en ? 'You are a ' + AN_EN[myI] + '.' : '你属' + AN.charAt(myI) + '。') : (en ? 'Your sign is ' + XZ[myI][1] + '.' : '你是' + XZ[myI][0] + '。')) : '',
+      missing: zMissing ? (zs === 'sx' ? (en ? zMissing + ' family members have no birth year.' : '有 ' + zMissing + ' 位家人没有填写出生年份。') : (en ? zMissing + ' family members have no full birth date.' : '有 ' + zMissing + ' 位家人没有填写完整的出生日期。')) : '',
+      more: zs === 'sx' ? '../web/Zodiac.dc.html' : '../web/Constellation.dc.html',
+      moreText: zs === 'sx' ? (en ? 'About the 12 animals' : '了解十二生肖') : (en ? 'About the 12 star signs' : '了解十二星座')
+    };
+    // ----- lunar -----
+    const sd = st.sd || key(today);
+    const sdp = sd.split('-');
+    const sdD = sdp.length === 3 ? new Date(+sdp[0], +sdp[1] - 1, +sdp[2]) : null;
+    const sdL = sdD && !isNaN(sdD) ? L.of(sdD) : null;
+    const ly = st.ly !== undefined ? st.ly : (lt ? lt.y : today.getFullYear());
+    const lm = st.lm || (lt ? (lt.leap ? 'L' : '') + lt.m : '1');
+    const ld = st.ld || String(lt ? lt.d : 1);
+    const lmLeap = /^L/.test(lm);
+    const lmN = parseInt(String(lm).replace('L', ''), 10) || 1;
+    const lyN = parseInt(ly, 10);
+    const res = lyN >= 1901 && lyN <= 2099 ? L.toSolar(lyN, lmN, parseInt(ld, 10) || 1, lmLeap) : null;
+    const months = [];
+    for (let m = 1; m <= 12; m++) {
+      months.push({ v: String(m), t: en ? 'Month ' + m : L.MN[m - 1] });
+      if (lyN >= 1901 && lyN <= 2099 && L.toSolar(lyN, m, 1, true)) months.push({ v: 'L' + m, t: en ? 'Leap month ' + m : '闰' + L.MN[m - 1] });
+    }
+    const days = L.DN.map((n, i) => ({ v: String(i + 1), t: en ? String(i + 1) : n }));
+    const bds = fam.filter((x) => x.lb && !x.gone).map((x) => {
+      let nx = null;
+      [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1].forEach((y) => { const s = L.toSolar(y, x.lb.m, x.lb.d, false); if (s && s >= today && (!nx || s < nx)) nx = s; });
+      return Object.assign({}, x.f, { title: x.f.name, sub: luText(x.lb) + (nx ? ' · ' + (en ? 'next ' : '下次 ') + fmtYMD(nx) : ''), inTxt: nx ? inText(daysTo(nx)) : '', n: nx ? daysTo(nx) : 9999 });
+    }).sort((a, b) => a.n - b.n);
+    const lu = {
+      big: lt ? (en ? luText(lt) : lt.mName + lt.dName) : '—',
+      year: yearText(lt), solar: en ? WK[today.getDay()] + ', ' + fmtYMD(today) : fmtYMD(today) + ' ' + WK[today.getDay()],
+      noIntl: !L.ok,
+      sd: sd, setSd: (e) => this.setState({ sd: (e && e.target && e.target.value) || '' }),
+      s2l: sdL ? luText(sdL) + ' · ' + yearText(sdL) : '—',
+      ly: String(ly), lm: lm, ld: ld, months: months, days: days,
+      setLy: (e) => this.setState({ ly: (e && e.target && e.target.value) || '' }),
+      setLm: (e) => this.setState({ lm: (e && e.target && e.target.value) || '1' }),
+      setLd: (e) => this.setState({ ld: (e && e.target && e.target.value) || '1' }),
+      l2s: res ? (en ? WK[res.getDay()] + ', ' + fmtYMD(res) : fmtYMD(res) + ' ' + WK[res.getDay()]) : (en ? 'That lunar date does not exist in this year.' : '这一年没有这个农历日期。'),
+      bds: bds, bdNone: !bds.length
+    };
+    // ----- me + links -----
+    const meP = Z && meId ? Z.person(meId) : null;
+    const meF = meP ? face(meP, 1) : { img: '', noImg: true, ch: this._zyInitials(this._zyMeName(en)) };
+    let unread = '';
+    try { if (Z && Z.rooms && Z.signedIn) { const n = Z.rooms().reduce((a, r) => a + (r.unread || 0), 0); unread = n ? (n > 99 ? '99+' : String(n)) : ''; } } catch (e) {}
+    return {
+      t: t,
+      vHome: !view || ['cal', 'zodiac', 'lunar'].indexOf(view) < 0, vSub: ['cal', 'zodiac', 'lunar'].indexOf(view) >= 0,
+      vCal: view === 'cal', vZodiac: view === 'zodiac', vLunar: view === 'lunar',
+      go: { home: goV(''), cal: goV('cal'), zodiac: goV('zodiac'), lunar: goV('lunar') },
+      hMe: 'Profile.dc.html', hChat: 'Chat.dc.html', hPhotos: 'Photos.dc.html', hCal: '?v=cal',
+      me: meF, unread: unread, today: todayO, cal: cal, zd: zd, lu: lu
+    };
+  }
+  _zyTerms(en) {
+    const Z = window.ZY;
+    const people = (Z && Z.data && Z.data.people) || {};
+    const meId = Z ? Z.meId : null;
+    const key = (en ? 'en' : 'zh') + '|' + meId;
+    if (this._kinData === people && this._kinKey === key && this._kinOut) return this._kinOut;
+    const t = ((this.state || {}).lang === 'en' ? {me: "Me", father: "Father", mother: "Mother", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter"} : {me: "我", father: "父亲", mother: "母亲", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿"});
+    const has = (id) => !!(id && people[id]);
+    const P = (id) => (has(id) ? people[id] : null);
+    const ids = Object.keys(people);
+    const yr = (id) => parseInt(String((P(id) && P(id).birth) || '').slice(0, 4), 10) || 0;
+    const sx = (id) => (P(id) && P(id).sex) || '';
+    // ---------- relations ----------
+    const parents = (id) => (P(id) ? [P(id).father, P(id).mother].filter(has) : []);
+    const kids = {};
+    ids.forEach((id) => parents(id).forEach((q) => { (kids[q] = kids[q] || []).push(id); }));
+    const byBirth = (a, b) => (yr(a) || 9999) - (yr(b) || 9999);
+    Object.keys(kids).forEach((k) => kids[k].sort(byBirth));
+    const spouse = {};
+    ids.forEach((id) => { const s = P(id).spouse; if (has(s) && s !== id) { spouse[id] = spouse[id] || s; spouse[s] = spouse[s] || id; } });
+    // ---------- kinship terms (seen from any person, used for me and for my spouse's family) ----------
+    const older = (a, b) => (yr(a) && yr(b) ? yr(a) < yr(b) : false);
+    const M = (id) => sx(id) !== 'f';
+    const downFrom = (A, max) => {
+      const r = {};
+      const qq = [[A, 0, null]];
+      while (qq.length) {
+        const e = qq.shift();
+        if (e[1] >= max) continue;
+        (kids[e[0]] || []).forEach((c) => { if (r[c] === undefined) { r[c] = { d: e[1] + 1, first: e[2] || c, par: e[0] }; qq.push([c, e[1] + 1, e[2] || c]); } });
+      }
+      return r;
+    };
+    const downAll = {};
+    const dnOf = (A) => downAll[A] || (downAll[A] = downFrom(A, 6));
+    const kinMemo = {};
+    const kin = (ego) => {
+      if (kinMemo[ego]) return kinMemo[ego];
+      const up = {};
+      const upQ = [[ego, 0, null]];
+      while (upQ.length) {
+        const e = upQ.shift();
+        parents(e[0]).forEach((q) => { if (!up[q]) { up[q] = { d: e[1] + 1, first: e[2] || q, child: e[0] }; upQ.push([q, e[1] + 1, e[2] || q]); } });
+      }
+      const mine = dnOf(ego);
+      const ancList = Object.keys(up).map((k) => [k, up[k].d]).sort((x, y) => x[1] - y[1]);
+      const sib = (id, ref, m) => (older(id, ref) ? (m ? '哥' : '姐') : (m ? '弟' : '妹'));
+      const blood = (id) => {
+        if (id === ego) return t.me;
+        const m = M(id);
+        if (up[id]) {
+          const d = up[id].d;
+          const viaM = sx(up[id].first) === 'f';
+          if (d === 1) return m ? t.father : t.mother;
+          if (d === 2) return en ? (m ? 'Grandpa' : 'Grandma') : (viaM ? (m ? '外公' : '外婆') : (m ? '爷爷' : '奶奶'));
+          if (d === 3) return en ? (m ? 'Great-grandpa' : 'Great-grandma') : (viaM ? '外' : '') + (m ? '曾祖父' : '曾祖母');
+          if (d === 4) return en ? (m ? 'Great-great-grandpa' : 'Great-great-grandma') : (viaM ? '外' : '') + (m ? '高祖父' : '高祖母');
+          return en ? 'Ancestor' : '先祖';
+        }
+        if (mine[id]) {
+          const d = mine[id].d;
+          if (d === 1) return m ? t.son : t.daughter;
+          const viaDau = sx(mine[id].first) === 'f';
+          if (d === 2) return en ? (m ? 'Grandson' : 'Granddaughter') : (viaDau ? '外' : '') + (m ? '孙子' : '孙女');
+          if (d === 3) return en ? (m ? 'Great-grandson' : 'Great-granddaughter') : (m ? '曾孙' : '曾孙女');
+          return en ? 'Descendant' : '后代';
+        }
+        for (let i = 0; i < ancList.length; i++) {
+          const A = ancList[i][0];
+          const u = ancList[i][1];
+          if (u > 4) break;
+          const dn = dnOf(A);
+          if (!dn[id] || dn[id].d > 4) continue;
+          const d = dn[id].d;
+          // my side of the chain: parent (line), grandparent (G) ...; their side: A's child (branch), then down to id
+          const toEgo = [];
+          let z = A;
+          while (z && z !== ego && toEgo.length < 8) { toEgo.push(z); z = up[z] ? up[z].child : null; }
+          const chainUp = toEgo.slice().reverse();
+          const line = chainUp[0];
+          const chainDn = [];
+          let y = id;
+          while (y && y !== A) { chainDn.unshift(y); y = dn[y] ? dn[y].par : null; }
+          const branch = chainDn[0];
+          const fromF = !!line && sx(line) !== 'f';
+          // 堂: every link on both sides through men (除了最后一个人)
+          const maleUp = chainUp.slice(0, -1).every((q) => sx(q) !== 'f');
+          const maleDn = chainDn.slice(0, -1).every((q) => sx(q) !== 'f');
+          const tang = maleUp && maleDn;
+          if (u === 1) {
+            if (d === 1) return older(id, ego) ? (m ? t.ob : t.os) : (m ? t.yb : t.ys);
+            const bro = M(branch);
+            if (d === 2) return en ? (m ? 'Nephew' : 'Niece') : (bro ? (m ? '侄子' : '侄女') : (m ? '外甥' : '外甥女'));
+            return en ? (m ? 'Grandnephew' : 'Grandniece') : (bro ? '侄孙' : '外甥孙') + (m ? '' : '女');
+          }
+          if (u === 2) {
+            if (d === 1) {
+              if (en) return m ? 'Uncle' : 'Aunt';
+              // 大伯、二伯、三叔… when there are several (same order as the family map)
+              const word = fromF ? (m ? (older(id, line) ? '伯' : '叔') : '姑') : (m ? '舅' : '姨');
+              const sibs = (kids[A] || []).filter((k) => sx(k) === sx(id)).slice().sort((a2, b2) => (yr(a2) || 0) - (yr(b2) || 0));
+              const others = sibs.filter((k) => k !== line);
+              if (others.length <= 1) return { 伯: '伯父', 叔: '叔叔', 姑: '姑姑', 舅: '舅舅', 姨: '姨妈' }[word];
+              const ix = others.indexOf(id);
+              return (ix === others.length - 1 && others.length >= 3 ? '小' : '大二三四五六七八九'.charAt(ix)) + word;
+            }
+            if (d === 2) return en ? 'Cousin' : (tang ? '堂' : '表') + sib(id, ego, m);
+            if (en) return m ? 'Cousin’s son' : 'Cousin’s daughter';
+            return tang ? '堂侄' + (m ? '' : '女') : (M(chainDn[1]) ? '表侄' + (m ? '' : '女') : '表外甥' + (m ? '' : '女'));
+          }
+          if (u === 3) {
+            const G = chainUp[1];
+            if (d === 1) {
+              if (en) return m ? 'Great-uncle' : 'Great-aunt';
+              if (fromF && G && sx(G) !== 'f') return m ? (older(id, G) ? '伯公' : '叔公') : '姑婆';
+              return m ? '舅公' : '姨婆';
+            }
+            if (d === 2) {
+              if (en) return 'Parent’s cousin';
+              if (tang) return m ? (older(id, line) ? '堂伯' : '堂叔') : '堂姑';
+              if (fromF) return m ? (older(id, line) ? '表伯' : '表叔') : '表姑';
+              return m ? '表舅' : '表姨';
+            }
+            if (d === 3) return en ? 'Second cousin' : '远房' + (tang ? '堂' : '表') + sib(id, ego, m);
+          }
+          if (en) return 'Relative';
+          const g = u - d;
+          return g > 0 ? '远房长辈' : (g < 0 ? '远房晚辈' : '远房平辈');
+        }
+        return null;
+      };
+      const SPZ = { 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 伯父: '伯母', 叔叔: '婶婶', 姑姑: '姑丈', 舅舅: '舅妈', 姨妈: '姨丈', 儿子: '儿媳', 女儿: '女婿', 侄子: '侄媳', 侄女: '侄女婿', 外甥: '外甥媳', 外甥女: '外甥女婿', 孙子: '孙媳', 孙女: '孙女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 伯公: '伯婆', 叔公: '叔婆', 姑婆: '姑公', 舅公: '舅婆', 姨婆: '姨公', 堂哥: '堂嫂', 表哥: '表嫂', 堂弟: '堂弟媳', 表弟: '表弟媳', 堂姐: '堂姐夫', 表姐: '表姐夫', 堂妹: '堂妹夫', 表妹: '表妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑丈', 表伯: '表伯母', 表叔: '表婶', 表姑: '表姑丈', 表舅: '表舅妈', 表姨: '表姨丈', 父亲: '母亲', 母亲: '父亲', 爷爷: '奶奶', 奶奶: '爷爷', 外公: '外婆', 外婆: '外公' };
+      const SPE = { 'Older brother': 'Sister-in-law', 'Younger brother': 'Sister-in-law', 'Older sister': 'Brother-in-law', 'Younger sister': 'Brother-in-law', Uncle: 'Aunt', Aunt: 'Uncle', Son: 'Daughter-in-law', Daughter: 'Son-in-law', 'Great-uncle': 'Great-aunt', 'Great-aunt': 'Great-uncle', Father: 'Mother', Mother: 'Father', Grandpa: 'Grandma', Grandma: 'Grandpa' };
+      const full = (id) => {
+        if (id === ego) return t.me;
+        if (spouse[ego] === id) return M(id) ? t.husband : t.wife;
+        const b = blood(id);
+        if (b) return b;
+        const sp = spouse[id];
+        if (sp) {
+          const bs = blood(sp);
+          if (bs && bs !== t.me) {
+            if (en) return SPE[bs] || (bs + '’s ' + (M(id) ? 'husband' : 'wife'));
+            if (/^[大二三四五六七八九小][伯叔姑舅姨]$/.test(bs)) return bs.charAt(0) + { 伯: '伯母', 叔: '婶', 姑: '姑丈', 舅: '舅妈', 姨: '姨丈' }[bs.charAt(1)];
+            if (/祖父$/.test(bs)) return bs.replace(/父$/, '母');
+            if (/祖母$/.test(bs)) return bs.replace(/母$/, '父');
+            return SPZ[bs] || (bs + '的' + (M(id) ? '丈夫' : '妻子'));
+          }
+        }
+        return null;
+      };
+      return (kinMemo[ego] = { blood: blood, full: full });
+    };
+    const term = (id) => {
+      if (!has(meId)) return '';
+      const mine = kin(meId).full(id);
+      if (mine) return mine;
+      const ms = spouse[meId];
+      if (ms) {
+        const wifeSide = !M(ms);
+        const tt = kin(ms).full(id);
+        if (tt) {
+          if (en) {
+            const IN = { Father: 'Father-in-law', Mother: 'Mother-in-law', 'Older brother': 'Brother-in-law', 'Younger brother': 'Brother-in-law', 'Older sister': 'Sister-in-law', 'Younger sister': 'Sister-in-law' };
+            return IN[tt] || ((wifeSide ? 'Wife’s ' : 'Husband’s ') + tt.charAt(0).toLowerCase() + tt.slice(1));
+          }
+          const IN = wifeSide ? { 父亲: '岳父', 母亲: '岳母', 哥哥: '大舅子', 弟弟: '小舅子', 姐姐: '大姨子', 妹妹: '小姨子', 嫂子: '舅嫂', 弟媳: '舅嫂', 姐夫: '连襟', 妹夫: '连襟' }
+            : { 父亲: '公公', 母亲: '婆婆', 哥哥: '大伯', 弟弟: '小叔', 姐姐: '大姑', 妹妹: '小姑', 嫂子: '妯娌', 弟媳: '妯娌', 姐夫: '姑丈', 妹夫: '姑丈' };
+          return IN[tt] || ((wifeSide ? '妻子的' : '丈夫的') + tt);
+        }
+      }
+      return en ? 'Relative' : '亲属';
+    };
+    const out = {};
+    ids.forEach((id) => { try { out[id] = term(id) || ''; } catch (e) { out[id] = ''; } });
+    this._kinData = people; this._kinKey = key; this._kinOut = out;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

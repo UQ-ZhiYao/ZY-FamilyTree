@@ -344,6 +344,9 @@ class Component extends DCLogic {
   // Short relationship word for an avatar with no photo: 爸 / 妈 / 哥 / 姐 (Dad / Mum / Bro / Sis).
   _zyRelShort(term, en) {
     term = String(term || '').trim();
+    if (term.indexOf('的') >= 0) term = term.slice(term.lastIndexOf('的') + 1);
+    if (/[’']s /.test(term)) term = term.split(/[’']s /).pop();
+    if (term) term = term.charAt(0).toUpperCase() === term.charAt(0) ? term : term.charAt(0).toUpperCase() + term.slice(1);
     if (!term || term === '我' || term === 'Me' || term === '亲属' || term === 'Relative') return '';
     if (en) {
       const E = { Father: 'Dad', Mother: 'Mum', 'Older brother': 'Bro', 'Younger brother': 'Bro', 'Older sister': 'Sis', 'Younger sister': 'Sis', Son: 'Son', Daughter: 'Dau', Wife: 'Wife', Husband: 'Hub', Grandpa: 'Gpa', Grandma: 'Gma', Uncle: 'Unc', Aunt: 'Aunt', Cousin: 'Cuz', Nephew: 'Nep', Niece: 'Nie', Grandson: 'Gson', Granddaughter: 'Gdau' };
