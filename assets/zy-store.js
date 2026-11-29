@@ -289,7 +289,7 @@
         ls(K.family, pick.id);
         var fid = pick.id;
         return Promise.all([
-          q(c.from('families').select('id, family_key, name, join_code').eq('id', fid).single()),
+          q(c.from('families').select('*').eq('id', fid).single()),
           q(c.from('members').select('*').eq('family_id', fid)),
           q(c.from('clans').select('id, clan_key, surname').eq('family_id', fid)),
           q(c.from('photos').select('*').eq('family_id', fid).order('created_at', { ascending: false })),
@@ -298,12 +298,12 @@
           q(c.from('messages').select('*').eq('family_id', fid).order('created_at', { ascending: false }).limit(400)).catch(function () { return []; }),
           q(c.rpc('zy_my_invites', { p_family: fid })).catch(function () { return []; })
         ]).then(function (r) {
-          var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: r[0].join_code }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
+          var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: r[0].join_code, view: r[0].view_scope === 'all' ? 'all' : 'direct' }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
           r[1].forEach(function (row) { d.people[row.id] = fromRow(row); });
           r[2].forEach(function (cl) { d.clans[cl.id] = { id: cl.id, key: cl.clan_key, surname: cl.surname }; });
           d.photos = r[3].map(function (ph) { return { id: ph.id, key: ph.photo_key, path: ph.path, title: ph.title, album: ph.album, date: ph.taken_on, tags: ph.tags || [], at: ph.created_at, by: ph.uploaded_by || '' }; });
           d.log = r[4].map(function (g) { return { at: g.at, by: g.by_name, what: g.what }; });
-          d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at, scope: a.scope || 'direct' }; });
+          d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at }; });
           d.messages = (r[6] || []).map(fromMsg).reverse();
           d.invites = (r[7] || []).map(function (x) { return { clanId: x.clan_id, surname: String(x.surname || '').toUpperCase(), code: x.join_code, key: x.clan_key, people: x.people }; });
           listen(fid);
@@ -726,8 +726,11 @@
     newClanCode: function (clanId) { return run(null, function () { return q(sb.rpc('zy_new_clan_code', { p_clan: clanId })); }, 'New invitation code'); },
     newJoinCode: function () { return run(null, function () { return q(sb.rpc('zy_new_join_code', { p_family: state.familyId })); }, 'New join code'); },
     setRole: function (userId, role) { return run(null, function () { return q(sb.rpc('zy_set_role', { p_family: state.familyId, p_user: userId, p_role: role })); }, 'Change account role'); },
-    // Who an account can see: 'direct' (its direct family, the default) or 'all' (the whole family). Admins always see everything.
-    setScope: function (userId, scope) { return run(null, function () { return q(sb.rpc('zy_set_scope', { p_family: state.familyId, p_user: userId, p_scope: scope })); }, 'Change viewing access'); },
+    // Who can see whom in this family: 'direct' (each person sees their direct family only — not, say, the relatives
+    // of someone's spouse; the default) or 'all' (everyone connected). Admins always see everyone.
+    setViewScope: function (scope) {
+      return run(function (d) { d.family.view = scope === 'all' ? 'all' : 'direct'; }, function () { return q(sb.rpc('zy_set_view', { p_family: state.familyId, p_scope: scope })); }, 'Change who can see whom');
+    },
     removeAccount: function (userId) { return run(null, function () { return q(sb.from('family_users').delete().eq('family_id', state.familyId).eq('user_id', userId)); }, 'Remove an account'); },
     joinLink: function (codeArg) {
       var c = codeArg || (state.data && state.data.family && state.data.family.joinCode);

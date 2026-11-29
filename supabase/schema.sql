@@ -139,10 +139,12 @@ alter table public.members add column if not exists surname_zh text not null def
 alter table public.members add column if not exists created_by uuid references auth.users (id) on delete set null;
 alter table public.members alter column created_by set default auth.uid();
 alter table public.family_users add column if not exists clan_id uuid references public.clans (id) on delete set null;
--- What an account can see: its direct family (default) or the whole family. Admins always see the whole family.
-alter table public.family_users add column if not exists scope text not null default 'direct';
+-- Who can see whom: 'direct' (each person sees their direct family only, the default) or 'all' (everyone connected).
+alter table public.families add column if not exists view_scope text not null default 'direct';
+alter table public.families drop constraint if exists families_view_scope_check;
+alter table public.families add constraint families_view_scope_check check (view_scope in ('direct', 'all'));
 alter table public.family_users drop constraint if exists family_users_scope_check;
-alter table public.family_users add constraint family_users_scope_check check (scope in ('direct', 'all'));
+alter table public.family_users drop column if exists scope;
 alter table public.messages drop constraint if exists messages_room_check;
 alter table public.messages add constraint messages_room_check check (room = 'family' or room like 'dm:%' or room like 'clan:%');
 
@@ -205,11 +207,12 @@ returns uuid[] language plpgsql stable security definer set search_path = public
 declare uid uuid := auth.uid(); r record; out uuid[] := '{}';
 begin
   if uid is null then return out; end if;
-  for r in select fu.family_id, fu.clan_id, fu.role, fu.scope, m.id as me
-           from public.family_users fu left join public.members m on m.family_id = fu.family_id and m.user_id = uid
+  for r in select fu.family_id, fu.clan_id, fu.role, f.view_scope, m.id as me
+           from public.family_users fu join public.families f on f.id = fu.family_id
+           left join public.members m on m.family_id = fu.family_id and m.user_id = uid
            where fu.user_id = uid loop
-    if r.role = 'admin' or r.scope = 'all' then
-      -- admins, and anyone the admin opened it up for (e.g. a spouse who married in): the whole family
+    if r.role = 'admin' or r.view_scope = 'all' then
+      -- admins, or a family whose admin chose "everyone connected": the whole family
       out := out || array(select id from public.members where family_id = r.family_id);
     elsif r.me is not null then
       out := out || public.zy_family_view(r.family_id, r.me, uid);
@@ -401,14 +404,15 @@ begin
   update public.family_users set role = p_role where family_id = p_family and user_id = p_user;
 end $$;
 
-create or replace function public.zy_set_scope(p_family uuid, p_user uuid, p_scope text)
+drop function if exists public.zy_set_scope(uuid, uuid, text);
+create or replace function public.zy_set_view(p_family uuid, p_scope text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if not public.zy_is_admin(p_family) then raise exception 'Only an admin can do this'; end if;
-  if p_scope not in ('direct', 'all') then raise exception 'Unknown scope'; end if;
-  update public.family_users set scope = p_scope where family_id = p_family and user_id = p_user;
+  if p_scope not in ('direct', 'all') then raise exception 'Unknown setting'; end if;
+  update public.families set view_scope = p_scope where id = p_family;
 end $$;
-grant execute on function public.zy_set_scope(uuid, uuid, text) to authenticated;
+grant execute on function public.zy_set_view(uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------- row level security
 alter table public.families enable row level security;

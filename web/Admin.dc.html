@@ -230,6 +230,17 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 .u-card .pfr{display:flex;justify-content:space-between;gap:16px;padding:11px 0;font-size:15px}
 .u-card .pfr+.pfr{border-top:1px solid color-mix(in srgb,var(--u-text) 7%,transparent)}
 .u-card .pfr span{color:var(--u-muted)}
+.mg-add{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
+.mg-add select{flex:1 1 220px;width:auto}
+.mg-opts{display:flex;flex-direction:column;gap:10px}
+.mg-opt{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--u-text) 12%,transparent);background:transparent;color:var(--u-text);font:inherit;cursor:pointer}
+.mg-opt:disabled{cursor:default}
+.mg-opt i{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid color-mix(in srgb,var(--u-text) 30%,transparent);box-sizing:border-box}
+.mg-opt.on{border-color:var(--z1);background:color-mix(in srgb,var(--z1) 7%,transparent)}
+.mg-opt.on i{border:5px solid var(--z1)}
+.mg-opt span{display:flex;flex-direction:column;gap:3px}
+.mg-opt b{font-size:15px}
+.mg-opt small{font-size:13px;color:var(--u-muted)}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -315,20 +326,29 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{vManage}}" hint-placeholder-val="{{false}}">
 <div class="u-top"><h1>{{mg.title}}</h1></div>
 <section class="u-card">
-<h2 class="mg-h">{{mg.accT}}</h2>
+<h2 class="mg-h">{{mg.adminsT}}</h2>
 <div class="mg-list">
-<sc-for list="{{mg.rows}}" as="m" hint-placeholder-count="2">
+<sc-for list="{{mg.admins}}" as="m" hint-placeholder-count="1">
 <div class="mg-row">
 <span class="u-av" style="width: 38px; height: 38px; font-size: 14px; flex: none"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span>
 <span class="mg-who"><b>{{m.name}}</b><span>{{m.email}}</span></span>
-<label class="mg-f"><span>{{mg.roleL}}</span><select class="u-in" value="{{m.role}}" onChange="{{m.setRole}}" disabled="{{m.lockRole}}"><option value="admin">{{mg.admin}}</option><option value="member">{{mg.member}}</option></select></label>
-<label class="mg-f"><span>{{mg.viewL}}</span><select class="u-in" value="{{m.scope}}" onChange="{{m.setScope}}" disabled="{{m.lockScope}}"><option value="direct">{{mg.direct}}</option><option value="all">{{mg.all}}</option></select></label>
-<sc-if value="{{m.canRemove}}" hint-placeholder-val="{{false}}"><button type="button" class="u-btn2 u-sm mg-rm" onClick="{{m.remove}}">{{t.remove}}</button></sc-if>
+<sc-if value="{{m.canDrop}}" hint-placeholder-val="{{false}}"><button type="button" class="u-btn2 u-sm" onClick="{{m.drop}}">{{mg.drop}}</button></sc-if>
 </div>
 </sc-for>
 </div>
-<sc-if value="{{invMsg}}" hint-placeholder-val="{{false}}"><span class="{{invCls}}" role="status">{{invMsg}}</span></sc-if>
+<sc-if value="{{mg.canAdd}}" hint-placeholder-val="{{false}}">
+<div class="mg-add"><select class="u-in" value="{{mg.pick}}" onChange="{{mg.setPick}}"><option value="">{{mg.choose}}</option><sc-for list="{{mg.cands}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><button type="button" class="u-btn" onClick="{{mg.add}}" disabled="{{mg.noPick}}">{{mg.addBtn}}</button></div>
+</sc-if>
 </section>
+<section class="u-card">
+<h2 class="mg-h">{{mg.privT}}</h2>
+<div class="mg-opts" role="radiogroup" aria-label="{{mg.privT}}">
+<sc-for list="{{mg.opts}}" as="o" hint-placeholder-count="2">
+<button type="button" class="{{o.cls}}" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" disabled="{{mg.lock}}"><i aria-hidden="true"></i><span><b>{{o.t}}</b><small>{{o.d}}</small></span></button>
+</sc-for>
+</div>
+</section>
+<sc-if value="{{invMsg}}" hint-placeholder-val="{{false}}"><span class="{{invCls}}" role="status">{{invMsg}}</span></sc-if>
 <sc-if value="{{manyFam}}" hint-placeholder-val="{{false}}"><section class="u-card"><label class="u-label">{{t.switchFam}}<select class="u-in" value="{{raw.famId}}" onChange="{{switchFam}}"><sc-for list="{{opts.fams}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.label}}</option></sc-for></select></label></section></sc-if>
 </sc-if>
 <sc-if value="{{vPlans}}" hint-placeholder-val="{{false}}">
@@ -764,25 +784,29 @@ class Component extends DCLogic {
     const famName = st.fam !== undefined ? st.fam : (fam.name || '');
     const pick = st.pick || (sorted[0] && sorted[0].id) || '';
     const me = Z && Z.me;
-    // ----- 管理: who is admin, and who can see the whole family (default: direct family) -----
-    const mgT = en ? { title: 'Management', accT: 'ADMINS & VIEWING ACCESS', roleL: 'ROLE', viewL: 'CAN VIEW', admin: 'Admin', member: 'Member', direct: 'Direct family', all: 'Whole family' }
-      : { title: '管理', accT: '管理员与查看权限', roleL: '身份', viewL: '可查看', admin: '管理员', member: '成员', direct: '直系家人', all: '整个家族' };
-    const myAcc = isCloud ? accounts : [{ userId: myUid || 'demo-me', role: 'admin', email: '', scope: 'all' }];
-    const mgRows = myAcc.map((a) => {
-      const pp = isCloud ? personOf(a.userId) : me;
-      const nm = pp ? nameOf(pp) : (String(a.email || '').split('@')[0] || t.unnamed);
-      const img = pp ? this._zyAv(pp.avatar) : '';
-      const isAdm = a.role === 'admin';
-      const fail = (e) => this.setState({ invMsg: t.failed + e.message, invErr: true });
-      return {
-        name: nm + (a.userId === myUid ? t.you : ''), email: a.email || '', ch: this._zyInitials(nm), img: img, noImg: !img,
-        role: isAdm ? 'admin' : 'member', scope: isAdm ? 'all' : (a.scope === 'all' ? 'all' : 'direct'),
-        lockRole: !isCloud || !amAdmin || a.userId === myUid, lockScope: !isCloud || !amAdmin || isAdm,
-        canRemove: isCloud && amAdmin && a.userId !== myUid,
-        setRole: (e) => Z.setRole(a.userId, e.target.value).catch(fail),
-        setScope: (e) => (Z.setScope ? Z.setScope(a.userId, e.target.value) : Promise.resolve()).catch(fail),
-        remove: () => Z.removeAccount(a.userId).catch(fail)
-      };
+    // ----- 管理: admins, and who can see whom (default: direct family) -----
+    const mgT = en ? { title: 'Management', adminsT: 'ADMINS', choose: 'Choose a family member…', addBtn: 'Add admin', drop: 'Remove', privT: 'WHO CAN SEE WHOM',
+        dT: 'Direct family', dD: 'Each person sees their own direct family, not the relatives of a spouse', aT: 'Everyone connected', aD: 'Everyone sees the whole family' }
+      : { title: '管理', adminsT: '管理员', choose: '选择一位家人…', addBtn: '添加管理员', drop: '移除', privT: '谁可以看到谁',
+        dT: '直系家人', dD: '每个人只看到自己的直系家人，看不到配偶家的亲戚', aT: '所有关联的家人', aD: '每个人都看得到整个家族' };
+    const fail = (e) => this.setState({ invMsg: t.failed + e.message, invErr: true });
+    const accName = (a) => { const pp = isCloud ? personOf(a.userId) : me; return pp ? nameOf(pp) : (String(a.email || '').split('@')[0] || t.unnamed); };
+    const accList = isCloud ? accounts : [{ userId: myUid || 'demo-me', role: 'admin', email: '' }];
+    const admins = accList.filter((a) => a.role === 'admin').map((a) => {
+      const pp = isCloud ? personOf(a.userId) : me; const nm = accName(a); const img = pp ? this._zyAv(pp.avatar) : '';
+      return { name: nm + (a.userId === myUid ? t.you : ''), email: a.email || '', ch: this._zyInitials(nm), img: img, noImg: !img,
+        canDrop: isCloud && amAdmin && a.userId !== myUid, drop: () => Z.setRole(a.userId, 'member').catch(fail) };
+    });
+    const cands = accList.filter((a) => a.role !== 'admin').map((a) => ({ id: a.userId, label: accName(a) + (a.email ? ' · ' + a.email : '') }));
+    const view = ((Z && Z.data && Z.data.family) || {}).view === 'all' ? 'all' : 'direct';
+    const mgPick = st.mgPick || '';
+    const mg = Object.assign({}, mgT, {
+      admins: admins, cands: cands, canAdd: isCloud && amAdmin && cands.length > 0, pick: mgPick, noPick: !mgPick,
+      setPick: (e) => this.setState({ mgPick: e.target.value }),
+      add: () => { if (!mgPick) return; Z.setRole(mgPick, 'admin').then(() => this.setState({ mgPick: '' })).catch(fail); },
+      lock: !amAdmin,
+      opts: [['direct', mgT.dT, mgT.dD], ['all', mgT.aT, mgT.aD]].map((o) => ({ t: o[1], d: o[2], on: view === o[0] ? 'true' : 'false', cls: 'mg-opt' + (view === o[0] ? ' on' : ''),
+        pick: () => { if (view !== o[0] && Z.setViewScope) Z.setViewScope(o[0]).catch(fail); } }))
     });
     // ----- 账单与方案 -----
     const plT = en ? { title: 'Bill & plans', curT: 'CURRENT PLAN', allT: 'PLANS', curTag: 'Active', ppl: 'Family members', photos: 'Photos', accs: 'Accounts joined', now: 'Current plan', soon: 'Coming soon' }
@@ -799,7 +823,7 @@ class Component extends DCLogic {
       t: t, opts: { inv: optInv, all: optsAll, fams: fams.map((f) => ({ id: f.id, label: f.name || (en ? 'Unnamed family' : '未命名家族') })) }, rows: rows, rows2: rows2, total: all.length,
       invList: null,
       zs: this._zySide(this._zyQ('tab') === 'manage' ? 'invite' : this._zyQ('tab') === 'plans' ? 'plans' : 'people', en),
-      vPeople: !['manage', 'plans'].includes(this._zyQ('tab')), vManage: this._zyQ('tab') === 'manage', vPlans: this._zyQ('tab') === 'plans', vClans: false, vFamily: false, mg: Object.assign({}, mgT, { rows: mgRows }), pl: pl, meHref: this._zyHref('Profile'),
+      vPeople: !['manage', 'plans'].includes(this._zyQ('tab')), vManage: this._zyQ('tab') === 'manage', vPlans: this._zyQ('tab') === 'plans', vClans: false, vFamily: false, mg: mg, pl: pl, meHref: this._zyHref('Profile'),
       addOpen: st.addOpen !== undefined ? !!st.addOpen : !!this._zyQ('of'),
       openAdd: () => this.setState({ addOpen: true, sheetMsg: '' }), closeAdd: () => this.setState({ addOpen: false, sheetMsg: '' }),
       stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
