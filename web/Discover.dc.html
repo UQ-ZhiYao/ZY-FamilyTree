@@ -233,7 +233,8 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cal-d:hover{background:color-mix(in srgb,var(--u-text) 6%,transparent)}
 .cal-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:3px}
 .cal-dots i{width:5px;height:5px;border-radius:50%;background:#4D7CFE}
-.cal-dots i.lbd{background:#E2A23B}.cal-dots i.ann,.cal-dots i.mem{background:#94A3B8}.cal-dots i.fest{background:#EF5B5B}
+.cal-dots i.lbd{background:#E2A23B}.cal-dots i.ann,.cal-dots i.mem{background:#94A3B8}
+i.evt{background:#F0883E}.cal-dots i.fest{background:#EF5B5B}
 .ev-list{display:flex;flex-direction:column}
 .ev{display:flex;align-items:center;gap:12px;padding:10px 0}
 .ev+.ev{border-top:1px solid color-mix(in srgb,var(--u-text) 6%,transparent)}
@@ -247,7 +248,8 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .ev-tx b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev-tx span{font-size:13px;color:var(--u-muted)}
 .ev-tag{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#4D7CFE 16%,transparent);color:#4D7CFE}
-.ev-tag.lbd{background:color-mix(in srgb,#E2A23B 18%,transparent);color:#C98613}.ev-tag.ann,.ev-tag.mem{background:color-mix(in srgb,#94A3B8 20%,transparent);color:#64748B}.ev-tag.fest{background:color-mix(in srgb,#EF5B5B 16%,transparent);color:#EF5B5B}
+.ev-tag.lbd{background:color-mix(in srgb,#E2A23B 18%,transparent);color:#C98613}.ev-tag.ann,.ev-tag.evt{background:color-mix(in srgb,#F0883E 18%,transparent);color:#E07020}
+.ev-tag.mem{background:color-mix(in srgb,#94A3B8 20%,transparent);color:#64748B}.ev-tag.fest{background:color-mix(in srgb,#EF5B5B 16%,transparent);color:#EF5B5B}
 .ev-dt{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .ev-dt small{font-size:11px;color:#EF5B5B;font-weight:700}
 .ev-dt b{font-size:20px;font-weight:800}
@@ -898,13 +900,13 @@ class Component extends DCLogic {
       prevM: 'Previous month', nextM: 'Next month', noDay: 'Nothing on this day.', upcoming: '', noUp: 'No family dates this month.',
       sx: 'Chinese zodiac', xz: 'Star signs', meTag: 'Me', nobody: 'No one yet', todayLunar: 'Lunar date today', s2l: 'DATE → LUNAR', l2s: 'LUNAR → DATE',
       year: 'Year', month: 'Month', day: 'Day', lunarBd: 'LUNAR BIRTHDAYS', noLunarBd: 'Add full birth dates (year, month and day) in profiles to see lunar birthdays.',
-      noIntl: 'This browser cannot show lunar dates. Please update it.', birthday: 'Birthday', lunarBirthday: 'Lunar birthday', anniv: 'Born', memorial: 'Memorial', fest: 'Festival'
+      noIntl: 'This browser cannot show lunar dates. Please update it.', birthday: 'Birthday', lunarBirthday: 'Lunar birthday', anniv: 'Born', memorial: 'Memorial', evt: 'Event', fest: 'Festival'
     } : {
       title: '发现', noEvent: '没有活动', me: '我的', chat: '聊天', photos: '照片', cal: '日历', zodiac: '星座', lunar: '生肖', today: '今天', todayBtn: '今天',
       prevM: '上个月', nextM: '下个月', noDay: '这一天没有家人的日子。', upcoming: '', noUp: '这个月没有家人的日子。',
       sx: '生肖', xz: '星座', meTag: '我', nobody: '暂时没有家人', todayLunar: '今日农历', s2l: '公历 → 农历', l2s: '农历 → 公历',
       year: '年', month: '月', day: '日', lunarBd: '家人农历生日', noLunarBd: '在个人资料里填写完整的出生日期（年月日），这里就会显示农历生日。',
-      noIntl: '这个浏览器无法显示农历，请更新浏览器。', birthday: '生日', lunarBirthday: '农历生日', anniv: '诞辰', memorial: '忌日', fest: '节日'
+      noIntl: '这个浏览器无法显示农历，请更新浏览器。', birthday: '生日', lunarBirthday: '农历生日', anniv: '诞辰', memorial: '忌日', evt: '活动', fest: '节日'
     };
     const L = this._lunar();
     const q = (k) => { try { return new URLSearchParams(window.location.search).get(k) || ''; } catch (e) { return ''; } };
@@ -988,11 +990,21 @@ class Component extends DCLogic {
         if (ny) fest(new Date(ny.getFullYear(), ny.getMonth(), ny.getDate() - 1), '除夕', 'New Year’s Eve (lunar)');
       });
       fest(new Date(Y, 0, 1), '元旦', 'New Year’s Day');
+      // family events created in chat
+      try {
+        (Z && Z.rooms ? Z.rooms() : []).forEach((rm) => (Z.messages(rm.id) || []).forEach((m) => {
+          const x = m.extra || {};
+          if (m.kind !== 'event' || !x.date) return;
+          const dt = new Date(x.date + 'T00:00');
+          if (isNaN(dt)) return;
+          add(dt, { kind: 'evt', tag: t.evt, title: m.body, name: '', img: '', noImg: true, ch: '📅', chCls: '', bg: '#F0883E', lu: [x.time, x.place].filter(Boolean).join(' · ') || undefined });
+        }));
+      } catch (e) {}
       yearCache[Y] = out;
       return out;
     };
     const evOn = (d) => (eventsFor(d.getFullYear())[key(d)] || []);
-    const order = { bd: 0, lbd: 1, ann: 2, mem: 3, fest: 4 };
+    const order = { evt: -1, bd: 0, lbd: 1, ann: 2, mem: 3, fest: 4 };
     const sortEv = (a) => a.slice().sort((x, y) => order[x.kind] - order[y.kind]);
     const inText = (n) => (n === 0 ? (en ? 'Today' : '今天') : n === 1 ? (en ? 'Tomorrow' : '明天') : (en ? 'in ' + n + ' days' : n + ' 天后'));
     const upcoming = [];
