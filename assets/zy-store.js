@@ -384,6 +384,23 @@
     return p.then(function (res) { state.saving--; emit(); notifyTabs(); return res; }, function (e) { state.saving--; state.error = errMsg(e); emit(); throw e; });
   }
   if (bc) bc.onmessage = function () { load(true).catch(function () {}); };
+  // Catch up when the app comes back to the screen (phones and tablets pause the live connection in the background),
+  // and check again every 30 seconds while it is open in case the live connection dropped.
+  var lastSync = Date.now();
+  function catchUp(why) {
+    if (mode() !== 'cloud' || !state.familyId || state.saving) return;
+    if (why !== 'poll' && Date.now() - lastSync < 4000) return;
+    lastSync = Date.now();
+    try { if (channel && channel.state !== 'joined' && channel.state !== 'joining') { var f = state.familyId; try { sb.removeChannel(channel); } catch (e) {} channel = null; listen(f); } } catch (e) {}
+    load(true).catch(function () {});
+  }
+  try {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') catchUp('show'); });
+    window.addEventListener('focus', function () { catchUp('focus'); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) catchUp('show'); });
+    window.addEventListener('online', function () { catchUp('online'); });
+    setInterval(function () { if (document.visibilityState === 'visible' && (!channel || channel.state !== 'joined')) catchUp('poll'); }, 30000);
+  } catch (e) {}
   window.addEventListener('storage', function (e) { if (e.key === K.demo && mode() === 'demo') load(true).catch(function () {}); });
 
   function meId() {

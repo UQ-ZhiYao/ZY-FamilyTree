@@ -359,6 +359,37 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .dv-ph h1{font-size:30px}
 .zd-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* 星座 / 生肖 pages: my sign in gold, this year / now tagged in gold */
+.zd-c.me{box-shadow:inset 0 0 0 2px #D4A63A,0 6px 20px color-mix(in srgb,#D4A63A 22%,transparent)}
+.zd-me{background:#D4A63A;color:#FFFFFF}
+.zd-now{font-style:normal;font-size:11px;font-weight:700;color:#B7861E;background:color-mix(in srgb,#D4A63A 18%,transparent);padding:3px 8px;border-radius:999px;margin-left:auto}
+.zy-d .zd-now{color:#F2C35B}
+.zd-now+.zd-me{margin-left:4px}
+.zd-sub{font-size:15px;font-weight:600;color:#B7861E}
+.zy-d .zd-sub{color:#F2C35B}
+.zd-stack{display:flex;align-items:center;min-height:26px}
+.zd-stack .ev-av{width:26px;height:26px;margin-right:-6px;box-shadow:0 0 0 2px var(--u-card)}
+.zd-more{margin-left:12px;font-size:12px;font-weight:700;color:var(--u-muted)}
+.zd-cnt{margin-left:auto;font-size:12px;color:var(--u-muted);padding-left:12px;white-space:nowrap}
+.zd-c{gap:12px;justify-content:space-between}
+@media (max-width:899px){.zd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zd-cnt{display:none}.zd-top .zd-g{width:36px;height:36px;font-size:19px}}
+/* desktop / tablet: calendar, 星座 and 生肖 fit on one screen */
+@media (min-width:900px){
+.dvmain:has(.dv-panel){padding-top:20px;padding-bottom:24px;gap:14px}
+.dv-panel{padding:24px 30px 28px;gap:16px}
+.cal-wrap{height:calc(100dvh - 300px - env(safe-area-inset-top,0px));min-height:470px}
+.cal-left{min-height:0}
+.cal-grid{flex:1;grid-auto-rows:minmax(0,1fr);min-height:0}
+.cal-d{min-height:0;padding-top:6px;padding-bottom:12px;justify-content:flex-start}
+.cal-right{overflow-y:auto;min-height:0}
+.zd-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:calc(100dvh - 300px - env(safe-area-inset-top,0px));min-height:430px;gap:12px}
+.zd-c{padding:14px 16px;min-height:0;overflow:hidden}
+}
+@media (min-width:900px) and (max-height:760px){.cal-d small{display:none}}
+/* collection covers: keep the square even where aspect-ratio is ignored inside buttons */
+/* nothing to list this month and no day picked: the calendar takes the whole box */
+@media (min-width:900px){.cal-wrap:not(:has(.cal-right .dv-sec)){grid-template-columns:minmax(0,1fr)}.cal-wrap:not(:has(.cal-right .dv-sec)) .cal-right{display:none}}
+@media (max-width:899px){.zd-now{display:none}.zd-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 </style>
 </helmet>
@@ -454,67 +485,29 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 </sc-if>
 
 <sc-if value="{{vZodiac}}" hint-placeholder-val="{{false}}">
-<section class="dv-panel">
-<div class="dv-ph"><h1>{{t.zodiac}}</h1></div>
-<div class="zd-sec">
-<div class="zd-h"><h2>{{zd.sx.title}}</h2><sc-if value="{{zd.sx.mine}}" hint-placeholder-val="{{false}}"><span class="zd-mine">{{zd.sx.mine}}</span></sc-if><a class="dv-more" href="{{zd.sx.more}}">{{zd.sx.moreText}} ›</a></div>
-<div class="zd-grid">
-<sc-for list="{{zd.sx.cards}}" as="z" hint-placeholder-count="12">
-<div class="{{z.cls}}">
-<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
-<sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-ppl"><sc-for list="{{z.ppl}}" as="p" hint-placeholder-count="2"><span class="zd-p"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span>{{p.name}}</span></sc-for></div></sc-if>
-</div>
-</sc-for>
-</div>
-</div>
-<div class="zd-sec">
-<div class="zd-h"><h2>{{zd.xz.title}}</h2><sc-if value="{{zd.xz.mine}}" hint-placeholder-val="{{false}}"><span class="zd-mine">{{zd.xz.mine}}</span></sc-if><a class="dv-more" href="{{zd.xz.more}}">{{zd.xz.moreText}} ›</a></div>
+<section class="dv-panel zd-panel">
+<div class="dv-ph"><h1>{{zd.xz.title}}</h1><span class="zd-sub">{{zd.xz.sub}}</span></div>
 <div class="zd-grid">
 <sc-for list="{{zd.xz.cards}}" as="z" hint-placeholder-count="12">
 <div class="{{z.cls}}">
-<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
-<sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-ppl"><sc-for list="{{z.ppl}}" as="p" hint-placeholder-count="2"><span class="zd-p"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span>{{p.name}}</span></sc-for></div></sc-if>
+<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
+<sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-stack" title="{{z.names}}"><sc-for list="{{z.top}}" as="p" hint-placeholder-count="3"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span></sc-for><sc-if value="{{z.more}}" hint-placeholder-val="{{false}}"><span class="zd-more">+{{z.more}}</span></sc-if><span class="zd-cnt">{{z.cnt}}</span></div></sc-if>
 </div>
 </sc-for>
-</div>
 </div>
 </section>
 </sc-if>
 
 <sc-if value="{{vLunar}}" hint-placeholder-val="{{false}}">
-<section class="dv-panel">
-<div class="dv-ph"><h1>{{t.lunar}}</h1></div>
-<div class="lu-wrap">
-<div class="lu-left">
-<div class="lu-hero">
-<span class="{{today.moonCls}} big" style="--ph: {{today.ph}}" aria-hidden="true"><span></span></span>
-<div class="lu-hx"><span class="lu-k">{{t.todayLunar}}</span><b>{{lu.big}}</b><span>{{lu.year}}</span><span class="lu-sol">{{lu.solar}}</span></div>
+<section class="dv-panel zd-panel">
+<div class="dv-ph"><h1>{{zd.sx.title}}</h1><span class="zd-sub">{{zd.sx.sub}}</span></div>
+<div class="zd-grid">
+<sc-for list="{{zd.sx.cards}}" as="z" hint-placeholder-count="12">
+<div class="{{z.cls}}">
+<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
+<sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-stack" title="{{z.names}}"><sc-for list="{{z.top}}" as="p" hint-placeholder-count="3"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span></sc-for><sc-if value="{{z.more}}" hint-placeholder-val="{{false}}"><span class="zd-more">+{{z.more}}</span></sc-if><span class="zd-cnt">{{z.cnt}}</span></div></sc-if>
 </div>
-<sc-if value="{{lu.noIntl}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{t.noIntl}}</p></sc-if>
-<div class="dv-sec">
-<h2>{{t.s2l}}</h2>
-<div class="lu-row"><input class="u-in lu-in" type="date" value="{{lu.sd}}" onChange="{{lu.setSd}}" aria-label="{{t.s2l}}"><span class="lu-out">{{lu.s2l}}</span></div>
-</div>
-<div class="dv-sec">
-<h2>{{t.l2s}}</h2>
-<div class="lu-row">
-<input class="u-in lu-y" type="number" inputmode="numeric" min="1901" max="2099" value="{{lu.ly}}" onInput="{{lu.setLy}}" aria-label="{{t.year}}">
-<select class="u-in lu-sel" value="{{lu.lm}}" onChange="{{lu.setLm}}" aria-label="{{t.month}}"><sc-for list="{{lu.months}}" as="o" hint-placeholder-count="12"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
-<select class="u-in lu-sel" value="{{lu.ld}}" onChange="{{lu.setLd}}" aria-label="{{t.day}}"><sc-for list="{{lu.days}}" as="o" hint-placeholder-count="30"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
-</div>
-<span class="lu-out big">{{lu.l2s}}</span>
-</div>
-</div>
-<div class="lu-right">
-<sc-if value="{{lu.hasBd}}" hint-placeholder-val="{{true}}">
-<div class="dv-sec lu-bdsec">
-<h2>{{t.lunarBd}}</h2>
-<div class="ev-list"><sc-for list="{{lu.bds}}" as="e" hint-placeholder-count="3">
-<div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
-</sc-for></div>
-</div>
-</sc-if>
-</div>
+</sc-for>
 </div>
 </section>
 </sc-if>
@@ -885,13 +878,13 @@ class Component extends DCLogic {
     const st = this.state || {};
     const en = st.lang === 'en';
     const t = en ? {
-      title: 'Discover', me: 'Me', chat: 'Chat', photos: 'Photos', cal: 'Calendar', zodiac: 'Zodiac', lunar: 'Lunar', today: 'Today', todayBtn: 'Today',
+      title: 'Discover', me: 'Me', chat: 'Chat', photos: 'Photos', cal: 'Calendar', zodiac: 'Star signs', lunar: 'Lunar zodiac', today: 'Today', todayBtn: 'Today',
       prevM: 'Previous month', nextM: 'Next month', noDay: 'Nothing on this day.', upcoming: '', noUp: 'No family dates this month.',
       sx: 'Chinese zodiac', xz: 'Star signs', meTag: 'Me', nobody: 'No one yet', todayLunar: 'Lunar date today', s2l: 'DATE → LUNAR', l2s: 'LUNAR → DATE',
       year: 'Year', month: 'Month', day: 'Day', lunarBd: 'LUNAR BIRTHDAYS', noLunarBd: 'Add full birth dates (year, month and day) in profiles to see lunar birthdays.',
       noIntl: 'This browser cannot show lunar dates. Please update it.', birthday: 'Birthday', lunarBirthday: 'Lunar birthday', anniv: 'Born', memorial: 'Memorial', fest: 'Festival'
     } : {
-      title: '发现', me: '我的', chat: '聊天', photos: '照片', cal: '日历', zodiac: '生肖星座', lunar: '农历', today: '今天', todayBtn: '今天',
+      title: '发现', me: '我的', chat: '聊天', photos: '照片', cal: '日历', zodiac: '星座', lunar: '生肖', today: '今天', todayBtn: '今天',
       prevM: '上个月', nextM: '下个月', noDay: '这一天没有家人的日子。', upcoming: '', noUp: '这个月没有家人的日子。',
       sx: '生肖', xz: '星座', meTag: '我', nobody: '暂时没有家人', todayLunar: '今日农历', s2l: '公历 → 农历', l2s: '农历 → 公历',
       year: '年', month: '月', day: '日', lunarBd: '家人农历生日', noLunarBd: '在个人资料里填写完整的出生日期（年月日），这里就会显示农历生日。',
@@ -1053,15 +1046,16 @@ class Component extends DCLogic {
     const sxYears = (i) => { const ys = []; for (let y = 1900 + ((i - 8 + 12) % 12); y <= today.getFullYear() + 11; y += 12) if (y >= 1924) ys.push(y); return ys.slice(-6).join(' · '); };
     const meX = fam.filter((x) => x.p.id === meId)[0];
     // both lists on one page: 生肖 and 星座
+    const nowSx = lt ? animalOfYn(lt.yn) : ((today.getFullYear() - 4) % 12 + 12) % 12;
+    const nowXz = signOf(today.getMonth() + 1, today.getDate());
     const zBuild = (zs) => {
       const groups = {};
-      let zMissing = 0;
       fam.forEach((x) => {
         const i = zs === 'sx' ? animalOf(x) : (x.full ? signOf(x.b.m, x.b.d) : -1);
-        if (i < 0) { zMissing++; return; }
-        (groups[i] = groups[i] || []).push(x.f);
+        if (i >= 0) (groups[i] = groups[i] || []).push(x.f);
       });
       const myI = meX ? (zs === 'sx' ? animalOf(meX) : (meX.full ? signOf(meX.b.m, meX.b.d) : -1)) : -1;
+      const nowI = zs === 'sx' ? nowSx : nowXz;
       const cards = [];
       for (let i = 0; i < 12; i++) {
         const ppl = groups[i] || [];
@@ -1069,56 +1063,19 @@ class Component extends DCLogic {
           g: zs === 'sx' ? AN.charAt(i) : XZ[i][2],
           name: zs === 'sx' ? (en ? AN_EN[i] : BR.charAt(i) + AN.charAt(i)) : (en ? XZ[i][1] : XZ[i][0]),
           when: zs === 'sx' ? sxYears(i) : XZ[i][3],
-          ppl: ppl, hasPpl: ppl.length > 0, empty: !ppl.length, isMe: i === myI,
-          cls: 'zd-c' + (zs === 'xz' ? ' xz' : '') + (i === myI ? ' me' : '') + (ppl.length ? '' : ' dim')
+          top: ppl.slice(0, 7), more: ppl.length > 7 ? ppl.length - 7 : 0, hasPpl: ppl.length > 0,
+          cnt: ppl.length ? (en ? ppl.length + (ppl.length === 1 ? ' person' : ' people') : ppl.length + ' 位家人') : '',
+          names: ppl.map((f) => f.name).join('、'),
+          isMe: i === myI, isNow: i === nowI, nowTag: zs === 'sx' ? (en ? 'This year' : '今年') : (en ? 'Now' : '当前'),
+          cls: 'zd-c' + (zs === 'xz' ? ' xz' : '') + (i === myI ? ' me' : '') + (ppl.length || i === myI ? '' : ' dim')
         });
       }
-      return {
-        title: zs === 'sx' ? t.sx : t.xz,
-        cards: cards,
-        mine: myI >= 0 ? (zs === 'sx' ? (en ? 'You are a ' + AN_EN[myI] + '.' : '你属' + AN.charAt(myI) + '。') : (en ? 'Your sign is ' + XZ[myI][1] + '.' : '你是' + XZ[myI][0] + '。')) : '',
-        missing: zMissing ? (zs === 'sx' ? (en ? zMissing + ' family members have no birth year.' : '有 ' + zMissing + ' 位家人没有填写出生年份。') : (en ? zMissing + ' family members have no full birth date.' : '有 ' + zMissing + ' 位家人没有填写完整的出生日期。')) : '',
-        more: zs === 'sx' ? '../web/Zodiac.dc.html' : '../web/Constellation.dc.html',
-        moreText: zs === 'sx' ? (en ? 'About the 12 animals' : '了解十二生肖') : (en ? 'About the 12 star signs' : '了解十二星座')
-      };
+      const mine = myI >= 0 ? (zs === 'sx' ? (en ? 'You are a ' + AN_EN[myI] : '你属' + AN.charAt(myI)) : (en ? 'You are ' + XZ[myI][1] : '你是' + XZ[myI][0])) : '';
+      const extra = zs === 'sx' ? (lt ? (en ? luText(lt) + ' · ' + yearText(lt) : luText(lt) + ' · ' + yearText(lt)) : '') : '';
+      return { title: zs === 'sx' ? t.lunar : t.zodiac, cards: cards, sub: [mine, extra].filter(Boolean).join(' · ') };
     };
     const zd = { sx: zBuild('sx'), xz: zBuild('xz') };
-    // ----- lunar -----
-    const sd = st.sd || key(today);
-    const sdp = sd.split('-');
-    const sdD = sdp.length === 3 ? new Date(+sdp[0], +sdp[1] - 1, +sdp[2]) : null;
-    const sdL = sdD && !isNaN(sdD) ? L.of(sdD) : null;
-    const ly = st.ly !== undefined ? st.ly : (lt ? lt.y : today.getFullYear());
-    const lm = st.lm || (lt ? (lt.leap ? 'L' : '') + lt.m : '1');
-    const ld = st.ld || String(lt ? lt.d : 1);
-    const lmLeap = /^L/.test(lm);
-    const lmN = parseInt(String(lm).replace('L', ''), 10) || 1;
-    const lyN = parseInt(ly, 10);
-    const res = lyN >= 1901 && lyN <= 2099 ? L.toSolar(lyN, lmN, parseInt(ld, 10) || 1, lmLeap) : null;
-    const months = [];
-    for (let m = 1; m <= 12; m++) {
-      months.push({ v: String(m), t: en ? 'Month ' + m : L.MN[m - 1] });
-      if (lyN >= 1901 && lyN <= 2099 && L.toSolar(lyN, m, 1, true)) months.push({ v: 'L' + m, t: en ? 'Leap month ' + m : '闰' + L.MN[m - 1] });
-    }
-    const days = L.DN.map((n, i) => ({ v: String(i + 1), t: en ? String(i + 1) : n }));
-    const bds = fam.filter((x) => x.lb && !x.gone).map((x) => {
-      let nx = null;
-      [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1].forEach((y) => { const s = L.toSolar(y, x.lb.m, x.lb.d, false); if (s && s >= today && (!nx || s < nx)) nx = s; });
-      return Object.assign({}, x.f, { title: x.f.name, sub: luText(x.lb) + (nx ? ' · ' + (en ? 'next ' : '下次 ') + fmtYMD(nx) : ''), inTxt: nx ? inText(daysTo(nx)) : '', n: nx ? daysTo(nx) : 9999 });
-    }).sort((a, b) => a.n - b.n);
-    const lu = {
-      big: lt ? (en ? luText(lt) : lt.mName + lt.dName) : '—',
-      year: yearText(lt), solar: en ? WK[today.getDay()] + ', ' + fmtYMD(today) : fmtYMD(today) + ' ' + WK[today.getDay()],
-      noIntl: !L.ok,
-      sd: sd, setSd: (e) => this.setState({ sd: (e && e.target && e.target.value) || '' }),
-      s2l: sdL ? luText(sdL) + ' · ' + yearText(sdL) : '—',
-      ly: String(ly), lm: lm, ld: ld, months: months, days: days,
-      setLy: (e) => this.setState({ ly: (e && e.target && e.target.value) || '' }),
-      setLm: (e) => this.setState({ lm: (e && e.target && e.target.value) || '1' }),
-      setLd: (e) => this.setState({ ld: (e && e.target && e.target.value) || '1' }),
-      l2s: res ? (en ? WK[res.getDay()] + ', ' + fmtYMD(res) : fmtYMD(res) + ' ' + WK[res.getDay()]) : (en ? 'That lunar date does not exist in this year.' : '这一年没有这个农历日期。'),
-      bds: bds, hasBd: bds.length > 0
-    };
+    const lu = {};
     // ----- me + links -----
     const meP = Z && meId ? Z.person(meId) : null;
     const meF = meP ? face(meP, 1) : { img: '', noImg: true, ch: this._zyInitials(this._zyMeName(en)) };
@@ -1132,8 +1089,8 @@ class Component extends DCLogic {
       chat: unread ? (en ? unread + ' unread' : unread + ' 条未读消息') : (en ? 'Family group and messages' : '家族群和私信'),
       photos: nPhotos ? (en ? nPhotos + ' family photos' : nPhotos + ' 张家庭照片') : (en ? 'Share family photos' : '分享家庭照片'),
       cal: nextFam ? inText(nextFam.n) + ' · ' + nextFam.title : (en ? 'Birthdays and festivals' : '生日与节日'),
-      zodiac: [myAn >= 0 ? (en ? AN_EN[myAn] : '属' + AN.charAt(myAn)) : '', mySg >= 0 ? (en ? XZ[mySg][1] : XZ[mySg][0]) : ''].filter(Boolean).join(' · ') || (en ? 'Signs of the family' : '家人的生肖与星座'),
-      lunar: lt ? (en ? 'Today ' + luText(lt) : '今天 ' + lt.mName + lt.dName) : (en ? 'Lunar calendar' : '农历日期')
+      zodiac: mySg >= 0 ? (en ? 'You are ' + XZ[mySg][1] : '你是' + XZ[mySg][0]) : (en ? 'Family star signs' : '家人的星座'),
+      lunar: (myAn >= 0 ? (en ? 'You are a ' + AN_EN[myAn] : '你属' + AN.charAt(myAn)) : '') + (lt ? (myAn >= 0 ? ' · ' : '') + (en ? yearText(lt) : yearText(lt)) : '')
     };
     return {
       ds: ds,
