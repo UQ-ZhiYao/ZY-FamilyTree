@@ -174,6 +174,7 @@ header.top{position:relative;z-index:5}
 .tv-sd.pat i{background:var(--tpat)}
 .tv-sd.mat i{background:var(--tmat)}
 .tv-box button.tv-sd.pat.on{background:color-mix(in srgb,var(--tpat) 22%,transparent);border-color:var(--tpat)}
+.tv-box button.tv-sd.dir.on{background:color-mix(in srgb,var(--z1) 18%,transparent);border-color:var(--z1);color:var(--z1)}
 .tv-box button.tv-sd.mat.on{background:color-mix(in srgb,var(--tmat) 22%,transparent);border-color:var(--tmat)}
 @media (max-width:640px){
 .tv-lab{display:none}
@@ -234,8 +235,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </sc-for>
 <div class="tv-seg tv-ui" role="group"><a href="Circle.dc.html" data-zy-view="1">{{t.circle}}</a><a href="Tree.dc.html" data-zy-view="1" aria-current="page" class="on">{{t.tree}}</a><a href="Network.dc.html" data-zy-view="1">{{t.network}}</a></div>
 <div class="tv-ctl tv-ui">
-<div class="tv-box"><button type="button" class="{{patCls}}" onClick="{{pickPat}}" aria-pressed="{{patAria}}"><i></i>{{t.pat}}</button><button type="button" class="{{matCls}}" onClick="{{pickMat}}" aria-pressed="{{matAria}}"><i></i>{{t.mat}}</button></div>
-<div class="tv-box"><button type="button" class="tv-w tv-all" onClick="{{toggleAll}}">{{allTxt}}</button><span class="tv-cnt">{{count}}</span></div>
+<div class="tv-box"><button type="button" class="{{dirCls}}" onClick="{{pickDir}}" aria-pressed="{{dirAria}}">{{t.direct}}</button><button type="button" class="{{patCls}}" onClick="{{pickPat}}" aria-pressed="{{patAria}}"><i></i>{{t.pat}}</button><button type="button" class="{{matCls}}" onClick="{{pickMat}}" aria-pressed="{{matAria}}"><i></i>{{t.mat}}</button><span class="tv-cnt">{{count}}</span></div>
 </div>
 </main>
 <sc-if value="{{zyPill}}" hint-placeholder-val="{{false}}"><div class="{{zyPillErr}}" role="status"><span>{{zyPillText}}</span><sc-if value="{{zyPillHref}}" hint-placeholder-val="{{true}}"><a href="{{zyPillHref}}">{{zyPillLink}}</a></sc-if></div></sc-if>
@@ -550,7 +550,7 @@ class Component extends DCLogic {
     return o;
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系"});
+    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系"});
     const en = (this.state || {}).lang === 'en';
     const Z = window.ZY;
     const people = (Z && Z.data && Z.data.people) || {};
@@ -786,6 +786,10 @@ class Component extends DCLogic {
       const seenD = {};
       const st3 = [meId].concat(spouse[meId] ? [spouse[meId]] : []);
       while (st3.length) { const x = st3.pop(); (kids[x] || []).forEach((c) => { if (!seenD[c]) { seenD[c] = 1; addV(c); st3.push(c); } }); }
+      // my partner's parents, grandparents… are direct family too
+      const seenS = {};
+      const st4 = spouse[meId] ? [spouse[meId]] : [];
+      while (st4.length) { const x = st4.pop(); parents(x).forEach((q) => { if (!seenS[q]) { seenS[q] = 1; addV(q); st4.push(q); } }); }
     } else ids.forEach((id) => addV(id));
     let grew = true;
     while (grew) {
@@ -967,7 +971,7 @@ class Component extends DCLogic {
       // the side being revealed: the parents' side when opening upwards, the children's side when opening downwards
       const rev = which === 'u' ? parents(idsT[0]) : idsT.reduce((a, x) => a.concat(kids[x] || []), []);
       const sd = rev.map(sideOf).filter((z) => z)[0] || 0;
-      if (on && sd && sd !== focus) setFocus(sd);
+      if (on && sd && sd !== focus && this._tvAll) setFocus(sd);
       idsT.forEach((x) => { if (on) o[x] = 1; else delete o[x]; });
       // keep the tapped person where it is on screen while the tree re-arranges
       const tv0 = this._tv;
@@ -1072,21 +1076,23 @@ class Component extends DCLogic {
     };
     const ptr = this._tvPtr || (this._tvPtr = {});
     const shownN = Vids.length;
+    // filter: 直系 (my line and my partner's parents), 父系 (all of father's side), 母系 (all of mother's side)
+    const fmode = this._tvAll ? (focus > 0 ? 'mat' : 'pat') : 'direct';
+    const pickMode = (m) => () => {
+      Object.keys(openD).forEach((k) => delete openD[k]);
+      Object.keys(openU).forEach((k) => delete openU[k]);
+      if (m === 'direct') { this._tvAll = false; this._tvSide = 0; } else { this._tvAll = true; setFocus(m === 'pat' ? -1 : 1); }
+      this._tvRefit = true;
+      this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1, nhl: null });
+    };
     return {
       t: t, nodes: nodes, paths: paths, labs: labs, W: W + 400, H: H + 300,
       wtf: 'translate(' + tv.x + 'px,' + tv.y + 'px) scale(' + tv.s + ')', pct: Math.round(tv.s * 100) + '%',
       count: en ? 'Showing ' + shownN + ' of ' + total : '显示 ' + shownN + ' / ' + total + ' 人', allOpen: !!this._tvAll,
       allTxt: this._tvAll ? (en ? 'Direct line only' : '只看直系') : (en ? 'Show whole side' : '展开整边'),
-      patOn: focus < 0, matOn: focus > 0, patCls: 'tv-sd pat' + (focus < 0 ? ' on' : ''), matCls: 'tv-sd mat' + (focus > 0 ? ' on' : ''),
-      patAria: focus < 0 ? 'true' : 'false', matAria: focus > 0 ? 'true' : 'false',
-      pickPat: () => { setFocus(focus < 0 ? 0 : -1); this._tvRefit = true; this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1 }); },
-      pickMat: () => { setFocus(focus > 0 ? 0 : 1); this._tvRefit = true; this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1 }); },
-      toggleAll: () => {
-        if (this._tvAll) { this._tvAll = false; Object.keys(openD).forEach((k) => delete openD[k]); Object.keys(openU).forEach((k) => delete openU[k]); }
-        else { this._tvAll = true; if (!focus) setFocus(-1); else setFocus(focus); }
-        this._tvRefit = true;
-        this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1 });
-      },
+      dirCls: 'tv-sd dir' + (fmode === 'direct' ? ' on' : ''), patCls: 'tv-sd pat' + (fmode === 'pat' ? ' on' : ''), matCls: 'tv-sd mat' + (fmode === 'mat' ? ' on' : ''),
+      dirAria: fmode === 'direct' ? 'true' : 'false', patAria: fmode === 'pat' ? 'true' : 'false', matAria: fmode === 'mat' ? 'true' : 'false',
+      pickDir: pickMode('direct'), pickPat: pickMode('pat'), pickMat: pickMode('mat'),
       zin: () => zoomAt(1.2, vw / 2, vh / 2), zout: () => zoomAt(1 / 1.2, vw / 2, vh / 2),
       zfit: (this._zfit = () => { const f2 = fit(); tv.x = f2.x; tv.y = f2.y; tv.s = f2.s; apply(); }),
       onWheel: (e) => { if (e.preventDefault) e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); },
