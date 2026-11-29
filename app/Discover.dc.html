@@ -294,12 +294,47 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .dv-panel{background:transparent !important;border:none !important;border-radius:0;padding:0}
 .zd-grid{grid-template-columns:minmax(0,1fr)}
 }
-@media (min-width:900px){
-.dvmain .dv-bk{position:static;margin:0 0 -6px;padding:0;background:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none}
-}
-.dv-bk .u-back{border:none !important;background:none !important;box-shadow:none !important;color:var(--z1);font:inherit;font-size:17px;font-weight:600;padding:4px 0;cursor:pointer}
-@media (min-width:900px){.dv-tile{aspect-ratio:1.45/1}.dv-ic svg{width:34px;height:34px}}
 .dv-moon.wane span{clip-path:inset(0 calc((1 - var(--ph)) * 100%) 0 0)}
+.dv-bk .u-back{border:none !important;background:none !important;box-shadow:none !important;color:var(--z1);font:inherit;font-size:17px;font-weight:600;padding:4px 0;cursor:pointer}
+.dv-tx{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.dv-ds{display:none}
+@media (max-width:899px){.dv-t-cal{grid-column:1}}
+/* ---------- desktop / tablet ---------- */
+@media (min-width:900px){
+.dvmain{max-width:1160px;padding:28px 32px 80px;gap:22px}
+.dvmain .dv-bk{position:static;margin:0 0 -10px;padding:0;background:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dv-head h1{font-size:32px}
+.dv-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.dv-t-me{grid-column:span 2;grid-row:span 1}
+.dv-today{grid-column:span 4}
+.dv-t-chat,.dv-t-ph{grid-column:span 3}
+.dv-t-cal,.dv-t-zd,.dv-t-lu{grid-column:span 2}
+.dv-tile{aspect-ratio:auto;min-height:104px;flex-direction:row;justify-content:flex-start;gap:16px;padding:20px 22px;border-radius:20px;text-align:left}
+.dv-ic{width:56px;height:56px;border-radius:16px;flex:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.dv-ic svg{width:28px;height:28px}
+.dv-tx{align-items:flex-start;gap:4px}
+.dv-tile b{font-size:17px;font-weight:700}
+.dv-ds{display:block;font-size:13px;color:var(--u-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dv-tile::after{content:'›';margin-left:auto;font-size:22px;color:var(--u-muted);padding-left:8px}
+.dv-dot{top:14px;left:58px;right:auto}
+.dv-tile:hover{transform:translateY(-2px)}
+.dv-today{padding:22px 26px;border-radius:20px}
+.dv-tt b{font-size:28px}
+.dv-moon{--sz:104px}
+/* sub pages: one box */
+.dv-panel{padding:28px 32px 32px;border-radius:22px}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border:1px solid var(--u-bd);border-radius:18px;overflow:hidden}
+.cal-left{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.cal-right{padding:22px 24px;display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--u-bd);background:color-mix(in srgb,var(--u-text) 3%,transparent);max-height:640px;overflow-y:auto}
+.cal-right .dv-sec:first-child{border-top:none;padding-top:0}
+.cal-d{min-height:64px}
+.lu-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.lu-left{display:flex;flex-direction:column;gap:18px}
+.lu-right .dv-sec{border-top:none;padding-top:0}
+.lu-right{border-left:1px solid var(--u-bd);padding-left:28px;max-height:640px;overflow-y:auto}
+.zd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:899px){.cal-wrap,.lu-wrap,.cal-left,.cal-right,.lu-left,.lu-right{display:contents}}
 
 </style>
 </helmet>
@@ -335,7 +370,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <h1>{{t.title}}</h1>
 </div>
 <div class="dv-grid">
-<a class="dv-tile" href="{{hMe}}" style="--c: #F0883E"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></span><b>{{t.me}}</b></a>
+<a class="dv-tile dv-t-me" href="{{hMe}}" style="--c: #F0883E"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></span><span class="dv-tx"><b>{{t.me}}</b><span class="dv-ds">{{ds.me}}</span></span></a>
 <a class="dv-today" href="{{hCal}}">
 <span class="dv-tk">{{t.today}}<i>›</i></span>
 <div class="dv-tb">
@@ -347,11 +382,11 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <span class="{{today.moonCls}}" style="--ph: {{today.ph}}" aria-hidden="true"><span></span></span>
 </div>
 </a>
-<a class="dv-tile" href="{{hChat}}" style="--c: #4D7CFE"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"></path><path d="M9 12h.01M12 12h.01M15 12h.01"></path></svg></span><b>{{t.chat}}</b><sc-if value="{{unread}}" hint-placeholder-val="{{false}}"><i class="dv-dot">{{unread}}</i></sc-if></a>
-<a class="dv-tile" href="{{hPhotos}}" style="--c: #14B8A6"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg></span><b>{{t.photos}}</b></a>
-<button type="button" class="dv-tile" onClick="{{go.cal}}" style="--c: #EF5B5B; grid-column: 1"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"></path></svg></span><b>{{t.cal}}</b></button>
-<button type="button" class="dv-tile" onClick="{{go.zodiac}}" style="--c: #A26BFA"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L19 8l-3.8 3.3 1.2 5L12 13.7 7.6 16.3l1.2-5L5 8l5.1-.4z"></path><path d="M5 20h.01M19 20h.01M12 21h.01"></path></svg></span><b>{{t.zodiac}}</b></button>
-<button type="button" class="dv-tile" onClick="{{go.lunar}}" style="--c: #E2A23B"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span><b>{{t.lunar}}</b></button>
+<a class="dv-tile dv-t-chat" href="{{hChat}}" style="--c: #4D7CFE"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"></path><path d="M9 12h.01M12 12h.01M15 12h.01"></path></svg></span><span class="dv-tx"><b>{{t.chat}}</b><span class="dv-ds">{{ds.chat}}</span></span><sc-if value="{{unread}}" hint-placeholder-val="{{false}}"><i class="dv-dot">{{unread}}</i></sc-if></a>
+<a class="dv-tile dv-t-ph" href="{{hPhotos}}" style="--c: #14B8A6"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg></span><span class="dv-tx"><b>{{t.photos}}</b><span class="dv-ds">{{ds.photos}}</span></span></a>
+<button type="button" class="dv-tile dv-t-cal" onClick="{{go.cal}}" style="--c: #EF5B5B"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"></path></svg></span><span class="dv-tx"><b>{{t.cal}}</b><span class="dv-ds">{{ds.cal}}</span></span></button>
+<button type="button" class="dv-tile dv-t-zd" onClick="{{go.zodiac}}" style="--c: #A26BFA"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L19 8l-3.8 3.3 1.2 5L12 13.7 7.6 16.3l1.2-5L5 8l5.1-.4z"></path><path d="M5 20h.01M19 20h.01M12 21h.01"></path></svg></span><span class="dv-tx"><b>{{t.zodiac}}</b><span class="dv-ds">{{ds.zodiac}}</span></span></button>
+<button type="button" class="dv-tile dv-t-lu" onClick="{{go.lunar}}" style="--c: #E2A23B"><span class="dv-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span><span class="dv-tx"><b>{{t.lunar}}</b><span class="dv-ds">{{ds.lunar}}</span></span></button>
 </div>
 </sc-if>
 
@@ -362,6 +397,8 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <sc-if value="{{vCal}}" hint-placeholder-val="{{false}}">
 <section class="dv-panel">
 <div class="dv-ph"><h1>{{t.cal}}</h1><button type="button" class="dv-lk" onClick="{{cal.today}}">{{t.todayBtn}}</button></div>
+<div class="cal-wrap">
+<div class="cal-left">
 <div class="cal-nav"><button type="button" class="cal-ar" onClick="{{cal.prev}}" aria-label="{{t.prevM}}">‹</button><b>{{cal.title}}</b><button type="button" class="cal-ar" onClick="{{cal.next}}" aria-label="{{t.nextM}}">›</button></div>
 <div class="cal-wk"><sc-for list="{{cal.wk}}" as="w" hint-placeholder-count="7"><span>{{w}}</span></sc-for></div>
 <div class="cal-grid">
@@ -369,7 +406,9 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <button type="button" class="{{c.cls}}" onClick="{{c.pick}}"><b>{{c.n}}</b><small>{{c.lu}}</small><span class="cal-dots"><sc-for list="{{c.dots}}" as="dt" hint-placeholder-count="1"><i class="{{dt}}"></i></sc-for></span></button>
 </sc-for>
 </div>
-<div class="dv-sec">
+</div>
+<div class="cal-right">
+<div class="dv-sec cal-selsec">
 <h2>{{cal.selTitle}}</h2>
 <sc-if value="{{cal.selNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noDay}}</p></sc-if>
 <div class="ev-list"><sc-for list="{{cal.sel}}" as="e" hint-placeholder-count="1">
@@ -383,6 +422,8 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <div class="ev"><span class="ev-dt"><small>{{e.mo}}</small><b>{{e.dd}}</b></span><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
 </sc-for></div>
 <sc-if value="{{cal.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{cal.missing}}</p></sc-if>
+</div>
+</div>
 </div>
 </section>
 </sc-if>
@@ -409,6 +450,8 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <sc-if value="{{vLunar}}" hint-placeholder-val="{{false}}">
 <section class="dv-panel">
 <div class="dv-ph"><h1>{{t.lunar}}</h1></div>
+<div class="lu-wrap">
+<div class="lu-left">
 <div class="lu-hero">
 <span class="{{today.moonCls}} big" style="--ph: {{today.ph}}" aria-hidden="true"><span></span></span>
 <div class="lu-hx"><span class="lu-k">{{t.todayLunar}}</span><b>{{lu.big}}</b><span>{{lu.year}}</span><span class="lu-sol">{{lu.solar}}</span></div>
@@ -427,12 +470,16 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 </div>
 <span class="lu-out big">{{lu.l2s}}</span>
 </div>
-<div class="dv-sec">
+</div>
+<div class="lu-right">
+<div class="dv-sec lu-bdsec">
 <h2>{{t.lunarBd}}</h2>
 <sc-if value="{{lu.bdNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noLunarBd}}</p></sc-if>
 <div class="ev-list"><sc-for list="{{lu.bds}}" as="e" hint-placeholder-count="3">
 <div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
 </sc-for></div>
+</div>
+</div>
 </div>
 </section>
 </sc-if>
@@ -804,13 +851,13 @@ class Component extends DCLogic {
     const en = st.lang === 'en';
     const t = en ? {
       title: 'Discover', me: 'Me', chat: 'Chat', photos: 'Photos', cal: 'Calendar', zodiac: 'Zodiac', lunar: 'Lunar', today: 'Today', todayBtn: 'Today',
-      prevM: 'Previous month', nextM: 'Next month', noDay: 'Nothing on this day.', upcoming: 'COMING UP', noUp: 'No family dates in the next 90 days.',
+      prevM: 'Previous month', nextM: 'Next month', noDay: 'Nothing on this day.', upcoming: 'NEXT 30 DAYS', noUp: 'Nothing in the next 30 days.',
       sx: 'Chinese zodiac', xz: 'Star signs', meTag: 'Me', nobody: 'No one yet', todayLunar: 'Lunar date today', s2l: 'DATE → LUNAR', l2s: 'LUNAR → DATE',
       year: 'Year', month: 'Month', day: 'Day', lunarBd: 'LUNAR BIRTHDAYS', noLunarBd: 'Add full birth dates (year, month and day) in profiles to see lunar birthdays.',
       noIntl: 'This browser cannot show lunar dates. Please update it.', birthday: 'Birthday', lunarBirthday: 'Lunar birthday', anniv: 'Born', memorial: 'Memorial', fest: 'Festival'
     } : {
       title: '发现', me: '我的', chat: '聊天', photos: '照片', cal: '日历', zodiac: '生肖星座', lunar: '农历', today: '今天', todayBtn: '今天',
-      prevM: '上个月', nextM: '下个月', noDay: '这一天没有家人的日子。', upcoming: '即将到来', noUp: '接下来 90 天没有家人的日子。',
+      prevM: '上个月', nextM: '下个月', noDay: '这一天没有家人的日子。', upcoming: '未来 30 天', noUp: '接下来 30 天没有家人的日子。',
       sx: '生肖', xz: '星座', meTag: '我', nobody: '暂时没有家人', todayLunar: '今日农历', s2l: '公历 → 农历', l2s: '农历 → 公历',
       year: '年', month: '月', day: '日', lunarBd: '家人农历生日', noLunarBd: '在个人资料里填写完整的出生日期（年月日），这里就会显示农历生日。',
       noIntl: '这个浏览器无法显示农历，请更新浏览器。', birthday: '生日', lunarBirthday: '农历生日', anniv: '诞辰', memorial: '忌日', fest: '节日'
@@ -955,8 +1002,8 @@ class Component extends DCLogic {
       today: () => this.setState({ cm: today.getFullYear() * 12 + today.getMonth(), sel: key(today) }),
       selTitle: (en ? WK[selD.getDay()] + ', ' + fmtYMD(selD) : fmtYMD(selD) + ' ' + WK[selD.getDay()]) + (selL ? ' · ' + luText(selL) : ''),
       sel: selEv, selNone: !selEv.length,
-      up: upcoming.slice(0, 40).map((e) => Object.assign({}, e, { mo: en ? MON[e.date.getMonth()] : (e.date.getMonth() + 1) + '月', dd: e.date.getDate(), sub: e.tag + (e.lu ? ' · ' + e.lu : ''), inTxt: inText(e.n) })),
-      upNone: !upcoming.length,
+      up: upcoming.filter((e) => e.n <= 30).map((e) => Object.assign({}, e, { mo: en ? MON[e.date.getMonth()] : (e.date.getMonth() + 1) + '月', dd: e.date.getDate(), sub: e.tag + (e.lu ? ' · ' + e.lu : ''), inTxt: inText(e.n) })),
+      upNone: !upcoming.filter((e) => e.n <= 30).length,
       missing: missing ? (en ? missing + ' family members have no full birth date, so their birthdays are not shown.' : '有 ' + missing + ' 位家人没有填写完整的出生日期（年月日），所以没有显示他们的生日。') : ''
     };
     // ----- zodiac -----
@@ -1036,7 +1083,19 @@ class Component extends DCLogic {
     const meF = meP ? face(meP, 1) : { img: '', noImg: true, ch: this._zyInitials(this._zyMeName(en)) };
     let unread = '';
     try { if (Z && Z.rooms && Z.signedIn) { const n = Z.rooms().reduce((a, r) => a + (r.unread || 0), 0); unread = n ? (n > 99 ? '99+' : String(n)) : ''; } } catch (e) {}
+    const nPhotos = ((Z && Z.data && Z.data.photos) || []).length;
+    const myAn = meX ? animalOf(meX) : -1;
+    const mySg = meX && meX.full ? signOf(meX.b.m, meX.b.d) : -1;
+    const ds = {
+      me: en ? 'Profile, family and settings' : '个人资料、家人与设置',
+      chat: unread ? (en ? unread + ' unread' : unread + ' 条未读消息') : (en ? 'Family group and messages' : '家族群和私信'),
+      photos: nPhotos ? (en ? nPhotos + ' family photos' : nPhotos + ' 张家庭照片') : (en ? 'Share family photos' : '分享家庭照片'),
+      cal: nextFam ? inText(nextFam.n) + ' · ' + nextFam.title : (en ? 'Birthdays and festivals' : '生日与节日'),
+      zodiac: [myAn >= 0 ? (en ? AN_EN[myAn] : '属' + AN.charAt(myAn)) : '', mySg >= 0 ? (en ? XZ[mySg][1] : XZ[mySg][0]) : ''].filter(Boolean).join(' · ') || (en ? 'Signs of the family' : '家人的生肖与星座'),
+      lunar: lt ? (en ? 'Today ' + luText(lt) : '今天 ' + lt.mName + lt.dName) : (en ? 'Lunar calendar' : '农历日期')
+    };
     return {
+      ds: ds,
       t: t,
       vHome: !view || ['cal', 'zodiac', 'lunar'].indexOf(view) < 0, vSub: ['cal', 'zodiac', 'lunar'].indexOf(view) >= 0,
       vCal: view === 'cal', vZodiac: view === 'zodiac', vLunar: view === 'lunar',
