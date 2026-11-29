@@ -245,6 +245,20 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cs-big{height:48px;font-size:16px;font-weight:600}
 .cs-opt{display:flex;gap:8px;align-items:center}
 .cs-del{flex:none;width:34px;height:34px;border:none;border-radius:50%;background:var(--cin);color:var(--u-muted);font-size:20px;cursor:pointer}
+.cs-map{flex:none;width:42px;height:42px;border:1px solid var(--u-bd);border-radius:12px;background:var(--cin);color:var(--u-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cs-map.on{color:#2FA36B;border-color:#2FA36B}
+.zmap{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:var(--u-card,#0F1524);color:var(--u-text,#E8ECF4);font-family:Inter,'Noto Sans SC',system-ui,sans-serif}
+.zmap-hd{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.zmap-hd input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--u-bd,#2A3245);background:var(--cin,#18203A);color:inherit;font-size:15px;font-family:inherit;outline:none}
+.zmap-b{flex:none;height:42px;min-width:42px;padding:0 12px;border:none;border-radius:12px;background:var(--cin,#18203A);color:inherit;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.zmap-b.go{background:var(--cmine,#2F5BEA);color:var(--cmineT,#fff)}
+.zmap-res{display:flex;flex-direction:column;max-height:40vh;overflow:auto;border-top:1px solid var(--u-bd,#2A3245)}
+.zmap-res button{text-align:left;padding:11px 14px;border:none;border-bottom:1px solid var(--u-bd,#2A3245);background:transparent;color:inherit;font-size:14px;font-family:inherit;cursor:pointer}
+.zmap-el{flex:1;min-height:0}
+.zmap-ft{display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--u-bd,#2A3245)}
+.zmap-ft span{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--u-muted,#9AA4B8)}
+.zmap-ft span.has{color:inherit;font-weight:600}
+.zmap-pin{width:26px;height:26px;margin:-26px 0 0 -13px;color:#E5484D}
 .cs-add{align-self:flex-start;border:none;background:transparent;color:var(--cmine);font-size:14px;font-weight:600;font-family:inherit;padding:4px 2px;cursor:pointer}
 .cs-row{display:flex;gap:8px}
 .cs-lb{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--u-muted)}
@@ -268,7 +282,15 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .ce-date b{font-size:22px;line-height:1}
 .ce-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ce-tx span{font-size:12.5px;color:var(--u-muted)}
-.ce-rsvp{display:flex;gap:6px}
+.ce-place{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,#2FA36B 12%,transparent);color:var(--u-text);font-size:13.5px;text-decoration:none}
+.ce-place svg{flex:none;color:#2FA36B}
+.ce-place span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ce-add{display:flex;align-items:center;gap:10px;padding:9px 10px;border:none;border-radius:10px;background:color-mix(in srgb,#F0883E 14%,transparent);color:var(--u-text);font-family:inherit;text-align:left;cursor:pointer}
+.ce-add svg{flex:none;color:#F0883E}
+.ce-add span{display:flex;flex-direction:column;gap:1px}
+.ce-add b{font-size:13.5px}
+.ce-add small{font-size:11.5px;color:var(--u-muted)}
+.ce-place i{font-style:normal;color:var(--u-muted);font-size:18px}
 .cr{flex:1;height:34px;border-radius:10px;border:1px solid var(--u-bd);background:transparent;color:var(--u-text);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .cr i{font-style:normal;font-weight:500;color:var(--u-muted);font-size:12px}
 .cr.on{background:var(--cmine);border-color:var(--cmine);color:var(--cmineT)}
@@ -433,14 +455,14 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{m.picWait}}" hint-placeholder-val="{{false}}"><span class="cpic cpicw"></span></sc-if>
 <span class="ctext">{{m.body}}<span class="ctime">{{m.time}}</span></span>
 </button></sc-if>
-<sc-if value="{{m.isPoll}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><span class="cc-tag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>{{t.poll}}</span><b>{{m.body}}</b></div><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="2"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" style="--pct: {{o.pct}}%"><span class="co-bar"></span><span class="co-t">{{o.text}}</span><span class="co-n">{{o.n}}</span></button></sc-for><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if><sc-if value="{{m.isEvent}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><div class="ce-top"><span class="ce-date"><small>{{m.evMo}}</small><b>{{m.evDay}}</b></span><span class="ce-tx"><b>{{m.body}}</b><span>{{m.evWhen}}</span><sc-if value="{{m.evPlace}}" hint-placeholder-val="{{false}}"><span>{{m.evPlace}}</span></sc-if></span></div></div><div class="ce-rsvp"><sc-for list="{{m.rsvp}}" as="o" hint-placeholder-count="3"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}">{{o.text}}<i>{{o.n}}</i></button></sc-for></div><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if>
+<sc-if value="{{m.isPoll}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><span class="cc-tag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>{{t.poll}}</span><b>{{m.body}}</b></div><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="2"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" style="--pct: {{o.pct}}%"><span class="co-bar"></span><span class="co-t">{{o.text}}</span><span class="co-n">{{o.n}}</span></button></sc-for><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if><sc-if value="{{m.isEvent}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><div class="ce-top"><span class="ce-date"><small>{{m.evMo}}</small><b>{{m.evDay}}</b></span><span class="ce-tx"><b>{{m.body}}</b><span>{{m.evWhen}}</span></span></div></div><sc-if value="{{m.evMap}}" hint-placeholder-val="{{false}}"><a class="ce-place" href="{{m.evMap}}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span>{{m.evPlace}}</span><i>›</i></a></sc-if><button type="button" class="ce-add" onClick="{{m.addCal}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"></path></svg><span><b>{{t.addCal}}</b><small>{{t.remind}}</small></span></button><sc-if value="{{m.evPlaceOnly}}" hint-placeholder-val="{{false}}"><span class="ce-place"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span>{{m.evPlace}}</span></span></sc-if><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if>
 <sc-if value="{{m.sel}}" hint-placeholder-val="{{false}}"><button type="button" class="cdel" onClick="{{m.del}}">{{t.del}}</button></sc-if>
 </div>
 </div>
 </sc-for>
 </div>
 <sc-if value="{{raw.plusOpen}}" hint-placeholder-val="{{false}}"><div class="cplus-menu" role="menu"><label class="cpm" role="menuitem"><span class="cpm-ic" style="--c: #2FA36B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg></span><span>{{t.photo}}</span><input class="u-file" type="file" accept="image/*" onChange="{{sendPhoto}}"></label><button type="button" class="cpm" role="menuitem" onClick="{{openPoll}}"><span class="cpm-ic" style="--c: #A26BFA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>{{t.poll}}</span></button><button type="button" class="cpm" role="menuitem" onClick="{{openEvent}}"><span class="cpm-ic" style="--c: #F0883E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span>{{t.event}}</span></button></div></sc-if>
-<sc-if value="{{raw.sheetOn}}" hint-placeholder-val="{{false}}"><div class="csheet-bg" onClick="{{closeSheet}}"></div><form class="csheet" onSubmit="{{sheetSend}}"><div class="cs-hd"><button type="button" class="cs-x" onClick="{{closeSheet}}" aria-label="{{t.close}}">×</button><b>{{raw.sheetTitle}}</b><button type="submit" class="cs-go" disabled="{{raw.sheetBad}}">{{t.send}}</button></div><sc-if value="{{raw.isPollSheet}}" hint-placeholder-val="{{true}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.pq}}" onInput="{{setPq}}" placeholder="{{t.pollQ}}" aria-label="{{t.pollQ}}"><sc-for list="{{pOpts}}" as="o" hint-placeholder-count="2"><div class="cs-opt"><input class="cs-in" type="text" maxlength="80" value="{{o.v}}" onInput="{{o.set}}" placeholder="{{o.ph}}" aria-label="{{o.ph}}"><sc-if value="{{o.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="cs-del" onClick="{{o.del}}" aria-label="{{t.del}}">−</button></sc-if></div></sc-for><sc-if value="{{raw.canAddOpt}}" hint-placeholder-val="{{true}}"><button type="button" class="cs-add" onClick="{{addOpt}}">+ {{t.addOpt}}</button></sc-if></sc-if><sc-if value="{{raw.isEventSheet}}" hint-placeholder-val="{{false}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.et}}" onInput="{{setEt}}" placeholder="{{t.evTitle}}" aria-label="{{t.evTitle}}"><div class="cs-row"><label class="cs-lb"><span>{{t.evDate}}</span><input class="cs-in" type="date" value="{{raw.ed}}" onInput="{{setEd}}" onChange="{{setEd}}"></label><label class="cs-lb"><span>{{t.evTime}}</span><input class="cs-in" type="time" value="{{raw.etm}}" onInput="{{setEtm}}" onChange="{{setEtm}}"></label></div><input class="cs-in" type="text" maxlength="120" value="{{raw.ep}}" onInput="{{setEp}}" placeholder="{{t.evPlace}}" aria-label="{{t.evPlace}}"></sc-if></form></sc-if>
+<sc-if value="{{raw.sheetOn}}" hint-placeholder-val="{{false}}"><div class="csheet-bg" onClick="{{closeSheet}}"></div><form class="csheet" onSubmit="{{sheetSend}}"><div class="cs-hd"><button type="button" class="cs-x" onClick="{{closeSheet}}" aria-label="{{t.close}}">×</button><b>{{raw.sheetTitle}}</b><button type="submit" class="cs-go" disabled="{{raw.sheetBad}}">{{t.send}}</button></div><sc-if value="{{raw.isPollSheet}}" hint-placeholder-val="{{true}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.pq}}" onInput="{{setPq}}" placeholder="{{t.pollQ}}" aria-label="{{t.pollQ}}"><sc-for list="{{pOpts}}" as="o" hint-placeholder-count="2"><div class="cs-opt"><input class="cs-in" type="text" maxlength="80" value="{{o.v}}" onInput="{{o.set}}" placeholder="{{o.ph}}" aria-label="{{o.ph}}"><sc-if value="{{o.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="cs-del" onClick="{{o.del}}" aria-label="{{t.del}}">−</button></sc-if></div></sc-for><sc-if value="{{raw.canAddOpt}}" hint-placeholder-val="{{true}}"><button type="button" class="cs-add" onClick="{{addOpt}}">+ {{t.addOpt}}</button></sc-if></sc-if><sc-if value="{{raw.isEventSheet}}" hint-placeholder-val="{{false}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.et}}" onInput="{{setEt}}" placeholder="{{t.evTitle}}" aria-label="{{t.evTitle}}"><div class="cs-row"><label class="cs-lb"><span>{{t.evDate}}</span><input class="cs-in" type="date" value="{{raw.ed}}" onInput="{{setEd}}" onChange="{{setEd}}"></label><label class="cs-lb"><span>{{t.evTime}}</span><input class="cs-in" type="time" value="{{raw.etm}}" onInput="{{setEtm}}" onChange="{{setEtm}}"></label></div><div class="cs-opt"><input class="cs-in" type="text" maxlength="160" value="{{raw.ep}}" onInput="{{setEp}}" placeholder="{{t.evPlace}}" aria-label="{{t.evPlace}}"><button type="button" class="{{raw.mapBtnCls}}" onClick="{{pickMap}}" aria-label="{{t.onMap}}" title="{{t.onMap}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></button></div></sc-if></form></sc-if>
 <form class="cbar" onSubmit="{{send}}">
 <button type="button" class="{{raw.plusCls}}" onClick="{{togglePlus}}" aria-label="{{t.more}}" aria-expanded="{{raw.plusA}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 <input class="cin" type="text" enterkeyhint="send" autocomplete="off" value="{{raw.draft}}" onInput="{{setDraft}}" placeholder="{{t.ph}}" aria-label="{{t.ph}}">
@@ -519,6 +541,112 @@ class Component extends DCLogic {
   }
   _zyPost() {
     try { if (this._zyBC) this._zyBC.postMessage(1); } catch (e) {}
+  }
+  // a calendar file for the phone or computer calendar, with reminders 1 day and 3 hours before
+  _ics(m, t) {
+    const x = m.extra || {};
+    if (!x.date) return;
+    const pad = (n) => String(n).padStart(2, '0');
+    const esc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+    const ymd = x.date.replace(/-/g, '');
+    const now = new Date();
+    const stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+    let when;
+    if (x.time) {
+      const st = new Date(x.date + 'T' + x.time);
+      const en2 = new Date(st.getTime() + 2 * 3600 * 1000);
+      const f = (dt) => dt.getFullYear() + pad(dt.getMonth() + 1) + pad(dt.getDate()) + 'T' + pad(dt.getHours()) + pad(dt.getMinutes()) + '00';
+      when = ['DTSTART:' + f(st), 'DTEND:' + f(en2)];
+    } else {
+      const nx = new Date(x.date + 'T00:00'); nx.setDate(nx.getDate() + 1);
+      when = ['DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate())];
+    }
+    const alarm = (trg) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:' + trg, 'DESCRIPTION:' + esc(m.body), 'END:VALARM'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zenith Yield//Family//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:' + m.id + '@zenith-yield', 'DTSTAMP:' + stamp].concat(when, ['SUMMARY:' + esc(m.body)],
+      x.place ? ['LOCATION:' + esc(x.place)] : [], (x.lat !== undefined && x.lat !== null) ? ['GEO:' + x.lat + ';' + x.lng] : [],
+      alarm('-P1D'), alarm('-PT3H'), ['END:VEVENT', 'END:VCALENDAR']);
+    try {
+      const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = (String(m.body || 'event').replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || 'event') + '.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {}
+  }
+  _leaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (this.constructor.__lf) return this.constructor.__lf;
+    this.constructor.__lf = new Promise((ok, no) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '../assets/vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+      const js = document.createElement('script'); js.src = '../assets/vendor/leaflet/leaflet.js'; js.onload = () => ok(window.L); js.onerror = no; document.head.appendChild(js);
+    });
+    return this.constructor.__lf;
+  }
+  _mapPick(t, done) {
+    const st = this.state || {};
+    const en = st.lang === 'en';
+    const lang = en ? 'en' : 'zh-CN,zh,en';
+    const box = document.createElement('div');
+    box.className = 'zmap';
+    box.innerHTML = '<div class="zmap-hd"><button type="button" class="zmap-b zx" aria-label="' + t.close + '">✕</button><input type="search" enterkeyhint="search" placeholder="' + t.mapSearch + '"><button type="button" class="zmap-b zs">' + t.mapGo + '</button></div><div class="zmap-res" hidden></div><div class="zmap-el"></div><div class="zmap-ft"><span>' + t.mapTap + '</span><button type="button" class="zmap-b go" disabled>' + t.mapUse + '</button></div>';
+    document.body.appendChild(box);
+    const $ = (c) => box.querySelector(c);
+    const inp = $('input');
+    const res = $('.zmap-res');
+    const lab = $('.zmap-ft span');
+    const go = $('.zmap-b.go');
+    let pick = null;
+    let map = null;
+    let mk = null;
+    const close = () => { try { if (map) map.remove(); } catch (e) {} box.remove(); };
+    const show = (lat, lng, name) => {
+      pick = { lat: lat, lng: lng, name: name || '' };
+      go.disabled = false;
+      lab.textContent = name || (lat.toFixed(5) + ', ' + lng.toFixed(5));
+      lab.className = 'has';
+      if (!map) return;
+      const icon = window.L.divIcon({ className: '', html: '<svg class="zmap-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7.5-6.6-7.5-12.3a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22z"/><circle cx="12" cy="9.7" r="2.7" fill="#fff"/></svg>', iconSize: [0, 0] });
+      if (mk) mk.setLatLng([lat, lng]); else mk = window.L.marker([lat, lng], { icon: icon }).addTo(map);
+    };
+    const nameOf = (r) => { const a = r.address || {}; const first = r.name || a.amenity || a.building || a.road || ''; const rest = String(r.display_name || '').split(',').map((x) => x.trim()).filter((x) => x && x !== first).slice(0, 2).join(', '); return first ? first + (rest ? ', ' + rest : '') : String(r.display_name || '').split(',').slice(0, 3).join(','); };
+    const search = () => {
+      const q = inp.value.trim(); if (!q) return;
+      res.hidden = false; res.innerHTML = '<button type="button" disabled>…</button>';
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=' + encodeURIComponent(lang) + '&q=' + encodeURIComponent(q))
+        .then((r) => r.json()).then((list) => {
+          res.innerHTML = '';
+          if (!list || !list.length) { res.innerHTML = '<button type="button" disabled>' + t.mapNone + '</button>'; return; }
+          list.forEach((it) => {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = String(it.display_name || '');
+            b.onclick = () => { res.hidden = true; const la = +it.lat; const lo = +it.lon; if (map) map.setView([la, lo], 16); show(la, lo, nameOf(it)); };
+            res.appendChild(b);
+          });
+        }).catch(() => { res.innerHTML = '<button type="button" disabled>' + t.mapNone + '</button>'; });
+    };
+    $('.zx').onclick = close;
+    $('.zs').onclick = search;
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } };
+    go.onclick = () => { if (pick) { done({ lat: pick.lat, lng: pick.lng, name: pick.name || (pick.lat.toFixed(5) + ', ' + pick.lng.toFixed(5)) }); close(); } };
+    if (st.ep) inp.value = st.ep;
+    this._leaflet().then((L) => {
+      if (!box.isConnected) return;
+      const has = st.elat !== undefined && st.elat !== null;
+      map = L.map($('.zmap-el'), { zoomControl: false, attributionControl: true }).setView(has ? [st.elat, st.elng] : [20, 105], has ? 16 : 3);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      if (has) show(st.elat, st.elng, st.ep);
+      else if (navigator.geolocation) navigator.geolocation.getCurrentPosition((g) => { if (map && !pick) map.setView([g.coords.latitude, g.coords.longitude], 14); }, () => {}, { timeout: 6000 });
+      map.on('click', (e) => {
+        const la = e.latlng.lat; const lo = e.latlng.lng;
+        show(la, lo, '');
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=' + encodeURIComponent(lang) + '&lat=' + la + '&lon=' + lo)
+          .then((r) => r.json()).then((it) => { if (pick && pick.lat === la && pick.lng === lo && it && it.display_name) show(la, lo, nameOf(it)); }).catch(() => {});
+      });
+      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 60);
+      if (st.ep && !has) search();
+    }).catch(() => { lab.textContent = t.mapNone; });
   }
   renderVals() {
     this._zyBoot();
@@ -762,7 +890,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", more: "More", poll: "Poll", event: "Event", pollQ: "Ask a question", optN: "Option", addOpt: "Add option", evTitle: "Event name", evDate: "Date", evTime: "Time", evPlace: "Place (optional)", close: "Close", votes: "votes", vote1: "vote", going: "Going", maybe: "Maybe", notGoing: "Can’t go", nGoing: "going", allDay: "All day", newPoll: "New poll", newEvent: "New event", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search people or messages", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No results", contacts: "Contacts", msgHits: "Messages", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", more: "更多", poll: "投票", event: "活动", pollQ: "提一个问题", optN: "选项", addOpt: "添加选项", evTitle: "活动名称", evDate: "日期", evTime: "时间", evPlace: "地点（可选）", close: "关闭", votes: "票", vote1: "票", going: "参加", maybe: "待定", notGoing: "不参加", nGoing: "人参加", allDay: "全天", newPoll: "发起投票", newEvent: "新活动", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索联系人或聊天记录", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到结果", contacts: "联系人", msgHits: "聊天记录", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", more: "More", poll: "Poll", event: "Event", pollQ: "Ask a question", optN: "Option", addOpt: "Add option", evTitle: "Event name", evDate: "Date", evTime: "Time", evPlace: "Place (optional)", addCal: "Add to calendar", remind: "Reminds you 1 day and 3 hours before", onMap: "Pick on map", mapSearch: "Search a place", mapUse: "Use this place", mapTap: "Tap the map to drop a pin", mapNone: "No places found", mapGo: "Search", close: "Close", votes: "votes", vote1: "vote", going: "Going", maybe: "Maybe", notGoing: "Can’t go", nGoing: "going", allDay: "All day", newPoll: "New poll", newEvent: "New event", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search people or messages", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No results", contacts: "Contacts", msgHits: "Messages", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here."} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", more: "更多", poll: "投票", event: "活动", pollQ: "提一个问题", optN: "选项", addOpt: "添加选项", evTitle: "活动名称", evDate: "日期", evTime: "时间", evPlace: "地点（可选）", addCal: "加入日历", remind: "提前 1 天和 3 小时提醒", onMap: "在地图上选", mapSearch: "搜索地点", mapUse: "用这个地点", mapTap: "点地图放下标记", mapNone: "找不到这个地点", mapGo: "搜索", close: "关闭", votes: "票", vote1: "票", going: "参加", maybe: "待定", notGoing: "不参加", nGoing: "人参加", allDay: "全天", newPoll: "发起投票", newEvent: "新活动", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索联系人或聊天记录", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到结果", contacts: "联系人", msgHits: "聊天记录", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。"});
     const Z = window.ZY;
     const st = this.state || {};
     const en = st.lang === 'en';
@@ -886,14 +1014,15 @@ class Component extends DCLogic {
         }
         const dt = x.date ? new Date(x.date + 'T' + (x.time || '00:00')) : null;
         const ok = dt && !isNaN(dt);
-        const nG = all.filter((v) => v === 'yes').length;
         return {
           evMo: ok ? (en ? dt.toLocaleString('en', { month: 'short' }).toUpperCase() : (dt.getMonth() + 1) + '月') : '',
           evDay: ok ? dt.getDate() : '?',
           evWhen: ok ? (en ? dt.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : dt.getFullYear() + '年' + (dt.getMonth() + 1) + '月' + dt.getDate() + '日 ' + '周' + '日一二三四五六'[dt.getDay()]) + ' · ' + (x.time || t.allDay) : '',
           evPlace: x.place || '',
-          rsvp: [['yes', t.going], ['maybe', t.maybe], ['no', t.notGoing]].map((a) => { const n = all.filter((v) => v === a[0]).length; return { text: a[1], n: n || '', cls: 'cr' + (mineV === a[0] ? ' on' : ''), pick: () => Z.vote(m.id, a[0]) }; }),
-          foot: nG ? nG + ' ' + t.nGoing : ''
+          evMap: (x.lat !== undefined && x.lat !== null && x.lng !== undefined && x.lng !== null) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.lat + ',' + x.lng) : (x.place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.place) : ''),
+          evPlaceOnly: false,
+          addCal: () => this._ics(m, t),
+          foot: ''
         };
       };
       list.forEach((m, i) => {
@@ -967,7 +1096,7 @@ class Component extends DCLogic {
         plusOpen: !!st.plus && !!cur, plusA: st.plus ? 'true' : 'false', plusCls: 'cicon cplus' + (st.plus ? ' on' : ''),
         sheetOn: !!sheet && !!cur, isPollSheet: sheet === 'poll', isEventSheet: sheet === 'event', sheetTitle: sheet === 'poll' ? t.newPoll : t.newEvent,
         sheetBad: sheet === 'poll' ? !pollOk : !evOk, canAddOpt: po.length < 6,
-        pq: st.pq || '', et: st.et || '', ed: st.ed || '', etm: st.etm || '', ep: st.ep || '',
+        pq: st.pq || '', et: st.et || '', ed: st.ed || '', etm: st.etm || '', ep: st.ep || '', mapBtnCls: 'cs-map' + (st.elat !== undefined && st.elat !== null ? ' on' : ''),
         q: st.q || '', noRows: !!qq && !cts.length && !hits.length, hasCt: cts.length > 0, hasHits: hits.length > 0, pill: !isCloud,
         draft: draft, noDraft: !String(draft).trim(), noMsgs: !!cur && rows2.length === 0, viewPic: st.viewPic || '',
         note: !isCloud ? t.demoNote : (rooms.length <= 1 ? t.noOthers : ''), inviteHref: isCloud && rooms.length <= 1 ? this._zyHref('Admin', 'tab=invite') : ''
@@ -977,7 +1106,8 @@ class Component extends DCLogic {
       closePic: () => this.setState({ viewPic: '' }),
       togglePlus: () => this.setState({ plus: !st.plus }),
       openPoll: () => this.setState({ plus: false, sheet: 'poll', pq: '', po: ['', ''] }),
-      openEvent: () => this.setState({ plus: false, sheet: 'event', et: '', ed: '', etm: '', ep: '' }),
+      openEvent: () => this.setState({ plus: false, sheet: 'event', et: '', ed: '', etm: '', ep: '', elat: null, elng: null }),
+      pickMap: () => this._mapPick(t, (pl) => this.setState({ ep: pl.name || this.state.ep || '', elat: pl.lat, elng: pl.lng })),
       closeSheet: () => this.setState({ sheet: '' }),
       pOpts: po.map((v, k) => ({ v: v, ph: t.optN + ' ' + (k + 1), canDel: po.length > 2,
         set: (e) => { const a = (this.state.po || ['', '']).slice(); a[k] = e.target.value; this.setState({ po: a }); },
@@ -997,7 +1127,9 @@ class Component extends DCLogic {
           send(String(s2.pq).trim(), null, { kind: 'poll', extra: { options: ops } });
         } else if (s2.sheet === 'event') {
           if (!String(s2.et || '').trim() || !s2.ed) return;
-          send(String(s2.et).trim(), null, { kind: 'event', extra: { date: s2.ed, time: s2.etm || '', place: String(s2.ep || '').trim() } });
+          const ex = { date: s2.ed, time: s2.etm || '', place: String(s2.ep || '').trim() };
+          if (s2.elat !== undefined && s2.elat !== null) { ex.lat = Math.round(s2.elat * 1e6) / 1e6; ex.lng = Math.round(s2.elng * 1e6) / 1e6; }
+          send(String(s2.et).trim(), null, { kind: 'event', extra: ex });
         }
         this.setState({ sheet: '' });
       },
