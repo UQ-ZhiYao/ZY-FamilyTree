@@ -549,7 +549,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <a href="Circle.dc.html" class="tab" aria-current="page" style="padding: 10px 16px; border-radius: 10px; background: rgba(77,124,254,.16); color: #4D7CFE; font-weight: 600; text-decoration: none">{{tabMap}}</a>
 <a href="Photos.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z27); text-decoration: none">{{tabPhotos}}</a>
 <a href="Chat.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z27); text-decoration: none">{{tabChat}}</a>
-<a href="Discover.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z13); text-decoration: none">{{tabFind}}</a>
+<a href="Discover.dc.html" class="tab" style="padding: 10px 16px; border-radius: 10px; color: var(--z27); text-decoration: none">{{tabFind}}</a>
 </nav>
 <div style="display: flex; align-items: center; gap: 8px">
 
@@ -582,34 +582,14 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </div>
 <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; row-gap: 12px; column-gap: 16px; font-size: 14px">
 <dt style="color: var(--z43)">{{L.k26}}</dt><dd style="margin: 0; color: var(--z28); font-weight: 500">{{d.path}}</dd>
-<dt style="color: var(--z43)">{{L.k27}}</dt><dd style="margin: 0; color: var(--z28); font-weight: 500">{{d.kind}}</dd>
-<dt style="color: var(--z43)">{{L.k28}}</dt><dd style="margin: 0; color: var(--z28); font-weight: 500">{{d.side}}</dd>
 <dt style="color: var(--z43)">{{L.k29}}</dt><dd style="margin: 0; color: var(--z28); font-weight: 500">{{d.gen}}</dd>
 </dl>
 <div style="display: flex; gap: 8px">
 <button type="button" class="btn" onClick="{{recenter}}" style="flex: 1; height: 42px; border-radius: 10px; border: none; background: var(--z38); color: var(--z24); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{L.k30}}</button>
-<a href="{{d.editHref}}" class="pill" style="flex: 1; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--z44); background: transparent; color: var(--z26); font-size: 14px; font-weight: 500; text-decoration: none">{{t.edit}}</a>
+<sc-if value="{{d.chatHref}}" hint-placeholder-val="{{false}}"><a href="{{d.chatHref}}" class="pill" aria-label="{{t.msg}}" title="{{t.msg}}" style="width: 48px; height: 42px; flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--z44); background: transparent; color: var(--z26); text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"></path><path d="M9 12h.01M12 12h.01M15 12h.01"></path></svg></a></sc-if>
 </div>
-<a href="{{d.addHref}}" class="pill" style="height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border: 1px dashed var(--z44); color: var(--z26); font-size: 14px; font-weight: 500; text-decoration: none">＋ {{t.addRel}}</a>
 
 </aside>
-<div class="glass pop" role="region" aria-label="{{L.k10}}" style="box-sizing: border-box; animation-delay: .06s; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-<span style="font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--z50); width: 34px">{{L.k37}}</span>
-<div role="group" aria-label="{{L.k11}}" style="display: flex; gap: 4px">
-<a href="Circle.dc.html" data-zy-view="1" aria-current="page" class="pill" style="padding: 8px 14px; border-radius: 9px; background: var(--z38); color: var(--z24); font-size: 14px; font-weight: 600; text-decoration: none">{{L.k38}}</a>
-<a href="Tree.dc.html" data-zy-view="1" class="pill" style="padding: 8px 14px; border-radius: 9px; color: var(--z27); font-size: 14px; text-decoration: none">{{L.k39}}</a>
-</div>
-</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-<span style="font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--z50); width: 34px">{{L.k40}}</span>
-<div role="group" aria-label="{{L.k12}}" style="display: flex; gap: 4px">
-<sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button type="button" class="pill" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; background: {{m.bg}}; color: {{m.fg}}; font: inherit; font-size: 14px; font-weight: {{m.fw}}; cursor: pointer">{{m.name}}</button></sc-for>
-</div>
-</div>
-
-
-</div>
 </div>
 </sc-if>
 
@@ -1786,7 +1766,7 @@ class Component extends DCLogic {
         const s = sizes[ring];
         const w = s + 50;
         const me = p.cat === 'me';
-        people[it.id] = { title: p.title, ch: p.ch, side: p.side, path: p.path, gen: p.gen, kind: p.kind, rc: COL[p.cat], nm: p.nm || '—', editHref: RIDOF(it.id) ? this._zyHref('Profile', 'id=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin', 'link=1'), addHref: RIDOF(it.id) ? this._zyHref('Admin', 'of=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin') };
+        people[it.id] = { title: p.title, ch: p.ch, side: p.side, path: p.path, gen: p.gen, kind: p.kind, rc: COL[p.cat], nm: p.nm || '—', chatHref: ((rid) => { try { const Z = window.ZY; const pp = rid && Z && Z.person(rid); return pp && pp.userId && Z.signedIn && pp.userId !== (Z.user && Z.user.id) && Z.dmRoom ? this._zyHref('Chat', 'room=' + encodeURIComponent(Z.dmRoom(pp.userId))) : ''; } catch (e) { return ''; } })(RIDOF(it.id)), editHref: RIDOF(it.id) ? this._zyHref('Profile', 'id=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin', 'link=1'), addHref: RIDOF(it.id) ? this._zyHref('Admin', 'of=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin') };
         const pick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.moved) { this.moved = false; return; } if (me) { toggleMode(); } else { this.setState({ sel: it.id }); } };
         return {
           title: p.title, ch: ((r1) => (r1 && r1.length === 1 ? r1 : p.ch))(this._zyRelShort(p.title, false)), size: s, w: w, half: Math.round(s / 2), img: this._zyAv(BASE[it.id] && BASE[it.id].av), noImg: !this._zyAv(BASE[it.id] && BASE[it.id].av),
@@ -2104,7 +2084,7 @@ class Component extends DCLogic {
       this.setState({ center: id, lineFrom: null, sel: null, hover: null, expand: null, mode: 'up', tx: 0, ty: 0, phase: 1 - phase }, () => this.setState({ sc: this.fitScale() }));
     };
     return {
-      t: ((this.state || {}).lang === 'en' ? {edit: "Edit profile", addRel: "Add a relative", legend: "Line guide"} : {edit: "编辑资料", addRel: "添加 TA 的家人", legend: "连线说明"}),
+      t: ((this.state || {}).lang === 'en' ? {edit: "Edit profile", addRel: "Add a relative", legend: "Line guide", msg: "Message"} : {edit: "编辑资料", addRel: "添加 TA 的家人", legend: "连线说明", msg: "发消息"}),
       legendOn: !!this.state.legend, legendAria: this.state.legend ? 'true' : 'false', toggleLegend: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ legend: !this.state.legend }); },
       isUp: isUp, isDown: !isUp, panels: open,
       upA: isUp && !phase, upB: isUp && !!phase, downA: !isUp && !phase, downB: !isUp && !!phase,
