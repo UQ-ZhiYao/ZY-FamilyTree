@@ -711,14 +711,14 @@ class Component extends DCLogic {
     const fam = (Z && Z.data && Z.data.family) || {};
     const T = (zh, e2) => (en ? e2 : zh);
     const cls = {};
-    ['home', 'profile', 'pass', 'settings', 'people', 'invite', 'clans', 'family'].forEach((k) => { cls[k] = 'ms-i' + (k === active ? ' on' : ''); });
+    ['home', 'profile', 'pass', 'settings', 'people', 'invite', 'plans', 'clans', 'family'].forEach((k) => { cls[k] = 'ms-i' + (k === active ? ' on' : ''); });
     const H = (pg, q) => this._zyHref(pg, q);
     const nop = () => {};
     const o = on || {};
     return { name: nm, ch: this._zyInitials(nm), img: img, noImg: !img, badge: fam.name || T('示例家族', 'Sample family'), cloud: !!(Z && Z.mode === 'cloud'), cls: cls,
-      href: { home: H('Profile'), profile: H('Profile', 'view=profile'), pass: H('Profile', 'view=pass'), settings: H('Profile', 'view=settings'), people: H('Admin'), invite: H('Admin', 'tab=invite'), clans: H('Admin', 'tab=clans'), family: H('Admin', 'tab=family') },
+      href: { home: H('Profile'), profile: H('Profile', 'view=profile'), pass: H('Profile', 'view=pass'), settings: H('Profile', 'view=settings'), people: H('Admin'), invite: H('Admin', 'tab=manage'), plans: H('Admin', 'tab=plans'), clans: H('Admin', 'tab=clans'), family: H('Admin', 'tab=family') },
       on: { home: o.home || nop, profile: o.profile || nop, pass: o.pass || nop, settings: o.settings || nop },
-      tx: { me: T('我的', 'Me'), home: T('概览', 'Overview'), profile: T('个人资料', 'Personal profile'), pass: T('安全与隐私', 'Security & privacy'), manage: T('家族管理', 'FAMILY'), people: T('家人名单', 'Family members'), invite: T('邀请家人与账号', 'Invite family & accounts'), clans: T('姓氏宗族', 'Surname lines'), family: T('家族设置与备份', 'Family settings & backup'), settings: T('设置', 'Settings'), logout: T('退出登入', 'Log out') } };
+      tx: { me: T('我的', 'Me'), home: T('概览', 'Overview'), profile: T('个人资料', 'Personal profile'), pass: T('安全与隐私', 'Security & privacy'), manage: T('家族管理', 'FAMILY'), people: T('邀请与成员', 'Invite & members'), invite: T('管理', 'Management'), plans: T('账单与方案', 'Bill & plans'), clans: T('姓氏宗族', 'Surname lines'), family: T('家族设置与备份', 'Family settings & backup'), settings: T('设置', 'Settings'), logout: T('退出登入', 'Log out') } };
   }
   _zyBar() {
     if (window.__zyBar) return;

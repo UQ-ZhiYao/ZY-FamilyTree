@@ -139,6 +139,10 @@ alter table public.members add column if not exists surname_zh text not null def
 alter table public.members add column if not exists created_by uuid references auth.users (id) on delete set null;
 alter table public.members alter column created_by set default auth.uid();
 alter table public.family_users add column if not exists clan_id uuid references public.clans (id) on delete set null;
+-- What an account can see: its direct family (default) or the whole family. Admins always see the whole family.
+alter table public.family_users add column if not exists scope text not null default 'direct';
+alter table public.family_users drop constraint if exists family_users_scope_check;
+alter table public.family_users add constraint family_users_scope_check check (scope in ('direct', 'all'));
 alter table public.messages drop constraint if exists messages_room_check;
 alter table public.messages add constraint messages_room_check check (room = 'family' or room like 'dm:%' or room like 'clan:%');
 
@@ -201,10 +205,13 @@ returns uuid[] language plpgsql stable security definer set search_path = public
 declare uid uuid := auth.uid(); r record; out uuid[] := '{}';
 begin
   if uid is null then return out; end if;
-  for r in select fu.family_id, fu.clan_id, m.id as me
+  for r in select fu.family_id, fu.clan_id, fu.role, fu.scope, m.id as me
            from public.family_users fu left join public.members m on m.family_id = fu.family_id and m.user_id = uid
            where fu.user_id = uid loop
-    if r.me is not null then
+    if r.role = 'admin' or r.scope = 'all' then
+      -- admins, and anyone the admin opened it up for (e.g. a spouse who married in): the whole family
+      out := out || array(select id from public.members where family_id = r.family_id);
+    elsif r.me is not null then
       out := out || public.zy_family_view(r.family_id, r.me, uid);
     elsif r.clan_id is not null then
       -- invited by one surname line and not yet "this is me": that line's big family, to pick yourself from
@@ -393,6 +400,15 @@ begin
   if p_role not in ('admin', 'member') then raise exception 'Unknown role'; end if;
   update public.family_users set role = p_role where family_id = p_family and user_id = p_user;
 end $$;
+
+create or replace function public.zy_set_scope(p_family uuid, p_user uuid, p_scope text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.zy_is_admin(p_family) then raise exception 'Only an admin can do this'; end if;
+  if p_scope not in ('direct', 'all') then raise exception 'Unknown scope'; end if;
+  update public.family_users set scope = p_scope where family_id = p_family and user_id = p_user;
+end $$;
+grant execute on function public.zy_set_scope(uuid, uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------- row level security
 alter table public.families enable row level security;

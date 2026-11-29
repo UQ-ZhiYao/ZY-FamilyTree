@@ -202,6 +202,34 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 /* one title style for every 我的 sub-page, small grey headings for the sections under it */
 .me-main .u-top h1,.me-main .pftop h1,.me-main section.u-card:first-of-type>.u-h2:first-child,.me-main form.u-card:first-of-type>.u-h2:first-child{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px;color:var(--u-text)}
 .me-main section.u-card:not(:first-of-type)>.u-h2:first-child{margin:0;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--u-muted)}
+/* 管理 */
+.mg-list{display:flex;flex-direction:column}
+.mg-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0}
+.mg-row+.mg-row{border-top:1px solid color-mix(in srgb,var(--u-text) 7%,transparent)}
+.mg-who{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-who span{font-size:12px;color:var(--u-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--u-muted)}
+.mg-f select{width:auto;min-width:118px;height:38px;padding:0 10px;font-size:14px}
+.mg-f select:disabled{opacity:.6}
+@media (max-width:640px){.mg-who{flex-basis:calc(100% - 52px)}.mg-f{flex:1 1 120px}.mg-f select{width:100%}}
+/* 账单与方案 */
+.pl-cur{display:flex;align-items:center;gap:10px}
+.pl-cur b{font-size:22px;font-weight:800}
+.pl-tag{font-size:12px;font-weight:700;color:#16A34A;background:color-mix(in srgb,#16A34A 14%,transparent);padding:3px 10px;border-radius:999px}
+.pl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pl-c{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--u-text) 10%,transparent)}
+.pl-c.on{border-color:var(--z1);box-shadow:0 0 0 3px color-mix(in srgb,var(--z1) 14%,transparent)}
+.pl-c b{font-size:17px;font-weight:800}
+.pl-c ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--u-muted);flex:1}
+.pl-st{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--u-text) 7%,transparent);color:var(--u-muted)}
+.pl-c.on .pl-st{background:var(--z1);color:#FFFFFF}
+@media (max-width:899px){.pl-grid{grid-template-columns:minmax(0,1fr)}}
+.mg-h{margin:0;font-size:13px !important;font-weight:700;letter-spacing:1.5px;color:var(--u-muted) !important}
+.u-card .pfrows{display:flex;flex-direction:column}
+.u-card .pfr{display:flex;justify-content:space-between;gap:16px;padding:11px 0;font-size:15px}
+.u-card .pfr+.pfr{border-top:1px solid color-mix(in srgb,var(--u-text) 7%,transparent)}
+.u-card .pfr span{color:var(--u-muted)}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -239,7 +267,8 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{zs.cloud}}" hint-placeholder-val="{{true}}"><a class="{{zs.cls.pass}}" href="{{zs.href.pass}}" onClick="{{zs.on.pass}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>{{zs.tx.pass}}</span></a></sc-if>
 <span class="ms-gt">{{zs.tx.manage}}</span>
 <a class="{{zs.cls.people}}" href="{{zs.href.people}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg><span>{{zs.tx.people}}</span></a>
-<a class="{{zs.cls.invite}}" href="{{zs.href.invite}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"></path></svg><span>{{zs.tx.invite}}</span></a>
+<a class="{{zs.cls.invite}}" href="{{zs.href.invite}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>{{zs.tx.invite}}</span></a>
+<a class="{{zs.cls.plans}}" href="{{zs.href.plans}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3 10h18M7 15h4"></path></svg><span>{{zs.tx.plans}}</span></a>
 <a class="{{zs.cls.settings}}" href="{{zs.href.settings}}" onClick="{{zs.on.settings}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>{{zs.tx.settings}}</span></a>
 <a class="ms-i ms-out" href="Login.dc.html" onClick="{{zyLogout}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path></svg><span>{{zs.tx.logout}}</span></a>
 </nav>
@@ -252,6 +281,16 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <button type="button" class="u-plus" onClick="{{openAdd}}" aria-label="{{t.add}}" title="{{t.add}}">+</button>
 </div>
 <sc-if value="{{addMsg}}" hint-placeholder-val="{{false}}"><div class="u-row"><span class="{{addCls}}" role="status">{{addMsg}}</span><sc-if value="{{addedHref}}" hint-placeholder-val="{{false}}"><a class="u-btn2 u-sm" href="{{addedHref}}">{{t.more}}</a></sc-if></div></sc-if>
+<sc-if value="{{isCloud}}" hint-placeholder-val="{{false}}"><section class="u-card">
+<sc-for list="{{opts.inv}}" as="iv" hint-placeholder-count="2">
+<div class="invc">
+<b style="font-size: 16px">{{iv.title}}</b>
+<div class="u-row" style="justify-content: space-between"><span class="u-key" style="font-size: 20px; letter-spacing: 3px">{{iv.code}}</span><span class="u-row" style="gap: 8px"><button type="button" class="u-btn u-sm" onClick="{{iv.copy}}">{{t.copy}}</button><button type="button" class="u-btn2 u-sm" onClick="{{iv.renew}}" title="{{t.newCodeHint}}">{{t.newCode}}</button></span></div>
+</div>
+</sc-for>
+<sc-if value="{{invMsg}}" hint-placeholder-val="{{false}}"><span class="{{invCls}}" role="status">{{invMsg}}</span></sc-if>
+<sc-if value="{{meLine}}" hint-placeholder-val="{{false}}"><span class="u-muted">{{t.youAre}}<b style="color: var(--u-text)">{{meLine}}</b> · <a href="{{changeHref}}" style="color: var(--z1)">{{t.change}}</a></span></sc-if>
+</section></sc-if>
 <sc-if value="{{needMe}}" hint-placeholder-val="{{false}}">
 <section class="u-card" style="border-color: var(--z1)">
 <h2 class="u-h2">{{t.whoami}}</h2>
@@ -273,25 +312,43 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 </div>
 </section>
 </sc-if>
-<sc-if value="{{vInvite}}" hint-placeholder-val="{{false}}">
-<div class="u-top"><h1>{{t.accounts}}</h1></div>
+<sc-if value="{{vManage}}" hint-placeholder-val="{{false}}">
+<div class="u-top"><h1>{{mg.title}}</h1></div>
 <section class="u-card">
-<sc-if value="{{isCloud}}" hint-placeholder-val="{{false}}">
-<sc-for list="{{opts.inv}}" as="iv" hint-placeholder-count="2">
-<div class="invc">
-<b style="font-size: 16px">{{iv.title}}</b>
-<div class="u-row" style="justify-content: space-between"><span class="u-key" style="font-size: 20px; letter-spacing: 3px">{{iv.code}}</span><span class="u-row" style="gap: 8px"><button type="button" class="u-btn u-sm" onClick="{{iv.copy}}">{{t.copy}}</button><button type="button" class="u-btn2 u-sm" onClick="{{iv.renew}}" title="{{t.newCodeHint}}">{{t.newCode}}</button></span></div>
+<h2 class="mg-h">{{mg.accT}}</h2>
+<div class="mg-list">
+<sc-for list="{{mg.rows}}" as="m" hint-placeholder-count="2">
+<div class="mg-row">
+<span class="u-av" style="width: 38px; height: 38px; font-size: 14px; flex: none"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span>
+<span class="mg-who"><b>{{m.name}}</b><span>{{m.email}}</span></span>
+<label class="mg-f"><span>{{mg.roleL}}</span><select class="u-in" value="{{m.role}}" onChange="{{m.setRole}}" disabled="{{m.lockRole}}"><option value="admin">{{mg.admin}}</option><option value="member">{{mg.member}}</option></select></label>
+<label class="mg-f"><span>{{mg.viewL}}</span><select class="u-in" value="{{m.scope}}" onChange="{{m.setScope}}" disabled="{{m.lockScope}}"><option value="direct">{{mg.direct}}</option><option value="all">{{mg.all}}</option></select></label>
+<sc-if value="{{m.canRemove}}" hint-placeholder-val="{{false}}"><button type="button" class="u-btn2 u-sm mg-rm" onClick="{{m.remove}}">{{t.remove}}</button></sc-if>
 </div>
 </sc-for>
-<span class="{{invCls}}" role="status">{{invMsg}}</span>
-<sc-if value="{{meLine}}" hint-placeholder-val="{{false}}"><span class="u-muted">{{t.youAre}}<b style="color: var(--u-text)">{{meLine}}</b> · <a href="{{changeHref}}" style="color: var(--z1)">{{t.change}}</a></span></sc-if>
-<h3 style="margin: 6px 0 0; font-size: 15px">{{t.who}}</h3>
-<div style="display: flex; flex-direction: column">
-<sc-for list="{{rows2}}" as="m" hint-placeholder-count="2"><div class="u-li"><span class="u-av" style="width: 32px; height: 32px; font-size: 12px">{{m.ch}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{m.email}}</span><span class="u-muted" style="font-size: 12px">{{m.badge}}{{m.person}}</span></span><sc-if value="{{m.canPromote}}" hint-placeholder-val="{{false}}"><button type="button" class="u-btn2 u-sm" onClick="{{m.promote}}">{{t.makeAdmin}}</button></sc-if><sc-if value="{{m.canRemove}}" hint-placeholder-val="{{false}}"><button type="button" class="u-btn2 u-sm" onClick="{{m.remove}}">{{t.remove}}</button></sc-if></div></sc-for>
 </div>
-<sc-if value="{{manyFam}}" hint-placeholder-val="{{false}}"><label class="u-label">{{t.switchFam}}<select class="u-in" value="{{raw.famId}}" onChange="{{switchFam}}"><sc-for list="{{opts.fams}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.label}}</option></sc-for></select></label></sc-if>
+<sc-if value="{{invMsg}}" hint-placeholder-val="{{false}}"><span class="{{invCls}}" role="status">{{invMsg}}</span></sc-if>
+</section>
+<sc-if value="{{manyFam}}" hint-placeholder-val="{{false}}"><section class="u-card"><label class="u-label">{{t.switchFam}}<select class="u-in" value="{{raw.famId}}" onChange="{{switchFam}}"><sc-for list="{{opts.fams}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.label}}</option></sc-for></select></label></section></sc-if>
 </sc-if>
-<sc-if value="{{isDemo}}" hint-placeholder-val="{{true}}"><span class="u-muted">{{t.demoAcc}}</span></sc-if>
+<sc-if value="{{vPlans}}" hint-placeholder-val="{{false}}">
+<div class="u-top"><h1>{{pl.title}}</h1></div>
+<section class="u-card">
+<h2 class="mg-h">{{pl.curT}}</h2>
+<div class="pl-cur"><b>{{pl.curName}}</b><span class="pl-tag">{{pl.curTag}}</span></div>
+<div class="pfrows"><sc-for list="{{pl.usage}}" as="u" hint-placeholder-count="3"><div class="pfr"><span>{{u.k}}</span><b>{{u.v}}</b></div></sc-for></div>
+</section>
+<section class="u-card">
+<h2 class="mg-h">{{pl.allT}}</h2>
+<div class="pl-grid">
+<sc-for list="{{pl.plans}}" as="p" hint-placeholder-count="3">
+<div class="{{p.cls}}">
+<b>{{p.name}}</b>
+<ul><sc-for list="{{p.feat}}" as="x" hint-placeholder-count="3"><li>{{x}}</li></sc-for></ul>
+<span class="pl-st">{{p.state}}</span>
+</div>
+</sc-for>
+</div>
 </section>
 </sc-if>
 <sc-if value="{{vClans}}" hint-placeholder-val="{{false}}">
@@ -530,14 +587,14 @@ class Component extends DCLogic {
     const fam = (Z && Z.data && Z.data.family) || {};
     const T = (zh, e2) => (en ? e2 : zh);
     const cls = {};
-    ['home', 'profile', 'pass', 'settings', 'people', 'invite', 'clans', 'family'].forEach((k) => { cls[k] = 'ms-i' + (k === active ? ' on' : ''); });
+    ['home', 'profile', 'pass', 'settings', 'people', 'invite', 'plans', 'clans', 'family'].forEach((k) => { cls[k] = 'ms-i' + (k === active ? ' on' : ''); });
     const H = (pg, q) => this._zyHref(pg, q);
     const nop = () => {};
     const o = on || {};
     return { name: nm, ch: this._zyInitials(nm), img: img, noImg: !img, badge: fam.name || T('示例家族', 'Sample family'), cloud: !!(Z && Z.mode === 'cloud'), cls: cls,
-      href: { home: H('Profile'), profile: H('Profile', 'view=profile'), pass: H('Profile', 'view=pass'), settings: H('Profile', 'view=settings'), people: H('Admin'), invite: H('Admin', 'tab=invite'), clans: H('Admin', 'tab=clans'), family: H('Admin', 'tab=family') },
+      href: { home: H('Profile'), profile: H('Profile', 'view=profile'), pass: H('Profile', 'view=pass'), settings: H('Profile', 'view=settings'), people: H('Admin'), invite: H('Admin', 'tab=manage'), plans: H('Admin', 'tab=plans'), clans: H('Admin', 'tab=clans'), family: H('Admin', 'tab=family') },
       on: { home: o.home || nop, profile: o.profile || nop, pass: o.pass || nop, settings: o.settings || nop },
-      tx: { me: T('我的', 'Me'), home: T('概览', 'Overview'), profile: T('个人资料', 'Personal profile'), pass: T('安全与隐私', 'Security & privacy'), manage: T('家族管理', 'FAMILY'), people: T('家人名单', 'Family members'), invite: T('邀请家人与账号', 'Invite family & accounts'), clans: T('姓氏宗族', 'Surname lines'), family: T('家族设置与备份', 'Family settings & backup'), settings: T('设置', 'Settings'), logout: T('退出登入', 'Log out') } };
+      tx: { me: T('我的', 'Me'), home: T('概览', 'Overview'), profile: T('个人资料', 'Personal profile'), pass: T('安全与隐私', 'Security & privacy'), manage: T('家族管理', 'FAMILY'), people: T('邀请与成员', 'Invite & members'), invite: T('管理', 'Management'), plans: T('账单与方案', 'Bill & plans'), clans: T('姓氏宗族', 'Surname lines'), family: T('家族设置与备份', 'Family settings & backup'), settings: T('设置', 'Settings'), logout: T('退出登入', 'Log out') } };
   }
   _zyBar() {
     if (window.__zyBar) return;
@@ -639,7 +696,7 @@ class Component extends DCLogic {
     return o;
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Family members", sub: "Everyone in the family can add, edit and remove people. Link parents and spouses; every other title is worked out automatically.", add: "Add a family member", name: "Name", sex: "Gender", male: "Male", female: "Female", surname: "Surname (English)", surnameZh: "Chinese surname (optional)", surHint: "Pre-filled; tap to type a different surname", willAdd: "Will be added as: ", birth: "Birth year", rel: "Relationship", of: "Of whom", rchild: "Child", rparent: "Father / mother", rspouse: "Spouse", rsibling: "Brother / sister", rnone: "No link yet", addBtn: "Add", added: "Added: ", more: "Add details", needName: "Please enter a name.", list: "Everyone", search: "Search by name or year", edit: "Edit", del: "Delete", delQ: "Delete?", yes: "Delete", no: "Cancel", me: "Me", father: "F", mother: "M", spouse: "Spouse", count: "people", unnamed: "Unnamed", whoami: "Which person are you?", whoHint: "Pick yourself from the list so the family map centres on you. Not listed? Add yourself with the form above first.", thisIsMe: "This is me", youAre: "You are: ", change: "Change", accounts: "Invite family", accHint: "You come from more than one surname family, and each has its own invitation code. Send each code to relatives on that side: after signing up they only see that big family.", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", fam: " family", ppl2: "people", demoAcc: "The demo family has no accounts. Once you sign in to your family, its invite code appears here.", code: "Invite code", copy: "Copy", copied: "Code copied", newCode: "Refresh", newCodeHint: "The old code stops working.", famKey: "Family key", who: "Accounts in this family", owner: "Admin", member: "Member", remove: "Remove", makeAdmin: "Make admin", you: " (you)", switchFam: "Switch family", clans: "Surname lines", clansHint: "Each surname is its own line; the family map gives each line its own constellation.", ppl: "people", family: "Family name", saveName: "Save name", backup: "Backup & restore", backupHint: "Download all family data as one JSON file, or restore from a backup. Photo files are not inside the JSON.", export: "Download backup", import: "Restore from backup", imported: "Restored from backup.", resetDemo: "Reset demo family", log: "Recent changes", noLog: "No changes yet.", backMe: "Me", famSet: "Family settings", failed: "Failed: ", saved: "Saved", loading: "Loading family data…"} : {title: "家人", sub: "家族里的每个人都可以添加、修改和删除家人。只需要连上父母和配偶，其它称呼会自动推算。", add: "添加家人", name: "名字", sex: "性别", male: "男", female: "女", surname: "姓氏（英文 / 拼音）", surnameZh: "中文姓氏（可选）", surHint: "已预填，点一下即可改成其他姓氏", willAdd: "将添加为：", birth: "出生年份", rel: "关系", of: "是谁的", rchild: "孩子", rparent: "父亲 / 母亲", rspouse: "配偶", rsibling: "兄弟姐妹", rnone: "暂不连接", addBtn: "添加", added: "已添加：", more: "补充资料", needName: "请填写名字。", list: "家人名单", search: "搜索名字或年份", edit: "编辑", del: "删除", delQ: "删除？", yes: "删除", no: "取消", me: "我", father: "父", mother: "母", spouse: "配偶", count: "人", unnamed: "未命名", whoami: "你是哪一位？", whoHint: "选出名单里的你自己，登入后家族图谱会以你为中心。不在名单里？先用上面的表单把自己加进来。", thisIsMe: "这是我", youAre: "你目前是：", change: "更换", accounts: "邀请家人", accHint: "你来自几个姓氏家族，每个家族都有自己的邀请码。把对应的邀请码发给那一边的亲戚：他们注册后输入邀请码，只会看到那一个大家族。", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", fam: "氏家族", ppl2: "人", demoAcc: "示例家族不需要账号。登入你的家族后，这里会显示邀请码。", code: "邀请码", copy: "复制", copied: "已复制邀请码", newCode: "刷新", newCodeHint: "换码后旧的邀请码会失效。", famKey: "家族编号", who: "已加入的账号", owner: "管理员", member: "成员", remove: "移除", makeAdmin: "设为管理员", you: "（你）", switchFam: "切换家族", clans: "姓氏宗族", clansHint: "每个姓氏一条宗族；家族图谱按宗族分成不同星座。", ppl: "人", family: "家族名称", saveName: "保存名称", backup: "备份与恢复", backupHint: "把整个家族资料下载成一个 JSON 文件，或从备份恢复。照片文件不包含在 JSON 里。", export: "下载备份", import: "从备份恢复", imported: "已从备份恢复。", resetDemo: "重置示例家族", log: "最近修改", noLog: "还没有修改记录。", backMe: "我的", famSet: "家族设置", failed: "失败：", saved: "已保存", loading: "正在读取家族资料…"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Invite & members", sub: "Everyone in the family can add, edit and remove people. Link parents and spouses; every other title is worked out automatically.", add: "Add a family member", name: "Name", sex: "Gender", male: "Male", female: "Female", surname: "Surname (English)", surnameZh: "Chinese surname (optional)", surHint: "Pre-filled; tap to type a different surname", willAdd: "Will be added as: ", birth: "Birth year", rel: "Relationship", of: "Of whom", rchild: "Child", rparent: "Father / mother", rspouse: "Spouse", rsibling: "Brother / sister", rnone: "No link yet", addBtn: "Add", added: "Added: ", more: "Add details", needName: "Please enter a name.", list: "Everyone", search: "Search by name or year", edit: "Edit", del: "Delete", delQ: "Delete?", yes: "Delete", no: "Cancel", me: "Me", father: "F", mother: "M", spouse: "Spouse", count: "people", unnamed: "Unnamed", whoami: "Which person are you?", whoHint: "Pick yourself from the list so the family map centres on you. Not listed? Add yourself with the form above first.", thisIsMe: "This is me", youAre: "You are: ", change: "Change", accounts: "Invite family", accHint: "You come from more than one surname family, and each has its own invitation code. Send each code to relatives on that side: after signing up they only see that big family.", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", fam: " family", ppl2: "people", demoAcc: "The demo family has no accounts. Once you sign in to your family, its invite code appears here.", code: "Invite code", copy: "Copy", copied: "Code copied", newCode: "Refresh", newCodeHint: "The old code stops working.", famKey: "Family key", who: "Accounts in this family", owner: "Admin", member: "Member", remove: "Remove", makeAdmin: "Make admin", you: " (you)", switchFam: "Switch family", clans: "Surname lines", clansHint: "Each surname is its own line; the family map gives each line its own constellation.", ppl: "people", family: "Family name", saveName: "Save name", backup: "Backup & restore", backupHint: "Download all family data as one JSON file, or restore from a backup. Photo files are not inside the JSON.", export: "Download backup", import: "Restore from backup", imported: "Restored from backup.", resetDemo: "Reset demo family", log: "Recent changes", noLog: "No changes yet.", backMe: "Me", famSet: "Family settings", failed: "Failed: ", saved: "Saved", loading: "Loading family data…"} : {title: "邀请与成员", sub: "家族里的每个人都可以添加、修改和删除家人。只需要连上父母和配偶，其它称呼会自动推算。", add: "添加家人", name: "名字", sex: "性别", male: "男", female: "女", surname: "姓氏（英文 / 拼音）", surnameZh: "中文姓氏（可选）", surHint: "已预填，点一下即可改成其他姓氏", willAdd: "将添加为：", birth: "出生年份", rel: "关系", of: "是谁的", rchild: "孩子", rparent: "父亲 / 母亲", rspouse: "配偶", rsibling: "兄弟姐妹", rnone: "暂不连接", addBtn: "添加", added: "已添加：", more: "补充资料", needName: "请填写名字。", list: "家人名单", search: "搜索名字或年份", edit: "编辑", del: "删除", delQ: "删除？", yes: "删除", no: "取消", me: "我", father: "父", mother: "母", spouse: "配偶", count: "人", unnamed: "未命名", whoami: "你是哪一位？", whoHint: "选出名单里的你自己，登入后家族图谱会以你为中心。不在名单里？先用上面的表单把自己加进来。", thisIsMe: "这是我", youAre: "你目前是：", change: "更换", accounts: "邀请家人", accHint: "你来自几个姓氏家族，每个家族都有自己的邀请码。把对应的邀请码发给那一边的亲戚：他们注册后输入邀请码，只会看到那一个大家族。", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", fam: "氏家族", ppl2: "人", demoAcc: "示例家族不需要账号。登入你的家族后，这里会显示邀请码。", code: "邀请码", copy: "复制", copied: "已复制邀请码", newCode: "刷新", newCodeHint: "换码后旧的邀请码会失效。", famKey: "家族编号", who: "已加入的账号", owner: "管理员", member: "成员", remove: "移除", makeAdmin: "设为管理员", you: "（你）", switchFam: "切换家族", clans: "姓氏宗族", clansHint: "每个姓氏一条宗族；家族图谱按宗族分成不同星座。", ppl: "人", family: "家族名称", saveName: "保存名称", backup: "备份与恢复", backupHint: "把整个家族资料下载成一个 JSON 文件，或从备份恢复。照片文件不包含在 JSON 里。", export: "下载备份", import: "从备份恢复", imported: "已从备份恢复。", resetDemo: "重置示例家族", log: "最近修改", noLog: "还没有修改记录。", backMe: "我的", famSet: "家族设置", failed: "失败：", saved: "已保存", loading: "正在读取家族资料…"});
     const Z = window.ZY;
     const st = this.state || {};
     const en = st.lang === 'en';
@@ -707,11 +764,42 @@ class Component extends DCLogic {
     const famName = st.fam !== undefined ? st.fam : (fam.name || '');
     const pick = st.pick || (sorted[0] && sorted[0].id) || '';
     const me = Z && Z.me;
+    // ----- 管理: who is admin, and who can see the whole family (default: direct family) -----
+    const mgT = en ? { title: 'Management', accT: 'ADMINS & VIEWING ACCESS', roleL: 'ROLE', viewL: 'CAN VIEW', admin: 'Admin', member: 'Member', direct: 'Direct family', all: 'Whole family' }
+      : { title: '管理', accT: '管理员与查看权限', roleL: '身份', viewL: '可查看', admin: '管理员', member: '成员', direct: '直系家人', all: '整个家族' };
+    const myAcc = isCloud ? accounts : [{ userId: myUid || 'demo-me', role: 'admin', email: '', scope: 'all' }];
+    const mgRows = myAcc.map((a) => {
+      const pp = isCloud ? personOf(a.userId) : me;
+      const nm = pp ? nameOf(pp) : (String(a.email || '').split('@')[0] || t.unnamed);
+      const img = pp ? this._zyAv(pp.avatar) : '';
+      const isAdm = a.role === 'admin';
+      const fail = (e) => this.setState({ invMsg: t.failed + e.message, invErr: true });
+      return {
+        name: nm + (a.userId === myUid ? t.you : ''), email: a.email || '', ch: this._zyInitials(nm), img: img, noImg: !img,
+        role: isAdm ? 'admin' : 'member', scope: isAdm ? 'all' : (a.scope === 'all' ? 'all' : 'direct'),
+        lockRole: !isCloud || !amAdmin || a.userId === myUid, lockScope: !isCloud || !amAdmin || isAdm,
+        canRemove: isCloud && amAdmin && a.userId !== myUid,
+        setRole: (e) => Z.setRole(a.userId, e.target.value).catch(fail),
+        setScope: (e) => (Z.setScope ? Z.setScope(a.userId, e.target.value) : Promise.resolve()).catch(fail),
+        remove: () => Z.removeAccount(a.userId).catch(fail)
+      };
+    });
+    // ----- 账单与方案 -----
+    const plT = en ? { title: 'Bill & plans', curT: 'CURRENT PLAN', allT: 'PLANS', curTag: 'Active', ppl: 'Family members', photos: 'Photos', accs: 'Accounts joined', now: 'Current plan', soon: 'Coming soon' }
+      : { title: '账单与方案', curT: '当前方案', allT: '所有方案', curTag: '使用中', ppl: '家人', photos: '照片', accs: '已加入的账号', now: '当前方案', soon: '即将推出' };
+    const PLANS = en ? [['Free', ['Family map and profiles', 'Family chat', 'Photo album']], ['Family', ['Everything in Free', 'More photo storage', 'Full-size photo downloads']], ['Clan', ['Everything in Family', 'Several family spaces', 'Admin team']]]
+      : [['免费版', ['家族图谱与资料', '家族聊天', '家庭相册']], ['家族版', ['包含免费版全部功能', '更多照片空间', '原图下载']], ['宗族版', ['包含家族版全部功能', '多个家族空间', '管理员团队']]];
+    const nPhotos = ((Z && Z.data && Z.data.photos) || []).length;
+    const pl = {
+      title: plT.title, curT: plT.curT, allT: plT.allT, curTag: plT.curTag, curName: PLANS[0][0],
+      usage: [{ k: plT.ppl, v: String(all.length) }, { k: plT.photos, v: String(nPhotos) }].concat(isCloud ? [{ k: plT.accs, v: String(accounts.length) }] : []),
+      plans: PLANS.map((p, i) => ({ name: p[0], feat: p[1], cls: 'pl-c' + (i === 0 ? ' on' : ''), state: i === 0 ? plT.now : plT.soon }))
+    };
     return {
       t: t, opts: { inv: optInv, all: optsAll, fams: fams.map((f) => ({ id: f.id, label: f.name || (en ? 'Unnamed family' : '未命名家族') })) }, rows: rows, rows2: rows2, total: all.length,
       invList: null,
-      zs: this._zySide(['invite', 'clans', 'family'].includes(this._zyQ('tab')) ? this._zyQ('tab') : 'people', en),
-      vPeople: !['invite', 'clans', 'family'].includes(this._zyQ('tab')), vInvite: this._zyQ('tab') === 'invite', vClans: this._zyQ('tab') === 'clans', vFamily: this._zyQ('tab') === 'family', meHref: this._zyHref('Profile'),
+      zs: this._zySide(this._zyQ('tab') === 'manage' ? 'invite' : this._zyQ('tab') === 'plans' ? 'plans' : 'people', en),
+      vPeople: !['manage', 'plans'].includes(this._zyQ('tab')), vManage: this._zyQ('tab') === 'manage', vPlans: this._zyQ('tab') === 'plans', vClans: false, vFamily: false, mg: Object.assign({}, mgT, { rows: mgRows }), pl: pl, meHref: this._zyHref('Profile'),
       addOpen: st.addOpen !== undefined ? !!st.addOpen : !!this._zyQ('of'),
       openAdd: () => this.setState({ addOpen: true, sheetMsg: '' }), closeAdd: () => this.setState({ addOpen: false, sheetMsg: '' }),
       stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
