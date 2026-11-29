@@ -332,6 +332,20 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 .sp-cancel{background:transparent;border:1.5px solid color-mix(in srgb,var(--u-text) 14%,transparent);color:var(--u-text)}
 .sp-go{border:none;background:var(--z1);color:#FFFFFF}
 .sp-go:disabled{opacity:.55}
+.sp-box{max-width:360px !important;padding:20px 22px 22px !important;gap:11px !important;border-radius:18px !important}
+.sp-steps{gap:6px !important;margin-bottom:2px !important}
+.sp-steps i{height:4px !important}
+.sp-box h3{font-size:17px !important}
+.sp-box p{font-size:13px !important;margin:-5px 0 2px !important}
+.sp-lab{font-size:11px !important;gap:6px !important}
+.sp-in{border-radius:12px !important;padding:0 4px 0 13px !important}
+.sp-in input{font-size:15px !important;padding:11px 0 !important}
+.sp-eye{width:34px !important;height:34px !important}
+.sp-btns{gap:10px !important;margin-top:4px !important}
+.sp-btns button{height:44px !important;border-radius:12px !important;font-size:15px !important}
+.sp-ok{color:#16A34A;font-size:14px;font-weight:600}
+.sp-ov{padding:32px !important}
+.sp-box{max-width:340px !important}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -463,6 +477,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <h1 class="sp-h1">{{t.mPass}}</h1>
 <div class="sp-sec">
 <div class="sp-sh"><h2>{{sp.pwSec}}</h2><button type="button" class="sp-ed" onClick="{{sp.open}}">{{sp.edit}}</button></div>
+<sc-if value="{{sp.ok}}" hint-placeholder-val="{{false}}"><span class="sp-ok" role="status">{{sp.dT}}</span></sc-if>
 <div class="pfrows"><div class="pfr"><span>{{sp.pw}}</span><b class="sp-dots">••••••••••</b></div><div class="pfr"><span>{{sp.acct}}</span><b>{{raw.email}}</b></div></div>
 </div>
 <form class="sp-sec" onSubmit="{{onSubmit}}">
@@ -487,11 +502,13 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <label class="sp-lab">{{sp.cur}}<span class="sp-in"><input type="{{sp.type}}" autocomplete="current-password" value="{{raw.pw0}}" onInput="{{sp.setPw0}}"><button type="button" class="sp-eye" onClick="{{sp.eye}}" aria-label="{{sp.show}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
 </sc-if>
 <sc-if value="{{sp.step2}}" hint-placeholder-val="{{false}}">
-<label class="sp-lab">{{t.newPw}}<span class="sp-in"><input type="{{sp.type}}" autocomplete="new-password" value="{{raw.pw1}}" onInput="{{setPw1}}"><button type="button" class="sp-eye" onClick="{{sp.eye}}" aria-label="{{sp.show}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
-<label class="sp-lab">{{t.newPw2}}<span class="sp-in"><input type="{{sp.type}}" autocomplete="new-password" value="{{raw.pw2}}" onInput="{{setPw2}}"></span></label>
+<label class="sp-lab">{{t.newPw}}<span class="sp-in"><input type="{{sp.type}}" autocomplete="new-password" value="{{raw.pw1}}" onInput="{{setPw1}}"><button type="button" class="sp-eye" onClick="{{sp.eye}}" aria-label="{{sp.show}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
+</sc-if>
+<sc-if value="{{sp.step3}}" hint-placeholder-val="{{false}}">
+<label class="sp-lab">{{t.newPw2}}<span class="sp-in"><input type="{{sp.type}}" autocomplete="new-password" value="{{raw.pw2}}" onInput="{{setPw2}}"><button type="button" class="sp-eye" onClick="{{sp.eye}}" aria-label="{{sp.show}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
 </sc-if>
 <sc-if value="{{raw.pwMsg}}" hint-placeholder-val="{{false}}"><span class="sp-err" role="status">{{raw.pwMsg}}</span></sc-if>
-<div class="sp-btns"><sc-if value="{{sp.notDone}}" hint-placeholder-val="{{true}}"><button type="button" class="sp-cancel" onClick="{{sp.close}}">{{t.cancel}}</button></sc-if><button type="submit" class="sp-go" disabled="{{sp.busy}}">{{sp.goText}}</button></div>
+<div class="sp-btns"><button type="button" class="sp-cancel" onClick="{{sp.close}}">{{t.cancel}}</button><button type="submit" class="sp-go" disabled="{{sp.busy}}">{{sp.goText}}</button></div>
 </form>
 </div>
 </sc-if>
@@ -998,8 +1015,8 @@ class Component extends DCLogic {
       copyLink: () => { const link = (Z.data && Z.data.family && Z.data.family.joinCode) || ''; const done = () => this.setState({ invMsg: t.copied + link }); try { navigator.clipboard.writeText(link).then(done, done); } catch (e) { done(); } },
       sp: (() => {
         const step = st.spStep || 0;
-        const T2 = en ? { pwSec: 'LOGIN PASSWORD', pw: 'Password', acct: 'Account', edit: 'Edit', cur: 'Current password', show: 'Show password', vT: 'Verify password', vS: 'Enter your current password to continue.', nT: 'New password', nS: 'Use at least 8 characters.', dT: 'Password updated', dS: 'Use your new password next time you sign in.', cont: 'Continue', save: 'Save', done: 'Done', wrong: 'That password is not right.' }
-          : { pwSec: '登入密码', pw: '密码', acct: '账号', edit: '编辑', cur: '当前密码', show: '显示密码', vT: '验证密码', vS: '输入你现在的密码以继续。', nT: '设置新密码', nS: '至少 8 个字符。', dT: '密码已更新', dS: '下次登入请使用新密码。', cont: '继续', save: '保存', done: '完成', wrong: '密码不正确。' };
+        const T2 = en ? { pwSec: 'LOGIN PASSWORD', pw: 'Password', acct: 'Account', edit: 'Edit', cur: 'Current password', show: 'Show password', vT: 'Verify password', vS: 'Enter your current password to continue.', nT: 'New password', nS: 'Use at least 8 characters.', cT: 'Confirm password', cS: 'Enter the new password again.', dT: 'Password updated', cont: 'Continue', save: 'Save', wrong: 'That password is not right.' }
+          : { pwSec: '登入密码', pw: '密码', acct: '账号', edit: '编辑', cur: '当前密码', show: '显示密码', vT: '验证密码', vS: '输入你现在的密码以继续。', nT: '新密码', nS: '至少 8 个字符。', cT: '确认密码', cS: '再输入一次新密码。', dT: '密码已更新', cont: '继续', save: '保存', wrong: '密码不正确。' };
         const close = () => this.setState({ spStep: 0, pw0: '', pw1: '', pw2: '', pwMsg: '', spShow: false, spBusy: false });
         const submit = (e) => {
           if (e && e.preventDefault) e.preventDefault();
@@ -1008,20 +1025,22 @@ class Component extends DCLogic {
             this.setState({ spBusy: true, pwMsg: '' });
             Z.verifyPassword(st.pw0).then(() => this.setState({ spStep: 2, spBusy: false, spShow: false, pwMsg: '' })).catch(() => this.setState({ spBusy: false, pwMsg: T2.wrong }));
           } else if (step === 2) {
+            if (String(st.pw1 || '').length < 8) { this.setState({ pwMsg: t.pwShort }); return; }
+            this.setState({ spStep: 3, pwMsg: '', spShow: false });
+          } else if (step === 3) {
             const a = String(st.pw1 || ''); const b = String(st.pw2 || '');
-            if (a.length < 8) { this.setState({ pwMsg: t.pwShort }); return; }
             if (a !== b) { this.setState({ pwMsg: t.pwDiff }); return; }
             this.setState({ spBusy: true, pwMsg: '' });
-            Z.updatePassword(a).then(() => this.setState({ spStep: 3, spBusy: false, pw0: '', pw1: '', pw2: '' })).catch((er) => this.setState({ spBusy: false, pwMsg: t.failed + er.message }));
+            Z.updatePassword(a).then(() => { this.setState({ spStep: 0, spBusy: false, pw0: '', pw1: '', pw2: '', spOk: true }); clearTimeout(this._spT); this._spT = setTimeout(() => this.setState({ spOk: false }), 4000); }).catch((er) => this.setState({ spBusy: false, pwMsg: t.failed + er.message }));
           } else close();
         };
         return Object.assign({}, T2, {
-          on: step > 0, step1: step === 1, step2: step === 2, notDone: step !== 3,
+          on: step > 0, step1: step === 1, step2: step === 2, step3: step === 3, ok: !!st.spOk,
           s1: step >= 1 ? 'on' : '', s2: step >= 2 ? 'on' : '', s3: step >= 3 ? 'on' : '',
-          boxTitle: step === 1 ? T2.vT : step === 2 ? T2.nT : T2.dT, boxSub: step === 1 ? T2.vS : step === 2 ? T2.nS : T2.dS,
-          goText: step === 3 ? T2.done : step === 2 ? T2.save : T2.cont, busy: !!st.spBusy,
+          boxTitle: step === 1 ? T2.vT : step === 2 ? T2.nT : T2.cT, boxSub: step === 1 ? T2.vS : step === 2 ? T2.nS : T2.cS,
+          goText: step === 3 ? T2.save : T2.cont, busy: !!st.spBusy,
           type: st.spShow ? 'text' : 'password',
-          open: () => this.setState({ spStep: 1, pw0: '', pw1: '', pw2: '', pwMsg: '', spShow: false }),
+          open: () => this.setState({ spStep: 1, pw0: '', pw1: '', pw2: '', pwMsg: '', spShow: false, spOk: false }),
           close: close, stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, submit: submit,
           eye: () => this.setState({ spShow: !st.spShow }),
           setPw0: (e) => this.setState({ pw0: e.target.value })
