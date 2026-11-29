@@ -256,7 +256,7 @@
     return sb;
   }
   function q(p) { return p.then(function (r) { if (r.error) throw r.error; return r.data; }); }
-  function fromMsg(m) { return { id: m.id, room: m.room || 'family', sender: m.sender, name: m.sender_name || '', body: m.body || '', photo: m.photo_path || '', at: m.created_at }; }
+  function fromMsg(m) { return { id: m.id, room: m.room || 'family', sender: m.sender, name: m.sender_name || '', body: m.body || '', photo: m.photo_path || '', kind: m.kind || 'text', extra: m.extra || {}, at: m.created_at }; }
   function fromRow(r) {
     var p = { id: r.id, key: r.member_key, clanId: r.clan_id, userId: r.user_id, createdBy: r.created_by || null, avatar: r.avatar_path || '', updatedAt: r.updated_at };
     Object.keys(COLS).forEach(function (k) { var v = r[COLS[k]]; p[k] = v === null || v === undefined ? (k === 'father' || k === 'mother' || k === 'spouse' ? null : '') : v; });
@@ -297,7 +297,8 @@
           q(c.from('activity').select('at, by_name, what').eq('family_id', fid).order('at', { ascending: false }).limit(40)),
           q(c.from('family_users').select('*').eq('family_id', fid)),
           q(c.from('messages').select('*').eq('family_id', fid).order('created_at', { ascending: false }).limit(400)).catch(function () { return []; }),
-          q(c.rpc('zy_my_invites', { p_family: fid })).catch(function () { return []; })
+          q(c.rpc('zy_my_invites', { p_family: fid })).catch(function () { return []; }),
+          q(c.from('message_votes').select('message_id, user_id, choice').eq('family_id', fid)).catch(function () { return []; })
         ]).then(function (r) {
           var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: r[0].join_code, view: r[0].view_scope === 'all' ? 'all' : 'direct' }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
           r[1].forEach(function (row) { d.people[row.id] = fromRow(row); });
@@ -306,6 +307,8 @@
           d.log = r[4].map(function (g) { return { at: g.at, by: g.by_name, what: g.what }; });
           d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at }; });
           d.messages = (r[6] || []).map(fromMsg).reverse();
+          d.votes = {};
+          (r[8] || []).forEach(function (v) { if (v.choice) (d.votes[v.message_id] = d.votes[v.message_id] || {})[v.user_id] = v.choice; });
           d.invites = (r[7] || []).map(function (x) { return { clanId: x.clan_id, surname: String(x.surname || '').toUpperCase(), code: x.join_code, key: x.clan_key, people: x.people }; });
           listen(fid);
           return d;
@@ -323,6 +326,13 @@
         d.messages = d.messages || [];
         if (ev.eventType === 'INSERT' && ev.new && !d.messages.some(function (m) { return m.id === ev.new.id; })) d.messages.push(fromMsg(ev.new));
         if (ev.eventType === 'DELETE' && ev.old) d.messages = d.messages.filter(function (m) { return m.id !== ev.old.id; });
+        emit();
+      });
+      channel.on('postgres_changes', { event: '*', schema: 'public', table: 'message_votes', filter: 'family_id=eq.' + fid }, function (ev) {
+        var d = state.data; if (!d || !ev.new || !ev.new.message_id) return;
+        d.votes = d.votes || {};
+        var vm = d.votes[ev.new.message_id] = d.votes[ev.new.message_id] || {};
+        if (ev.new.choice) vm[ev.new.user_id] = ev.new.choice; else delete vm[ev.new.user_id];
         emit();
       });
       ['members', 'photos', 'families'].forEach(function (t) {
@@ -878,11 +888,13 @@
       var t = Math.max.apply(null, [Date.now()].concat(l.map(function (m) { return Date.parse(m.at) || 0; })));
       if ((Date.parse(ls(readKey(room)) || '') || 0) < t) { ls(readKey(room), new Date(t).toISOString()); emit(); }
     },
-    sendMessage: function (room, body, file) {
+    sendMessage: function (room, body, file, opt) {
       body = String(body || '').trim().slice(0, 4000);
       if (!body && !file) return Promise.resolve(null);
+      var kind = (opt && (opt.kind === 'poll' || opt.kind === 'event')) ? opt.kind : 'text';
+      var extra = (opt && opt.extra) || {};
       var id = mode() === 'cloud' ? uuid() : 'm_' + code('', 10).toLowerCase();
-      var msg = { id: id, room: room, sender: myUid(), name: myName(), body: body, photo: '', at: now(), pending: true };
+      var msg = { id: id, room: room, sender: myUid(), name: myName(), body: body, photo: '', kind: kind, extra: extra, at: now(), pending: true };
       var d = state.data;
       d.messages = d.messages || [];
       d.messages.push(msg);
@@ -891,16 +903,33 @@
       return pic.then(function (path) {
         msg.photo = path || '';
         if (mode() === 'cloud') {
-          return q(sb.from('messages').insert({ id: id, family_id: state.familyId, room: room, sender: myUid(), sender_name: msg.name, body: body, photo_path: msg.photo }));
+          return q(sb.from('messages').insert({ id: id, family_id: state.familyId, room: room, sender: myUid(), sender_name: msg.name, body: body, photo_path: msg.photo, kind: kind, extra: extra }));
         }
         var dd = demoRead(); dd.messages = dd.messages || []; demoChatSeed(dd);
-        dd.messages.push({ id: id, room: room, sender: msg.sender, name: msg.name, body: body, photo: msg.photo, at: msg.at });
+        dd.messages.push({ id: id, room: room, sender: msg.sender, name: msg.name, body: body, photo: msg.photo, kind: kind, extra: extra, at: msg.at });
         if (dd.messages.length > 500) dd.messages = dd.messages.slice(-500);
         demoWrite(dd);
         notifyTabs();
       }).then(function () { delete msg.pending; ZY.markRead(room); emit(); return id; }, function (e) {
         msg.failed = true; delete msg.pending; state.error = errMsg(e); emit(); throw e;
       });
+    },
+    // answers to a poll or event: { accountId: choice }
+    votes: function (id) { return (state.data && state.data.votes && state.data.votes[id]) || {}; },
+    vote: function (id, choice) {
+      var d = state.data; if (!d) return Promise.resolve();
+      var me = myUid();
+      d.votes = d.votes || {};
+      var vm = d.votes[id] = d.votes[id] || {};
+      choice = String(choice || '');
+      if (vm[me] === choice) choice = '';   // tapping your answer again takes it back
+      if (choice) vm[me] = choice; else delete vm[me];
+      emit();
+      if (mode() === 'cloud') {
+        return q(sb.from('message_votes').upsert({ message_id: id, user_id: me, family_id: state.familyId, choice: choice, at: now() }, { onConflict: 'message_id,user_id' })).catch(function (e) { state.error = errMsg(e); emit(); });
+      }
+      var dd = demoRead(); dd.votes = dd.votes || {}; dd.votes[id] = vm; demoWrite(dd); notifyTabs();
+      return Promise.resolve();
     },
     deleteMessage: function (id) {
       var d = state.data;
