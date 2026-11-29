@@ -1306,6 +1306,8 @@ class Component extends DCLogic {
         const pre = viaM ? '外' : '';
         if (u === 3) return pre + (m ? '曾祖父' : '曾祖母');
         if (u === 4) return pre + (m ? '高祖父' : '高祖母');
+        if (u === 5) return pre + (m ? '天祖父' : '天祖母');
+        if (u === 6) return pre + (m ? '烈祖父' : '烈祖母');
         return '远祖';
       }
       if (u === 1) {
