@@ -166,6 +166,22 @@ $$;
 
 
 -- ---------------------------------------------------------------- who can see whom
+-- Other partners besides the one spouse: an earlier marriage (ex), a spouse who died (late), another wife
+-- or husband at the same time (wife), or an unmarried partner (partner). One row per pair, stored with a < b.
+create table if not exists public.partners (
+  family_id  uuid not null references public.families (id) on delete cascade,
+  a          uuid not null references public.members (id) on delete cascade,
+  b          uuid not null references public.members (id) on delete cascade,
+  kind       text not null default 'ex' check (kind in ('ex', 'late', 'wife', 'partner')),
+  created_by uuid default auth.uid() references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b)
+);
+create index if not exists partners_family_idx on public.partners (family_id);
+alter table public.partners enable row level security;
+grant select, insert, update, delete on public.partners to authenticated;
+
 -- A person's own surname line (father's side), their mother's line and their spouse's line are
 -- "their" big families. In each big family you see everyone in the line, their husbands and wives,
 -- and the children of the line's daughters. You do not see the other families those relatives
@@ -200,6 +216,8 @@ returns uuid[] language sql stable security definer set search_path = public as 
     select id as x from core
     union select fm.id from fm where fm.spouse_id in (select id from core)
     union select fm.spouse_id from fm where fm.id in (select id from core) and fm.spouse_id is not null
+    union select p.b from public.partners p where p.family_id = fid and p.a in (select id from core)
+    union select p.a from public.partners p where p.family_id = fid and p.b in (select id from core)
     union select fm.id from fm where fm.father_id is null and fm.mother_id is null and fm.spouse_id is null
       and not exists (select 1 from fm c where c.father_id = fm.id or c.mother_id = fm.id or c.spouse_id = fm.id)
     union select me
@@ -464,6 +482,20 @@ create policy members_add on public.members for insert to authenticated with che
 drop policy if exists members_edit on public.members;
 create policy members_edit on public.members for update to authenticated using (id = any ((select public.zy_visible_members())::uuid[])) with check (public.zy_is_member(family_id));
 drop policy if exists members_remove on public.members;
+drop policy if exists partners_read on public.partners;
+create policy partners_read on public.partners for select to authenticated using (public.zy_is_member(family_id));
+drop policy if exists partners_add on public.partners;
+create policy partners_add on public.partners for insert to authenticated with check (public.zy_is_member(family_id)
+  and a = any ((select public.zy_visible_members())::uuid[]) and b = any ((select public.zy_visible_members())::uuid[])
+  and exists (select 1 from public.members m where m.id = a and m.family_id = partners.family_id)
+  and exists (select 1 from public.members m where m.id = b and m.family_id = partners.family_id));
+drop policy if exists partners_change on public.partners;
+create policy partners_change on public.partners for update to authenticated
+  using (public.zy_is_member(family_id) and a = any ((select public.zy_visible_members())::uuid[]))
+  with check (public.zy_is_member(family_id) and a = any ((select public.zy_visible_members())::uuid[]) and b = any ((select public.zy_visible_members())::uuid[]));
+drop policy if exists partners_remove on public.partners;
+create policy partners_remove on public.partners for delete to authenticated
+  using (public.zy_is_member(family_id) and (a = any ((select public.zy_visible_members())::uuid[]) or b = any ((select public.zy_visible_members())::uuid[])));
 create policy members_remove on public.members for delete to authenticated using (id = any ((select public.zy_visible_members())::uuid[])
   and (public.zy_is_admin(family_id) or (user_id is null and (created_by = auth.uid() or name = '（待补充）' or name_en = '(to be added)'))));
 
@@ -659,5 +691,6 @@ begin
     begin alter publication supabase_realtime add table public.families; exception when duplicate_object then null; end;
     begin alter publication supabase_realtime add table public.messages; exception when duplicate_object then null; end;
     begin alter publication supabase_realtime add table public.message_votes; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.partners; exception when duplicate_object then null; end;
   end if;
 end $$;

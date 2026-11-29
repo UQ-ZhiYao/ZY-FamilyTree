@@ -130,6 +130,9 @@ header.top{position:relative;z-index:5}
 .tl-pc{fill:none;stroke:var(--z36);stroke-width:2;stroke-linejoin:round}
 .tl-pc.dl{stroke:var(--z1);stroke-width:2.6;opacity:.85}
 .tl-cp{fill:none;stroke:var(--z20);stroke-width:2;stroke-dasharray:5 5}
+.tl-cp.k-ex{stroke-dasharray:10 6;opacity:.6}
+.tl-cp.k-late{stroke-dasharray:2 5;opacity:.7}
+.tl-cp.k-partner{stroke-dasharray:1 6;stroke-linecap:round}
 .tn{position:absolute;width:124px;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-26px);cursor:pointer;animation:tnIn .45s cubic-bezier(.2,.8,.3,1.1) backwards}
 @keyframes tnIn{from{opacity:0;transform:translate(-50%,-14px) scale(.85)}}
 .tn-av{position:relative;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--ring);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;box-shadow:0 0 0 5px color-mix(in srgb,var(--ring) 16%,transparent);transition:transform .2s ease}
@@ -210,6 +213,9 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 .nl-cp{fill:none;stroke:var(--tmat);stroke-width:2.2;opacity:.75;transition:opacity .2s}
 .nl.hi{opacity:1;stroke:var(--z1);stroke-width:3}
 .nl-cp.hi{opacity:1}
+.nl-cp.k-ex{stroke-dasharray:10 6}
+.nl-cp.k-late{stroke-dasharray:2 5}
+.nl-cp.k-partner{stroke-dasharray:1 6;stroke-linecap:round}
 .nl.dim,.nl-cp.dim{opacity:.07}
 .tn{transition:opacity .2s}
 .tn.dim{opacity:.22}
@@ -611,6 +617,10 @@ class Component extends DCLogic {
     Object.keys(kids).forEach((k) => kids[k].sort(byBirth));
     const spouse = {};
     ids.forEach((id) => { const s = P(id).spouse; if (has(s) && s !== id) { spouse[id] = spouse[id] || s; spouse[s] = spouse[s] || id; } });
+    // other partners: PK[a][b] = 'ex' | 'late' | 'wife' | 'partner'
+    const PK = {};
+    ids.forEach((id) => ((P(id) || {}).partners || []).forEach((x) => { if (has(x.id) && x.id !== id && spouse[id] !== x.id) { (PK[id] = PK[id] || {})[x.id] = x.kind; (PK[x.id] = PK[x.id] || {})[id] = x.kind; } }));
+    const partnersOf = (id) => Object.keys(PK[id] || {});
     // ---------- generations: parents one row up, children one row down, spouses on the same row ----------
     const gen = {};
     const bfs = (start, g0) => {
@@ -621,6 +631,7 @@ class Component extends DCLogic {
         const g = gen[x];
         const nb = parents(x).map((y) => [y, g - 1]).concat((kids[x] || []).map((y) => [y, g + 1]));
         if (spouse[x]) nb.push([spouse[x], g]);
+        partnersOf(x).forEach((y) => nb.push([y, g]));
         nb.forEach((e) => { if (gen[e[0]] === undefined) { gen[e[0]] = e[1]; q.push(e[0]); } });
       }
     };
@@ -739,11 +750,12 @@ class Component extends DCLogic {
         }
         return null;
       };
-      const SPZ = { 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 伯父: '伯母', 叔叔: '婶婶', 姑姑: '姑丈', 舅舅: '舅妈', 姨妈: '姨丈', 儿子: '儿媳', 女儿: '女婿', 侄子: '侄媳', 侄女: '侄女婿', 外甥: '外甥媳', 外甥女: '外甥女婿', 孙子: '孙媳', 孙女: '孙女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 伯公: '伯婆', 叔公: '叔婆', 姑婆: '姑公', 舅公: '舅婆', 姨婆: '姨公', 堂哥: '堂嫂', 表哥: '表嫂', 堂弟: '堂弟媳', 表弟: '表弟媳', 堂姐: '堂姐夫', 表姐: '表姐夫', 堂妹: '堂妹夫', 表妹: '表妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑丈', 表伯: '表伯母', 表叔: '表婶', 表姑: '表姑丈', 表舅: '表舅妈', 表姨: '表姨丈', 父亲: '母亲', 母亲: '父亲', 爷爷: '奶奶', 奶奶: '爷爷', 外公: '外婆', 外婆: '外公' };
-      const SPE = { 'Older brother': 'Sister-in-law', 'Younger brother': 'Sister-in-law', 'Older sister': 'Brother-in-law', 'Younger sister': 'Brother-in-law', Uncle: 'Aunt', Aunt: 'Uncle', Son: 'Daughter-in-law', Daughter: 'Son-in-law', 'Great-uncle': 'Great-aunt', 'Great-aunt': 'Great-uncle', Father: 'Mother', Mother: 'Father', Grandpa: 'Grandma', Grandma: 'Grandpa' };
+      const SPZ = { 父亲: '继母', 母亲: '继父', 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 伯父: '伯母', 叔叔: '婶婶', 姑姑: '姑丈', 舅舅: '舅妈', 姨妈: '姨丈', 儿子: '儿媳', 女儿: '女婿', 侄子: '侄媳', 侄女: '侄女婿', 外甥: '外甥媳', 外甥女: '外甥女婿', 孙子: '孙媳', 孙女: '孙女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 伯公: '伯婆', 叔公: '叔婆', 姑婆: '姑公', 舅公: '舅婆', 姨婆: '姨公', 堂哥: '堂嫂', 表哥: '表嫂', 堂弟: '堂弟媳', 表弟: '表弟媳', 堂姐: '堂姐夫', 表姐: '表姐夫', 堂妹: '堂妹夫', 表妹: '表妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑丈', 表伯: '表伯母', 表叔: '表婶', 表姑: '表姑丈', 表舅: '表舅妈', 表姨: '表姨丈', 父亲: '母亲', 母亲: '父亲', 爷爷: '奶奶', 奶奶: '爷爷', 外公: '外婆', 外婆: '外公' };
+      const SPE = { Father: 'Stepmother', Mother: 'Stepfather', 'Older brother': 'Sister-in-law', 'Younger brother': 'Sister-in-law', 'Older sister': 'Brother-in-law', 'Younger sister': 'Brother-in-law', Uncle: 'Aunt', Aunt: 'Uncle', Son: 'Daughter-in-law', Daughter: 'Son-in-law', 'Great-uncle': 'Great-aunt', 'Great-aunt': 'Great-uncle', Father: 'Mother', Mother: 'Father', Grandpa: 'Grandma', Grandma: 'Grandpa' };
       const full = (id) => {
         if (id === ego) return t.me;
         if (spouse[ego] === id) return M(id) ? t.husband : t.wife;
+        if ((PK[ego] || {})[id]) return pkWord(PK[ego][id], M(id));
         const b = blood(id);
         if (b) return b;
         const sp = spouse[id];
@@ -757,10 +769,17 @@ class Component extends DCLogic {
             return SPZ[bs] || (bs + '的' + (M(id) ? '丈夫' : '妻子'));
           }
         }
+        // someone's earlier, late or other partner
+        for (const q of partnersOf(id)) {
+          const bq = blood(q);
+          if (bq && bq !== t.me) return en ? bq + '’s ' + pkWord(PK[id][q], M(id)).toLowerCase() : bq + '的' + pkWord(PK[id][q], M(id));
+        }
         return null;
       };
       return (kinMemo[ego] = { blood: blood, full: full });
     };
+    const pkWord = (k, m) => (en ? ({ ex: m ? 'Ex-husband' : 'Ex-wife', late: m ? 'Late husband' : 'Late wife', wife: m ? 'Husband' : 'Wife', partner: 'Partner' })[k]
+      : ({ ex: m ? '前夫' : '前妻', late: m ? '亡夫' : '亡妻', wife: m ? '丈夫' : '妻子', partner: '伴侣' })[k]) || '';
     const term = (id) => {
       if (!has(meId)) return '';
       const mine = kin(meId).full(id);
@@ -804,8 +823,7 @@ class Component extends DCLogic {
       const b = bside(id);
       if (b) return b;
       if (HH[id] || !has(meId)) return 0;
-      const sp = spouse[id];
-      if (sp) { const b2 = bside(sp); if (b2) return b2; if (HH[sp]) return 0; }
+      for (const sp of [spouse[id]].concat(partnersOf(id))) { if (!sp) continue; const b2 = bside(sp); if (b2) return b2; if (HH[sp]) return 0; }
       return 2;
     };
     // one side at a time: opening a branch on one side folds the other side back to my father / mother
@@ -825,7 +843,7 @@ class Component extends DCLogic {
     const openAll = fm0 === 'all' || !!PICK[fm0];
     if (openAll) ids.forEach((id) => { openD[id] = 1; openU[id] = 1; });
     const V = {};
-    const addV = (id) => { if (has(id) && !V[id]) { V[id] = 1; if (spouse[id] && !V[spouse[id]]) V[spouse[id]] = 1; } };
+    const addV = (id) => { if (has(id) && !V[id]) { V[id] = 1; if (spouse[id] && !V[spouse[id]]) V[spouse[id]] = 1; partnersOf(id).forEach((y) => { V[y] = 1; }); } };
     if (has(meId)) {
       addV(meId);
       // all my ancestors (both sides) and all my descendants, each with their spouse
@@ -905,8 +923,26 @@ class Component extends DCLogic {
     const units = [];
     Vids.slice().sort(byBirth).forEach((id) => {
       if (unitOf[id] !== undefined) return;
-      const s = vsp(id);
-      const mem = s && unitOf[s] === undefined && gen[s] === gen[id] ? (M(id) || !M(s) ? [id, s] : [s, id]) : [id];
+      // a person, their spouse and any other partners side by side; earlier marriages on the far side
+      const grp = [id];
+      const stG = [id];
+      while (stG.length) {
+        const x = stG.pop();
+        [vsp(x)].concat(partnersOf(x).filter(inV)).forEach((y) => { if (y && unitOf[y] === undefined && gen[y] === gen[id] && grp.indexOf(y) < 0) { grp.push(y); stG.push(y); } });
+      }
+      let mem;
+      if (grp.length <= 2) mem = grp.length === 2 ? (M(grp[0]) || !M(grp[1]) ? grp : [grp[1], grp[0]]) : grp;
+      else {
+        const deg = (x) => (vsp(x) && grp.indexOf(vsp(x)) >= 0 ? 1 : 0) + partnersOf(x).filter((y) => grp.indexOf(y) >= 0).length;
+        const c = grp.slice().sort((a, b) => deg(b) - deg(a) || byBirth(a, b))[0];
+        const sp = vsp(c) && grp.indexOf(vsp(c)) >= 0 ? vsp(c) : null;
+        const rest = grp.filter((x) => x !== c && x !== sp).sort(byBirth);
+        const far = rest.filter((x) => (PK[c] || {})[x] === 'ex' || (PK[c] || {})[x] === 'late');
+        const near = rest.filter((x) => far.indexOf(x) < 0);
+        // one partner on each side when possible, so every couple line stays short
+        const left = far.length ? far : near.splice(0, 1);
+        mem = left.concat([c], sp ? [sp] : [], near);
+      }
       const u = { i: units.length, mem: mem, g: gen[id] };
       mem.forEach((x) => { unitOf[x] = u.i; });
       units.push(u);
@@ -1094,11 +1130,13 @@ class Component extends DCLogic {
         open: () => { if (this._tvMoved) return; this.setState({ nhl: selId === id ? null : id }); }
       });
     }));
+    const cpPairs = [];
+    units.forEach((u) => { for (let i = 0; i < u.mem.length; i++) for (let j = i + 1; j < u.mem.length; j++) { const a = u.mem[i]; const b = u.mem[j]; const k = spouse[a] === b ? 'sp' : (PK[a] || {})[b]; if (k) cpPairs.push({ a: a, b: b, k: k, g: u.g, near: j === i + 1 }); } });
     const line = (d, k) => paths.push({ d: d, cls: k });
     const SC = (sd) => (sd < 0 ? ' pat' : (sd === 1 ? ' mat' : ' own'));
     const hk = (on) => (selId ? (on ? ' hi' : ' dim') : '');
     // couples: a short solid line between partners
-    units.forEach((u) => { if (u.mem.length === 2) line('M' + Y[u.g] + ' ' + (memX(u.mem[0]) + (u.mem[0] === meId ? R0 + 50 : R0 + 40)) + 'V' + (memX(u.mem[1]) - R0 - 2), 'nl-cp' + hk(!!LIN[u.mem[0]] && !!LIN[u.mem[1]])); });
+    cpPairs.forEach((c) => { const y1 = memX(c.a); const y2 = memX(c.b); const x = Y[c.g]; line(c.near ? 'M' + x + ' ' + (y1 + (c.a === meId ? R0 + 50 : R0 + 40)) + 'V' + (y2 - R0 - 2) : 'M' + (x - R0 - 2) + ' ' + y1 + 'Q' + (x - R0 - 60) + ' ' + ((y1 + y2) / 2) + ' ' + (x - R0 - 2) + ' ' + y2, 'nl-cp k-' + c.k + hk(!!LIN[c.a] && !!LIN[c.b])); });
     // every parent to every child: one smooth curve each, from under the parent's name to the top of the child
     Vids.forEach((c) => vp(c).forEach((q) => {
       if (Y[gen[q]] === undefined || Y[gen[c]] === undefined || gen[q] >= gen[c]) return;
