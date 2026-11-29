@@ -524,7 +524,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-if value="{{show}}" hint-placeholder-val="{{true}}">
 <sc-if value="{{addNote}}" hint-placeholder-val="{{false}}"><span class="u-msg">{{t.addFor}}{{addNote}}</span></sc-if>
 <form class="pfform" onSubmit="{{onSubmit}}">
-<div class="pfh pftop"><h1>{{pageTitle}}</h1><sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><button type="button" class="pfedit ed-all" onClick="{{editAll}}">{{t.edit}}</button></sc-if><sc-if value="{{editing}}" hint-placeholder-val="{{false}}"><span class="pfact"><button type="button" class="pfcan" onClick="{{discard}}">{{t.cancel}}</button><button type="submit" class="pfsave" disabled="{{busy}}">{{saveText}}</button></span></sc-if></div>
+<div class="pfh pftop"><h1>{{pageTitle}}</h1><sc-if value="{{showEdit}}" hint-placeholder-val="{{true}}"><button type="button" class="pfedit ed-all" onClick="{{editAll}}">{{t.edit}}</button></sc-if><sc-if value="{{editing}}" hint-placeholder-val="{{false}}"><span class="pfact"><button type="button" class="pfcan" onClick="{{discard}}">{{t.cancel}}</button><button type="submit" class="pfsave" disabled="{{busy}}">{{saveText}}</button></span></sc-if></div>
 <section class="pfsec">
 <div class="pfh"><h2>{{t.basicU}}</h2></div>
 <sc-if value="{{vw.basic}}" hint-placeholder-val="{{true}}">
@@ -989,7 +989,7 @@ class Component extends DCLogic {
     return {
       me: ME,
       editAll: () => { this._dirty = false; this._dk = ''; this.setState({ edSec: 'all', msg: '' }); },
-      vw: vwO, ed: edO, edit: editO, editing: !!ES, notEditing: !ES,
+      vw: vwO, ed: edO, edit: editO, editing: !!ES, notEditing: !ES, showEdit: !ES && (isNew || !Z || !Z.canEdit || Z.canEdit(id)),
       vHome: view === 'home', vBack: view !== 'home', backText: meView ? t.mMe : t.backGen, vSettings: view === 'settings', vInvite: view === 'invite', vPass: view === 'pass', vForm: view === 'profile',
       push: (() => {
         if (view === 'settings' && !this._pushAsked && Z) { this._pushAsked = true; Z.pushState().then((s) => this.setState({ push: s }), () => this.setState({ push: 'unsupported' })); }
@@ -1068,7 +1068,7 @@ class Component extends DCLogic {
       avUrl: avUrl, noAv: !avUrl, noUpload: isNew || !id,
       mapHref: !isNew && id ? this._zyHref('Circle', 'center=' + encodeURIComponent(id)) : '',
       adminHref: this._zyHref('Admin'),
-      canDelete: !isNew && !!p && !!Z && id !== Z.meId, askDel: !!st.askDel, noAsk: !st.askDel,
+      canDelete: !isNew && !!p && !!Z && id !== Z.meId && (!Z.canEdit || Z.isAdmin || (!p.userId && Z.canEdit(id))), askDel: !!st.askDel, noAsk: !st.askDel,
       delAsk: () => this.setState({ askDel: true }), delNo: () => this.setState({ askDel: false }),
       delYes: () => { this.setState({ busy: true }); Z.deletePerson(id).then(() => { this._dirty = false; this._zyGo(this._zyHref('Admin')); }).catch((e) => this.setState({ busy: false, askDel: false, msg: t.failed + e.message, msgErr: true })); },
       discard: () => { this._dirty = false; this._dk = ''; this.setState({ msg: '', askDel: false, edSec: '', tick: (st.tick || 0) + 1 }); },
