@@ -1,11 +1,11 @@
 // Zenith Yield service worker: caches the app's own files so it opens offline after the first visit.
 // Family data (Supabase) is never cached here.
-const CACHE = 'zenith-yield-v72';
+const CACHE = 'zenith-yield-v73';
 // Photos and avatars: kept on the device by file name (each upload has its own name, so a saved copy never goes stale).
 const MEDIA = 'zenith-media-v2';
 const MEDIA_MAX = 400;
 const SHELL = [
-  './app/Login.dc.html', './app/Circle.dc.html', './app/Tree.dc.html', './app/Photos.dc.html', './app/Chat.dc.html', './app/Profile.dc.html', './app/Admin.dc.html', './app/Discover.dc.html',
+  './app/Login.dc.html', './app/Circle.dc.html', './app/Tree.dc.html', './app/Network.dc.html', './app/Photos.dc.html', './app/Chat.dc.html', './app/Profile.dc.html', './app/Admin.dc.html', './app/Discover.dc.html',
   './assets/support.js', './assets/zy-store.js', './assets/zy-config.js', './assets/vendor/supabase.js', './manifest.webmanifest',
   './assets/icons/zy-icon-192.png', './assets/icons/zy-icon-512.png', './assets/icons/zy-apple-touch-180.png'
 ];

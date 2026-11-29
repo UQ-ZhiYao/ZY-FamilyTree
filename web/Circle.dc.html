@@ -755,14 +755,14 @@ class Component extends DCLogic {
     const light = st.theme === 'light';
     const setT = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zhiye-theme', v); } catch (er) {} this.setState({ theme: v }, () => this._zyPost()); };
     let view = 'circle';
-    try { if (window.localStorage.getItem('zy-view') === 'tree') view = 'tree'; } catch (er) {}
+    try { const vv = window.localStorage.getItem('zy-view'); if (vv === 'tree' || vv === 'network') view = vv; } catch (er) {}
     const setV = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zy-view', v); } catch (er) {} this.setState({ zyView: v }); };
     const setL = (v) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); try { window.localStorage.setItem('zy-lang', v); } catch (er) {} try { document.documentElement.lang = v === 'en' ? 'en' : 'zh-CN'; } catch (er) {} this.setState({ lang: v }, () => this._zyPost()); };
     return {
       setLangZh: setL('zh'), setLangEn: setL('en'), setThemeDark: setT('dark'), setThemeLight: setT('light'),
       toggleLang: setL(en ? 'zh' : 'en'), toggleTheme: setT(light ? 'dark' : 'light'), langNext: en ? '中' : 'EN', langAria: en ? '切换到中文' : 'Switch to English', themeAria: light ? (en ? 'Dark theme' : '深色') : (en ? 'Light theme' : '浅色'), isLightTheme: light, isDarkTheme: !light,
-      setViewCircle: setV('circle'), setViewTree: setV('tree'), vcCls: view === 'tree' ? 'zp' : 'zp on', vtCls: view === 'tree' ? 'zp on' : 'zp',
-      prefView: en ? 'Family map' : '家族图谱', circleText: en ? 'Circle' : '关系圈', treeText: en ? 'Tree' : '族谱树',
+      setViewCircle: setV('circle'), setViewTree: setV('tree'), setViewNet: setV('network'), vcCls: view === 'circle' ? 'zp on' : 'zp', vtCls: view === 'tree' ? 'zp on' : 'zp', vnCls: view === 'network' ? 'zp on' : 'zp',
+      prefView: en ? 'Family map' : '家族图谱', circleText: en ? 'Circle' : '关系圈', treeText: en ? 'Tree' : '族谱树', netText: en ? 'Network' : '关系网',
       lzCls: en ? 'zp' : 'zp on', leCls: en ? 'zp on' : 'zp', tdCls: light ? 'zp' : 'zp on', tlCls: light ? 'zp on' : 'zp',
       darkText: en ? 'Dark' : '深色', lightText: en ? 'Light' : '浅色', navHome: en ? 'Home' : '首页', navStar: en ? 'Zodiac' : '星座', navSx: en ? 'Lunar' : '生肖', navAbout: en ? 'About' : '关于我们', prefLang: en ? 'Language' : '语言', prefTheme: en ? 'Appearance' : '外观'
     };
@@ -836,12 +836,12 @@ class Component extends DCLogic {
         const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!a) return;
         const h = a.getAttribute('href') || '';
-        const m = /^(Circle|Tree)\.dc\.html/.exec(h);
+        const m = /^(Circle|Tree|Network)\.dc\.html/.exec(h);
         if (!m) return;
-        if (a.hasAttribute('data-zy-view')) { try { window.localStorage.setItem('zy-view', m[1] === 'Tree' ? 'tree' : 'circle'); } catch (er) {} return; }
+        if (a.hasAttribute('data-zy-view')) { try { window.localStorage.setItem('zy-view', m[1] === 'Tree' ? 'tree' : (m[1] === 'Network' ? 'network' : 'circle')); } catch (er) {} return; }
         let v = '';
         try { v = window.localStorage.getItem('zy-view') || ''; } catch (er) {}
-        if (v === 'tree' && m[1] === 'Circle' && h === 'Circle.dc.html') a.setAttribute('href', 'Tree.dc.html');
+        if ((v === 'tree' || v === 'network') && m[1] === 'Circle' && h === 'Circle.dc.html') a.setAttribute('href', v === 'tree' ? 'Tree.dc.html' : 'Network.dc.html');
       }, true);
     } catch (e) {}
   }
@@ -1069,14 +1069,14 @@ class Component extends DCLogic {
       this._zyReclick = (e) => {
         const a = e.target && e.target.closest ? e.target.closest('a[aria-current="page"]') : null;
         if (!a || !(a.closest('.tabbar') || a.classList.contains('tab'))) return;
-        if (!/^(Circle|Tree)\.dc\.html/.test(a.getAttribute('href') || '')) return;
+        if (!/^(Circle|Tree|Network)\.dc\.html/.test(a.getAttribute('href') || '')) return;
         e.preventDefault(); e.stopPropagation();
         try { window.scrollTo(0, 0); } catch (er) {}
         this.setState({ sel: null, mode: 'up', hover: null, expand: null, center: 'me', lineFrom: null, tx: 0, ty: 0, sc: this.fitScale ? this.fitScale() : 1 });
       };
       document.addEventListener('click', this._zyReclick, true);
     }
-    try { if (!window.location.search && window.localStorage.getItem('zy-view') === 'tree') { window.location.replace(this._zyHref('Tree')); return; } } catch (e) {}
+    try { const zv = window.localStorage.getItem('zy-view'); if (!window.location.search && (zv === 'tree' || zv === 'network')) { window.location.replace(this._zyHref(zv === 'tree' ? 'Tree' : 'Network')); return; } } catch (e) {}
     this._loadTheme();
     const qc = this._zyQ('center');
     if (qc && window.ZY) window.ZY.ready().then(() => { const e = this._zyBase().EID[qc]; if (e && e !== 'me') this.setState({ center: e }); });
