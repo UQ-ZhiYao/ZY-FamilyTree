@@ -394,6 +394,11 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 /* home: 我的 (phone only), 今天, 星座, 生肖 */
 .dv-t-zd{grid-column:1}
 @media (min-width:900px){.dv-t-me{display:none}.dv-today{grid-column:1/-1}.dv-t-zd,.dv-t-lu{grid-column:span 3}}
+/* now: blue border; me: gold border; both: gold inside, blue outside */
+.zd-c.now{box-shadow:inset 0 0 0 2px #4D7CFE}
+.zd-c.me.now{box-shadow:inset 0 0 0 2px #D4A63A,0 0 0 2px #4D7CFE}
+.zd-now{color:#4D7CFE !important;background:color-mix(in srgb,#4D7CFE 16%,transparent) !important}
+.zd-g.emo{font-size:26px;background:color-mix(in srgb,#E2A23B 14%,transparent)}
 
 </style>
 </helmet>
@@ -492,7 +497,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <div class="zd-grid">
 <sc-for list="{{zd.xz.cards}}" as="z" hint-placeholder-count="12">
 <div class="{{z.cls}}">
-<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
+<div class="zd-top"><span class="{{z.gCls}}">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
 <sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-stack" title="{{z.names}}"><sc-for list="{{z.top}}" as="p" hint-placeholder-count="3"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span></sc-for><sc-if value="{{z.more}}" hint-placeholder-val="{{false}}"><span class="zd-more">+{{z.more}}</span></sc-if><span class="zd-cnt">{{z.cnt}}</span></div></sc-if>
 </div>
 </sc-for>
@@ -506,7 +511,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <div class="zd-grid">
 <sc-for list="{{zd.sx.cards}}" as="z" hint-placeholder-count="12">
 <div class="{{z.cls}}">
-<div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
+<div class="zd-top"><span class="{{z.gCls}}">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isNow}}" hint-placeholder-val="{{false}}"><em class="zd-now">{{z.nowTag}}</em></sc-if><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
 <sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-stack" title="{{z.names}}"><sc-for list="{{z.top}}" as="p" hint-placeholder-count="3"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span></sc-for><sc-if value="{{z.more}}" hint-placeholder-val="{{false}}"><span class="zd-more">+{{z.more}}</span></sc-if><span class="zd-cnt">{{z.cnt}}</span></div></sc-if>
 </div>
 </sc-for>
@@ -1063,14 +1068,14 @@ class Component extends DCLogic {
       for (let i = 0; i < 12; i++) {
         const ppl = groups[i] || [];
         cards.push({
-          g: zs === 'sx' ? AN.charAt(i) : XZ[i][2],
+          g: zs === 'sx' ? ['🐭', '🐮', '🐯', '🐰', '🐲', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'][i] : XZ[i][2], gCls: 'zd-g' + (zs === 'sx' ? ' emo' : ''),
           name: zs === 'sx' ? (en ? AN_EN[i] : BR.charAt(i) + AN.charAt(i)) : (en ? XZ[i][1] : XZ[i][0]),
           when: zs === 'sx' ? sxYears(i) : XZ[i][3],
           top: ppl.slice(0, 7), more: ppl.length > 7 ? ppl.length - 7 : 0, hasPpl: ppl.length > 0,
           cnt: ppl.length ? (en ? ppl.length + (ppl.length === 1 ? ' person' : ' people') : ppl.length + ' 位家人') : '',
           names: ppl.map((f) => f.name).join('、'),
           isMe: i === myI, isNow: i === nowI, nowTag: zs === 'sx' ? (en ? 'This year' : '今年') : (en ? 'Now' : '当前'),
-          cls: 'zd-c' + (zs === 'xz' ? ' xz' : '') + (i === myI ? ' me' : '') + (ppl.length || i === myI ? '' : ' dim')
+          cls: 'zd-c' + (zs === 'xz' ? ' xz' : '') + (i === myI ? ' me' : '') + (i === nowI ? ' now' : '') + (ppl.length || i === myI || i === nowI ? '' : ' dim')
         });
       }
       const mine = myI >= 0 ? (zs === 'sx' ? (en ? 'You are a ' + AN_EN[myI] : '你属' + AN.charAt(myI)) : (en ? 'You are ' + XZ[myI][1] : '你是' + XZ[myI][0])) : '';
