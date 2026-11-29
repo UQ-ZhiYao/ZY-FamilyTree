@@ -802,7 +802,7 @@
     // ----- chat -----
     get myUid() { return myUid(); },
     dmRoom: function (uid) { return 'dm:' + [myUid(), uid].sort().join(':'); },
-    rooms: function () {
+    rooms: function (extra) {
       var d = state.data || {};
       var msgs = d.messages || [];
       var me = myUid();
@@ -820,7 +820,34 @@
         if (!person) return;
         out.push({ id: room, kind: 'dm', userId: a.userId, email: a.email || '', person: person, last: last(room), unread: ZY.unread(room) });
       });
+      // one-to-one chats with family who have not joined yet ('dm:<my account>:m-<their id>'),
+      // plus the chat being opened right now (extra), so a new chat can start from anyone's card
+      var myMember = meId();
+      var seen = {};
+      out.forEach(function (r) { seen[r.id] = true; });
+      var cand = msgs.map(function (m) { return m.room; });
+      if (extra) cand.push(extra);
+      cand.forEach(function (room) {
+        if (!room || seen[room] || room.indexOf('dm:') !== 0) return;
+        var parts = room.slice(3).split(':');
+        var mine = parts.indexOf(me) >= 0 || (myMember && parts.indexOf('m-' + myMember) >= 0);
+        if (!mine) return;
+        var other = parts.filter(function (x) { return x !== me && x !== 'm-' + myMember; })[0];
+        if (!other) return;
+        var person = other.indexOf('m-') === 0 ? ZY.person(other.slice(2)) : ZY.people().filter(function (x) { return x.userId === other; })[0];
+        if (!person) return;
+        seen[room] = true;
+        out.push({ id: room, kind: 'dm', userId: person.userId || other, email: '', person: person, last: last(room), unread: ZY.unread(room) });
+      });
       return out;
+    },
+    // The one-to-one chat with a family member: by their account when they have joined, otherwise by their place in the family.
+    dmRoomFor: function (personId) {
+      var p = ZY.person(personId);
+      if (!p) return '';
+      if (p.userId) return p.userId === myUid() ? '' : ZY.dmRoom(p.userId);
+      if (personId === meId()) return '';
+      return 'dm:' + [myUid(), 'm-' + personId].sort().join(':');
     },
     messages: function (room) {
       var own = ZY.invites()[0];

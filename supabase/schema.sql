@@ -447,14 +447,24 @@ drop policy if exists activity_read on public.activity;
 create policy activity_read on public.activity for select to authenticated using (public.zy_is_member(family_id));
 drop policy if exists activity_add on public.activity;
 create policy activity_add on public.activity for insert to authenticated with check (public.zy_is_member(family_id));
+-- A one-to-one chat can be started with someone who has not joined yet: 'dm:<account>:m-<their member id>'.
+-- Once they join (their member row gets their account), the chat is theirs too.
+create or replace function public.zy_dm_mine(p_family uuid, p_room text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.members mm where mm.family_id = p_family and mm.user_id = auth.uid()
+    and position(('m-' || mm.id::text) in p_room) > 0)
+$$;
+grant execute on function public.zy_dm_mine(uuid, text) to authenticated;
 -- Chat rooms: 'clan:<id>' is a surname line's group (only its big family); 'dm:<a>:<b>' only those two accounts; 'family' is the older whole-space room.
 drop policy if exists messages_read on public.messages;
 create policy messages_read on public.messages for select to authenticated
   using (public.zy_is_member(family_id) and (room = 'family' or (room like 'dm:%' and position(auth.uid()::text in room) > 0)
+    or (room like 'dm:%' and public.zy_dm_mine(family_id, room))
     or (room like 'clan:%' and substr(room, 6)::uuid = any (public.zy_my_clans(family_id)))));
 drop policy if exists messages_add on public.messages;
 create policy messages_add on public.messages for insert to authenticated
   with check (public.zy_is_member(family_id) and sender = auth.uid() and (room = 'family' or (room like 'dm:%' and position(auth.uid()::text in room) > 0)
+    or (room like 'dm:%' and public.zy_dm_mine(family_id, room))
     or (room like 'clan:%' and substr(room, 6)::uuid = any (public.zy_my_clans(family_id)))));
 drop policy if exists messages_remove on public.messages;
 create policy messages_remove on public.messages for delete to authenticated using (sender = auth.uid());
@@ -545,6 +555,7 @@ returns table (endpoint text, p256dh text, auth text) language sql stable securi
     where fu.user_id is distinct from m.sender
       and (m.room = 'family'
         or (m.room like 'dm:%' and position(fu.user_id::text in m.room) > 0)
+        or (m.room like 'dm:%' and exists (select 1 from public.members mm where mm.family_id = m.family_id and mm.user_id = fu.user_id and position(('m-' || mm.id::text) in m.room) > 0))
         or (m.room like 'clan:%' and substr(m.room, 6)::uuid = any (public.zy_clans_for(m.family_id, fu.user_id))))
   )
   select s.endpoint, s.p256dh, s.auth from public.push_subs s where s.user_id in (select user_id from who)

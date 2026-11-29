@@ -702,7 +702,7 @@ class Component extends DCLogic {
     const bump = () => this.setState({ tick: (this.state.tick || 0) + 1 });
     const room = st.room !== undefined ? st.room : (this._zyQ('room') || null);
     const ready = !!(Z && Z.signedIn && Z.data);
-    const rooms = ready ? Z.rooms() : [];
+    const rooms = ready ? Z.rooms(room) : [];
     const people = ready ? Z.people() : [];
     const me = Z ? Z.myUid : null;
     const pByUid = {};
