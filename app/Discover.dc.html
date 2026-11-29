@@ -344,6 +344,21 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .zd-c.xz .zd-g{background:color-mix(in srgb,#0EA5E9 16%,transparent);color:#0EA5E9}
 .ev.past{opacity:.5}
 @media (min-width:900px){.dv-head{display:none}}
+.cal-d small{display:block;width:100%;padding:0 2px;box-sizing:border-box;text-align:center;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){
+.dvmain{max-width:1360px}
+.cal-wrap{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.cal-left{padding:26px 30px}
+.cal-right{padding:26px 30px;max-height:none}
+.cal-d{min-height:84px;padding-top:10px}
+.cal-d b{font-size:19px;width:36px;height:36px}
+.cal-d small{font-size:12px}
+.cal-wk span{font-size:13px}
+.cal-nav b{font-size:20px}
+.dv-panel{padding:32px 36px 36px}
+.dv-ph h1{font-size:30px}
+.zd-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 
 </style>
 </helmet>
@@ -417,21 +432,22 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 </div>
 </div>
 <div class="cal-right">
+<sc-if value="{{cal.showSel}}" hint-placeholder-val="{{false}}">
 <div class="dv-sec cal-selsec">
 <h2>{{cal.selTitle}}</h2>
-<sc-if value="{{cal.selNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noDay}}</p></sc-if>
 <div class="ev-list"><sc-for list="{{cal.sel}}" as="e" hint-placeholder-count="1">
 <div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="{{e.tagCls}}">{{e.tag}}</span></div>
 </sc-for></div>
 </div>
+</sc-if>
+<sc-if value="{{cal.showUp}}" hint-placeholder-val="{{true}}">
 <div class="dv-sec">
 <h2>{{cal.upTitle}}</h2>
-<sc-if value="{{cal.upNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noUp}}</p></sc-if>
 <div class="ev-list"><sc-for list="{{cal.up}}" as="e" hint-placeholder-count="4">
 <div class="{{e.cls}}"><span class="ev-dt"><small>{{e.mo}}</small><b>{{e.dd}}</b></span><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
 </sc-for></div>
-<sc-if value="{{cal.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{cal.missing}}</p></sc-if>
 </div>
+</sc-if>
 </div>
 </div>
 </section>
@@ -447,11 +463,9 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <div class="{{z.cls}}">
 <div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
 <sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-ppl"><sc-for list="{{z.ppl}}" as="p" hint-placeholder-count="2"><span class="zd-p"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span>{{p.name}}</span></sc-for></div></sc-if>
-<sc-if value="{{z.empty}}" hint-placeholder-val="{{true}}"><span class="zd-none">{{t.nobody}}</span></sc-if>
 </div>
 </sc-for>
 </div>
-<sc-if value="{{zd.sx.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{zd.sx.missing}}</p></sc-if>
 </div>
 <div class="zd-sec">
 <div class="zd-h"><h2>{{zd.xz.title}}</h2><sc-if value="{{zd.xz.mine}}" hint-placeholder-val="{{false}}"><span class="zd-mine">{{zd.xz.mine}}</span></sc-if><a class="dv-more" href="{{zd.xz.more}}">{{zd.xz.moreText}} ›</a></div>
@@ -460,11 +474,9 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 <div class="{{z.cls}}">
 <div class="zd-top"><span class="zd-g">{{z.g}}</span><div class="zd-nm"><b>{{z.name}}</b><span>{{z.when}}</span></div><sc-if value="{{z.isMe}}" hint-placeholder-val="{{false}}"><em class="zd-me">{{t.meTag}}</em></sc-if></div>
 <sc-if value="{{z.hasPpl}}" hint-placeholder-val="{{false}}"><div class="zd-ppl"><sc-for list="{{z.ppl}}" as="p" hint-placeholder-count="2"><span class="zd-p"><span class="ev-av sm" style="background: {{p.bg}}"><sc-if value="{{p.img}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt=""></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{true}}"><i class="{{p.chCls}}">{{p.ch}}</i></sc-if></span>{{p.name}}</span></sc-for></div></sc-if>
-<sc-if value="{{z.empty}}" hint-placeholder-val="{{true}}"><span class="zd-none">{{t.nobody}}</span></sc-if>
 </div>
 </sc-for>
 </div>
-<sc-if value="{{zd.xz.missing}}" hint-placeholder-val="{{false}}"><p class="dv-foot">{{zd.xz.missing}}</p></sc-if>
 </div>
 </section>
 </sc-if>
@@ -494,13 +506,14 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 </div>
 </div>
 <div class="lu-right">
+<sc-if value="{{lu.hasBd}}" hint-placeholder-val="{{true}}">
 <div class="dv-sec lu-bdsec">
 <h2>{{t.lunarBd}}</h2>
-<sc-if value="{{lu.bdNone}}" hint-placeholder-val="{{false}}"><p class="dv-none">{{t.noLunarBd}}</p></sc-if>
 <div class="ev-list"><sc-for list="{{lu.bds}}" as="e" hint-placeholder-count="3">
 <div class="ev"><span class="ev-av" style="background: {{e.bg}}"><sc-if value="{{e.img}}" hint-placeholder-val="{{false}}"><img src="{{e.img}}" alt=""></sc-if><sc-if value="{{e.noImg}}" hint-placeholder-val="{{true}}"><i class="{{e.chCls}}">{{e.ch}}</i></sc-if></span><div class="ev-tx"><b>{{e.title}}</b><span>{{e.sub}}</span></div><span class="ev-in">{{e.inTxt}}</span></div>
 </sc-for></div>
 </div>
+</sc-if>
 </div>
 </div>
 </section>
@@ -958,7 +971,8 @@ class Component extends DCLogic {
         }
         if (x.gone && x.dd && x.dd.m && x.dd.d && Y > x.dd.y) add(fix(Y, x.dd.m, x.dd.d), Object.assign({ kind: 'mem', tag: t.memorial, title: en ? nm + ' — ' + (Y - x.dd.y) + ' years' : nm + ' 忌日 · ' + (Y - x.dd.y) + '周年' }, x.f));
       });
-      const fest = (d, zh, enN) => add(d, { kind: 'fest', tag: t.fest, title: en ? enN : zh, name: '', img: '', noImg: true, ch: '🎉', chCls: '', bg: '#EF5B5B', fest: en ? enN : zh });
+      const SHORT = { 'Lunar New Year': 'New Year', 'Lantern Festival': 'Lantern', 'Dragon Boat Festival': 'Dragon Boat', 'Ghost Festival': 'Ghost Fest.', 'Mid-Autumn Festival': 'Mid-Autumn', 'Double Ninth': 'Double 9th', 'New Year’s Eve (lunar)': 'NY Eve', 'New Year’s Day': 'New Year' };
+      const fest = (d, zh, enN) => add(d, { kind: 'fest', tag: t.fest, title: en ? enN : zh, name: '', img: '', noImg: true, ch: '🎉', chCls: '', bg: '#EF5B5B', fest: en ? (SHORT[enN] || enN) : zh });
       [Y - 1, Y].forEach((ly) => {
         FEST.forEach((f) => fest(L.toSolar(ly, f[0], f[1], false), f[2], f[3]));
         const ny = L.toSolar(ly + 1, 1, 1, false);
@@ -1025,10 +1039,10 @@ class Component extends DCLogic {
       prev: () => this.setState({ cm: cm - 1 }), next: () => this.setState({ cm: cm + 1 }),
       today: () => this.setState({ cm: today.getFullYear() * 12 + today.getMonth(), sel: key(today) }),
       selTitle: (en ? WK[selD.getDay()] + ', ' + fmtYMD(selD) : fmtYMD(selD) + ' ' + WK[selD.getDay()]) + (selL ? ' · ' + luText(selL) : ''),
-      sel: selEv, selNone: !selEv.length,
+      sel: selEv, showSel: !!st.sel && selEv.length > 0,
       up: monthEv.map((e) => { const n = daysTo(e.date); return Object.assign({}, e, { mo: en ? MON[e.date.getMonth()] : (e.date.getMonth() + 1) + '月', dd: e.date.getDate(), sub: e.tag + (e.lu ? ' · ' + e.lu : ''), inTxt: n >= 0 ? inText(n) : (en ? -n + ' days ago' : -n + ' 天前'), cls: 'ev' + (n < 0 ? ' past' : '') }); }),
       upTitle: en ? 'IN ' + MON[cmo].toUpperCase() + ' ' + cy : cy + '年' + (cmo + 1) + '月',
-      upNone: !monthEv.length,
+      showUp: monthEv.length > 0,
       missing: missing ? (en ? missing + ' family members have no full birth date, so their birthdays are not shown.' : '有 ' + missing + ' 位家人没有填写完整的出生日期（年月日），所以没有显示他们的生日。') : ''
     };
     // ----- zodiac -----
@@ -1103,7 +1117,7 @@ class Component extends DCLogic {
       setLm: (e) => this.setState({ lm: (e && e.target && e.target.value) || '1' }),
       setLd: (e) => this.setState({ ld: (e && e.target && e.target.value) || '1' }),
       l2s: res ? (en ? WK[res.getDay()] + ', ' + fmtYMD(res) : fmtYMD(res) + ' ' + WK[res.getDay()]) : (en ? 'That lunar date does not exist in this year.' : '这一年没有这个农历日期。'),
-      bds: bds, bdNone: !bds.length
+      bds: bds, hasBd: bds.length > 0
     };
     // ----- me + links -----
     const meP = Z && meId ? Z.person(meId) : null;
