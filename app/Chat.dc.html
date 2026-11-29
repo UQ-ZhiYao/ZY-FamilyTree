@@ -787,16 +787,24 @@ class Component extends DCLogic {
             if (!de.classList.contains('zy-room')) return;
             const el = document.querySelector('.cmsgs');
             const nearEnd = el ? el.scrollHeight - el.scrollTop - el.clientHeight < 80 : false;
-            const h = vv ? vv.height : window.innerHeight;
-            const top = vv ? vv.offsetTop : 0;
-            de.style.setProperty('--cvh', Math.round(h) + 'px');
-            de.style.setProperty('--cvt', Math.round(top) + 'px');
+            // only shrink to the visible area while typing (keyboard up); otherwise always fill the screen,
+            // so a late or missed resize after the keyboard closes can never leave the chat half height
+            const ae = document.activeElement;
+            const typing = !!(ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.closest && ae.closest('.croom'));
+            if (typing && vv && vv.height < window.innerHeight - 40) {
+              de.style.setProperty('--cvh', Math.round(vv.height) + 'px');
+              de.style.setProperty('--cvt', Math.round(vv.offsetTop) + 'px');
+            } else {
+              de.style.removeProperty('--cvh');
+              de.style.removeProperty('--cvt');
+            }
             if (el && nearEnd) el.scrollTop = el.scrollHeight;
           };
           if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
           window.addEventListener('resize', fit);
-          document.addEventListener('focusin', () => setTimeout(fit, 60));
-          document.addEventListener('focusout', () => setTimeout(() => { fit(); try { if (document.documentElement.classList.contains('zy-room')) window.scrollTo(0, 0); } catch (e) {} }, 60));
+          document.addEventListener('focusin', () => [60, 300].forEach((ms) => setTimeout(fit, ms)));
+          document.addEventListener('focusout', () => [60, 300, 700].forEach((ms) => setTimeout(() => { fit(); try { if (document.documentElement.classList.contains('zy-room')) window.scrollTo(0, 0); } catch (e) {} }, ms)));
+          window.addEventListener('pageshow', fit); document.addEventListener('visibilitychange', () => setTimeout(fit, 100)); window.addEventListener('orientationchange', () => setTimeout(fit, 300));
           setTimeout(fit, 0);
         } catch (e) {}
       }
@@ -847,7 +855,7 @@ class Component extends DCLogic {
         setTimeout(() => { try { const el = document.querySelector('.cmsgs'); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} if (Z.unread(cur.id)) Z.markRead(cur.id); }, 30);
       }
     } else {
-      try { document.documentElement.classList.remove('zy-room'); } catch (e) {}
+      try { document.documentElement.classList.remove('zy-room'); document.documentElement.style.removeProperty('--cvh'); document.documentElement.style.removeProperty('--cvt'); } catch (e) {}
     }
     const isCloud = !!(Z && Z.mode === 'cloud');
     const draft = st.draft || '';
