@@ -1167,6 +1167,8 @@ class Component extends DCLogic {
           if (d === 2) return en ? (m ? 'Grandpa' : 'Grandma') : (viaM ? (m ? '外公' : '外婆') : (m ? '爷爷' : '奶奶'));
           if (d === 3) return en ? (m ? 'Great-grandpa' : 'Great-grandma') : (viaM ? '外' : '') + (m ? '曾祖父' : '曾祖母');
           if (d === 4) return en ? (m ? 'Great-great-grandpa' : 'Great-great-grandma') : (viaM ? '外' : '') + (m ? '高祖父' : '高祖母');
+          if (d === 5) return en ? (m ? 'Great-great-great-grandpa' : 'Great-great-great-grandma') : (viaM ? '外' : '') + (m ? '天祖父' : '天祖母');
+          if (d === 6) return en ? (m ? '4× great-grandpa' : '4× great-grandma') : (viaM ? '外' : '') + (m ? '烈祖父' : '烈祖母');
           return en ? 'Ancestor' : '先祖';
         }
         if (mine[id]) {
