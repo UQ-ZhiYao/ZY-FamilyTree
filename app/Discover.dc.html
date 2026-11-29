@@ -400,6 +400,13 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .zd-now{color:#4D7CFE !important;background:color-mix(in srgb,#4D7CFE 16%,transparent) !important}
 .zd-g.emo{font-size:26px;background:color-mix(in srgb,#E2A23B 14%,transparent)}
 
+@media (max-width:899px){
+.dv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dv-today{order:-1}
+.dv-tile{aspect-ratio:auto;height:92px;padding:0 6px}
+.dv-tile b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-grid>.dv-t-me,.dv-grid>.dv-t-zd,.dv-grid>.dv-t-lu{grid-column:auto;grid-row:auto}
+}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z8); color: var(--z9); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -699,7 +706,7 @@ class Component extends DCLogic {
     if (Z.saving) return { show: true, text: en ? 'Saving…' : '正在保存…' };
     if (Z.error) return { show: true, err: true, text: (en ? 'Could not reach the family data: ' : '无法读取家族资料：') + Z.error, href: this._zyHref('Login'), link: en ? 'Sign in again' : '重新登入' };
     if (Z.needFamily) return { show: true, text: en ? 'You have not joined a family yet.' : '你还没有加入任何家族。', href: this._zyHref('Login'), link: en ? 'Create or join' : '新建或加入' };
-    if (Z.mode === 'demo') return { show: true, text: en ? 'Demo family: changes stay on this device.' : '示例家族：修改只保存在这台设备上。', href: this._zyHref('Login'), link: en ? 'Sign in to your family' : '登入你的家族' };
+    if (Z.mode === 'demo') return { show: true, text: en ? 'Demo family' : '示例家族', href: this._zyHref('Login'), link: en ? 'Sign in' : '登入' };
     if (!Z.meId && Z.loaded) return { show: true, text: en ? 'Tell us which person is you.' : '请先在家人名单里选出你自己。', href: this._zyHref('Admin', 'link=1'), link: en ? 'Choose' : '去选择' };
     return { show: false };
   }
