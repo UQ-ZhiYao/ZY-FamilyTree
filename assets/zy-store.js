@@ -27,6 +27,7 @@
   var state = { data: null, rev: 0, saving: 0, error: '', loaded: false, user: null, families: [], familyId: null, needFamily: false };
   var urlCache = {};
   var sb = null;
+  var LP = {};
   var channel = null;
   var reloadTimer = null;
   var bc = null;
@@ -653,6 +654,23 @@
       return q(c.auth.resetPasswordForEmail(String(email || '').trim(), { redirectTo: window.location.href.split('#')[0].split('?')[0] }));
     },
     // Check the current password (signs in again with the same account; nothing else changes).
+    // what a link's page is about (title, description, picture), read by the "preview" server function; kept for a week
+    linkPreview: function (url) {
+      if (LP[url]) return LP[url].p;
+      var e = { d: null, p: null };
+      LP[url] = e;
+      try { var c = JSON.parse(localStorage.getItem('zy-lp:' + url) || 'null'); if (c && Date.now() - c.t < 7 * 864e5) { e.d = c.d; e.p = Promise.resolve(c.d); return e.p; } } catch (x) {}
+      if (mode() !== 'cloud' || !sb || !sb.functions) { e.p = Promise.resolve(null); return e.p; }
+      e.p = sb.functions.invoke('preview', { body: { url: url } }).then(function (res) {
+        var d = res && res.data;
+        if (!d || d.error || !d.title) return null;
+        e.d = d;
+        try { localStorage.setItem('zy-lp:' + url, JSON.stringify({ t: Date.now(), d: d })); } catch (x) {}
+        return d;
+      }).catch(function () { return null; });
+      return e.p;
+    },
+    previewNow: function (url) { return LP[url] ? LP[url].d : undefined; },
     verifyPassword: function (pw) {
       var c = client();
       if (!c || !state.user || !state.user.email) return Promise.reject(new Error('NOT_SIGNED_IN'));

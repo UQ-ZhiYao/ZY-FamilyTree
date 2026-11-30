@@ -143,6 +143,18 @@ on conflict (key) do update set value = excluded.value;
 To check that it works, turn notifications on in the app and press **试一下** to see a test notification. Then ask someone to send you a message while the app is closed.
 **Edge Functions → push → Logs** shows each send. To pause notifications for everyone, delete the `push_url` row.
 
+## 7. Link previews in chat (optional, about 3 minutes)
+
+When someone sends a link, the chat shows the page's title, short description and picture.
+A small server function reads the page; without it, links still work and show the site name only.
+
+1. Open **Edge Functions → Deploy a new function → Via editor**.
+2. Name it `preview` and paste [`supabase/functions/preview/index.ts`](supabase/functions/preview/index.ts).
+3. Leave **Verify JWT** on, so only signed-in family members can use it. No secrets are needed.
+
+The function only reads public web pages: it refuses private and local addresses, stops after 6 seconds and reads only the top of each page.
+Each phone keeps a preview for a week, so the same link isn't fetched again.
+
 ## Database overview (`supabase/schema.sql`)
 
 | Table | What it holds |
