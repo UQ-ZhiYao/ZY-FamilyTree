@@ -1565,7 +1565,7 @@ class Component extends DCLogic {
           mid: m.id,
           day: dk !== prevDay && !isNaN(d) ? dayLabel(d) : '',
           cls: 'cmsg' + (mine ? ' mine' : '') + (firstOfRun ? ' first' : '') + (m.photo && !m.body ? ' picOnly' : '') + (multi ? ' pick' + (multi.indexOf(m.id) >= 0 ? ' picked' : '') : ''),
-          showAv: !mine && !nextSame, gap: !mine && !!nextSame,
+          showAv: !mine && !nextSame && cur.kind !== 'dm', gap: !mine && !!nextSame && cur.kind !== 'dm',
           img: img, noImg: !img, ch: this._zyInitials(nm), bg: col[0], fg: col[1],
           showName: !mine && cur.kind !== 'dm' && firstOfRun, name: withCall(nm, personOfUid(m.sender)),
           openP: () => { const pp = personOfUid(m.sender); if (pp) openProf(pp.id); },
