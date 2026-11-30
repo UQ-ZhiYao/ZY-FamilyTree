@@ -212,6 +212,10 @@ html:has(.zy-d),html:has(.zy-d) body{background:#0B1532}
 html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 .tv-ctl{transition:opacity .2s,transform .2s}
 .tv-ctl.hide{opacity:0;pointer-events:none;transform:translateY(12px)}
+.tl-hl{fill:none;stroke:#8B5CF6;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,#8B5CF6 60%,transparent))}
+.tv-world.focus .tl-pc,.tv-world.focus .tl-cp{opacity:.28}
+.tv-world.focus .tn:not(.onpath):not(.self):not(.sel){opacity:.55}
+.tn.onpath:not(.self):not(.sel){--cb:#8B5CF6;border-width:2.5px}
 .tv-world.anim{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .tn.sel{--cf:color-mix(in srgb,#8B5CF6 26%,var(--z9));--cb:#8B5CF6;border-width:3px;z-index:2;transform:translate(-50%,-40px) scale(1.08);box-shadow:0 0 0 6px color-mix(in srgb,#8B5CF6 32%,transparent),0 10px 26px var(--z11)}
 .tn.sel .tn-nm{color:color-mix(in srgb,#6D28D9 75%,var(--z8))}
@@ -266,7 +270,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 </header>
 
 <main class="tv" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" onWheel="{{onWheel}}">
-<div class="tv-world" style="transform: {{wtf}}">
+<div class="{{worldCls}}" style="transform: {{wtf}}">
 <svg width="1" height="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none">
 <sc-for list="{{paths}}" as="l" hint-placeholder-count="12"><path class="{{l.cls}}" d="{{l.d}}"></path></sc-for>
 </svg>
@@ -851,7 +855,18 @@ class Component extends DCLogic {
     // no filter picked: everyone connected to me is shown
     // filter = how much (传统: one surname line and their spouses / 完整: everyone on that side) × which side
     const tvM = this._tvM || 'trad';
-    const tvS = this._tvS || 'pat';
+    // the side's person: my father, my mother's father, my spouse's father, my spouse's mother's father
+    const sideRootOf = (k) => {
+      const base = k === 'pat' || k === 'mat' ? meId : spouse[meId];
+      if (!has(base)) return null;
+      const bf = P(base).father;
+      const bm = P(base).mother;
+      if (k === 'pat' || k === 'wpat') return has(bf) ? bf : null;
+      return has(bm) ? (has(P(bm).father) ? P(bm).father : bm) : null;
+    };
+    // only the sides this family actually has
+    const SIDES = ['pat', 'mat', 'wpat', 'wmat'].filter((k) => sideRootOf(k));
+    const tvS = SIDES.indexOf(this._tvS || 'pat') >= 0 ? (this._tvS || 'pat') : (SIDES[0] || 'pat');
     const fm0 = 'surn';
     const PICK = { surn: 1 };
     const openAll = fm0 === 'all' || !!PICK[fm0];
@@ -914,15 +929,7 @@ class Component extends DCLogic {
       if (fm0 === 'surn') {
         ok = {};
         // the side's person: my father, my mother's father, my spouse's father, my spouse's mother's father
-        const spM = spouse[meId];
-        const base = tvS === 'pat' || tvS === 'mat' ? meId : spM;
-        let root = null;
-        if (has(base)) {
-          const bf = P(base).father;
-          const bm = P(base).mother;
-          if (tvS === 'pat' || tvS === 'wpat') root = has(bf) ? bf : null;
-          else root = has(bm) ? (has(P(bm).father) ? P(bm).father : bm) : null;
-        }
+        const root = sideRootOf(tvS);
         if (root) {
           if (tvM === 'trad') {
             // the surname line: from the earliest known father down through the men, with daughters, and everyone's spouses
@@ -1140,6 +1147,22 @@ class Component extends DCLogic {
     const myG = has(meId) ? gen[meId] : 0;
     const gi = (g) => Math.max(0, Math.min(4, 4 + (g - myG)));
     const R0 = 26;
+    // the shortest line of family between me and the tapped person
+    const HL = {};
+    const hlPaths = [];
+    if (tselRaw && tselRaw !== meId && inV(tselRaw) && inV(meId)) {
+      const prev = { [meId]: null };
+      const qq = [meId];
+      while (qq.length && !(tselRaw in prev)) {
+        const x = qq.shift();
+        const nb = vp(x).map((y) => [y, 'pc:' + y + '>' + x]).concat(vk(x).map((y) => [y, 'pc:' + x + '>' + y]),
+          [vsp(x)].concat(partnersOf(x).filter(inV)).filter(Boolean).map((y) => [y, 'cp:' + [x, y].sort().join('|')]));
+        nb.forEach((e) => { if (!(e[0] in prev)) { prev[e[0]] = [x, e[1]]; qq.push(e[0]); } });
+      }
+      let at = tselRaw;
+      while (prev[at]) { HL[prev[at][1]] = 1; HL['n:' + at] = 1; at = prev[at][0]; }
+      if (Object.keys(HL).length) HL['n:' + meId] = 1;
+    }
     const nodes = [];
     const paths = [];
     const toggle = (which, idsT, e) => {
@@ -1168,7 +1191,7 @@ class Component extends DCLogic {
       const parOpen = !!openU[id] && parents(id).length > 0 && !(up0[id]);
       nodes.push({
         x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: (isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm), chCls: (((isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm)).length >= 3 ? 'l3' : (((isMe ? '' : this._zyRelShort(term(id), en)) || 'x').length === 2 ? 'l2' : '')), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
-        cls: 'tn' + (M(id) ? ' male' : ' female') + (id === meId ? ' self' : '') + (inDirect[id] ? ' dl' : '') + ((this.state || {}).tsel === id ? ' sel' : ''), ring: id === meId ? 'var(--z15)' : GC[g], avBg: id === meId ? 'var(--z15)' : AVB[g], avFg: id === meId ? '#FFFFFF' : AVF[g],
+        cls: 'tn' + (M(id) ? ' male' : ' female') + (id === meId ? ' self' : '') + (HL['n:' + id] ? ' onpath' : '') + (inDirect[id] ? ' dl' : '') + ((this.state || {}).tsel === id ? ' sel' : ''), ring: id === meId ? 'var(--z15)' : GC[g], avBg: id === meId ? 'var(--z15)' : AVB[g], avFg: id === meId ? '#FFFFFF' : AVF[g],
         delay: (0.05 + gens.indexOf(u.g) * 0.06).toFixed(2),
         hasDown: !openAll && (kidsHid.length > 0 || kidsOpen), down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
         hasUp: !openAll && (parHid.length > 0 || parOpen), up: parHid.length ? '+' + parHid.length : '−',
@@ -1197,7 +1220,7 @@ class Component extends DCLogic {
     const line = (d, k) => paths.push({ d: d, cls: k });
     // couples
     const SC = (sd) => (sd < 0 ? ' pat' : (sd === 1 ? ' mat' : ' own'));
-    cpPairs.forEach((c) => { const x1 = memX(c.a); const x2 = memX(c.b); const y = Y[c.g]; line(c.near ? 'M' + (x1 + CH) + ' ' + y + 'H' + (x2 - CH) : 'M' + x1 + ' ' + (y - CT) + 'Q' + ((x1 + x2) / 2) + ' ' + (y - CT - 50) + ' ' + x2 + ' ' + (y - CT), 'tl-cp' + SC(sideOf(c.a) || sideOf(c.b)) + ' k-' + c.k); });
+    cpPairs.forEach((c) => { const x1 = memX(c.a); const x2 = memX(c.b); const y = Y[c.g]; const cpd = c.near ? 'M' + (x1 + CH) + ' ' + y + 'H' + (x2 - CH) : 'M' + x1 + ' ' + (y - CT) + 'Q' + ((x1 + x2) / 2) + ' ' + (y - CT - 50) + ' ' + x2 + ' ' + (y - CT); line(cpd, 'tl-cp' + SC(sideOf(c.a) || sideOf(c.b)) + ' k-' + c.k); if (HL['cp:' + [c.a, c.b].sort().join('|')]) hlPaths.push({ d: cpd, cls: 'tl-hl' }); });
     // parents -> children with right-angle lines; buses in the same gap are staggered
     const fams = {};
     Vids.forEach((id) => { const ps = vp(id); if (!ps.length) return; const key = ps.slice().sort().join('|'); (fams[key] = fams[key] || { ps: ps, kids: [] }).kids.push(id); });
@@ -1225,6 +1248,7 @@ class Component extends DCLogic {
           return 'M' + x0 + ' ' + y0 + 'V' + (yb - rr) + 'Q' + x0 + ' ' + yb + ' ' + (x0 + dir * rr) + ' ' + yb + 'H' + (x1 - dir * rr) + 'Q' + x1 + ' ' + yb + ' ' + x1 + ' ' + (yb + rr) + 'V' + ye;
         };
         const d = xs.map((x) => elbow(px, x)).join('');
+        kr[cg].forEach((c) => { if (f.ps.some((q) => HL['pc:' + q + '>' + c])) hlPaths.push({ d: elbow(px, memX(c)), cls: 'tl-hl' }); });
         const ks = kr[cg].map(sideOf).filter((x) => x);
         line(d, 'tl-pc' + SC(ks.length ? ks[0] : 0) + (f.kids.some((c) => inDirect[c]) && f.ps.some((q) => inDirect[q]) ? ' dl' : ''));
       });
@@ -1302,7 +1326,9 @@ class Component extends DCLogic {
         href: this._zyHref('Profile', 'id=' + encodeURIComponent(tsel)), chat: room ? this._zyHref('Chat', 'room=' + encodeURIComponent(room)) : '',
         close: () => this.setState({ tsel: null }) };
     })();
+    hlPaths.forEach((x) => paths.push(x));
     return {
+      worldCls: 'tv-world' + (hlPaths.length ? ' focus' : ''),
       tp: tp, ctlCls: 'tv-ctl tv-ui' + ((this.state || {}).tsel ? ' hide' : ''),
       t: t, nodes: nodes, paths: paths, labs: labs, W: W + 400, H: H + 300,
       wtf: 'translate(' + tv.x + 'px,' + tv.y + 'px) scale(' + tv.s + ')', pct: Math.round(tv.s * 100) + '%',
@@ -1311,14 +1337,14 @@ class Component extends DCLogic {
       dirCls: 'tv-sd dir' + (fmode === 'direct' ? ' on' : ''), patCls: 'tv-sd pat' + (fmode === 'pat' ? ' on' : ''), matCls: 'tv-sd mat' + (fmode === 'mat' ? ' on' : ''),
       dirAria: fmode === 'direct' ? 'true' : 'false', patAria: fmode === 'pat' ? 'true' : 'false', matAria: fmode === 'mat' ? 'true' : 'false',
       fOpen: !!(this.state || {}).fOpen, fOpenA: (this.state || {}).fOpen ? 'true' : 'false',
-      fLabel: (tvM === 'full' ? t.fFull : t.fTrad) + ' · ' + ({ pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[tvS],
+      fLabel: (tvM === 'full' ? t.fFull : t.fTrad) + (SIDES.length ? ' · ' + ({ pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[tvS] : ''),
       fToggle: () => this.setState({ fOpen: !(this.state || {}).fOpen }),
-      fOpts: [['m', 'trad'], ['m', 'full'], ['s', 'pat'], ['s', 'mat'], ['s', 'wpat'], ['s', 'wmat']].map((a) => {
+      fOpts: [['m', 'trad'], ['m', 'full']].concat(SIDES.map((k) => ['s', k])).map((a) => {
         const on = a[0] === 'm' ? tvM === a[1] : tvS === a[1];
         return {
           label: ({ trad: t.fTrad, full: t.fFull, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[a[1]],
           on: on, sel: on ? 'true' : 'false', dot: 'tv-dot ' + (a[0] === 'm' ? (a[1] === 'trad' ? 'direct' : 'all') : a[1]),
-          cls: 'tv-mi' + (on ? ' on' : '') + (a[1] === 'pat' ? ' sep' : ''),
+          cls: 'tv-mi' + (on ? ' on' : '') + (a[0] === 's' && a[1] === SIDES[0] ? ' sep' : ''),
           pick: () => {
             if (a[0] === 'm') this._tvM = a[1]; else this._tvS = a[1];
             this._tvRefit = true;
