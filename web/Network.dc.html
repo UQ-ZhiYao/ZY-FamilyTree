@@ -1039,7 +1039,7 @@ class Component extends DCLogic {
     const uw = (k) => units[k].mem.length * CW + (units[k].mem.length - 1) * IN;
     const X = {};
     const famOf = (k) => unitPar(units[k]).join(',');
-    const gapBetween = (a, b) => (famOf(a) && famOf(a) === famOf(b) ? 14 : 44);
+    const gapBetween = (a, b) => (famOf(a) && famOf(a) === famOf(b) ? 10 : 24);
     gens.forEach((g) => { let x = LM; rows[g].forEach((k, i) => { if (i) x += gapBetween(rows[g][i - 1], k); X[k] = x; x += uw(k); }); });
     const cx = (k) => X[k] + uw(k) / 2;
     const memX = (id) => { const k = unitOf[id]; const i = units[k].mem.indexOf(id); return X[k] + i * (CW + IN) + CW / 2; };
@@ -1083,9 +1083,11 @@ class Component extends DCLogic {
           while (j + 1 < R.length && f && famOf(R[j + 1]) === f) j++;
           const pc = parentCenter(R[i]);
           if (pc !== null) {
-            const w = X[R[j]] + uw(R[j]) - X[R[i]];
-            const shift = pc - (X[R[i]] + w / 2);
-            for (let q = i; q <= j; q++) want[q] = X[R[q]] + shift;
+            // brothers and sisters packed tight, centred under their parents
+            let w = 0;
+            for (let q = i; q <= j; q++) w += uw(R[q]) + (q > i ? gapBetween(R[q - 1], R[q]) : 0);
+            let x0 = pc - w / 2;
+            for (let q = i; q <= j; q++) { if (q > i) x0 += gapBetween(R[q - 1], R[q]); want[q] = x0; x0 += uw(R[q]); }
           }
           i = j + 1;
         }
