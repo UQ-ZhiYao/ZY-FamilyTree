@@ -1092,7 +1092,8 @@ class Component extends DCLogic {
           if (mm.index > last) parts.push({ t: txt.slice(last, mm.index), plain: true, url: '' });
           const href = /^https?:/i.test(u) ? u : 'https://' + u;
           // long addresses are shortened on screen; the link still opens the full address
-          parts.push({ t: u.length > 42 ? u.replace(/^https?:\/\//i, '').slice(0, 38) + '…' : u, plain: false, url: href, go: stop });
+          const disp = u.replace(/^https?:\/\//i, '');
+          parts.push({ t: disp.length > 44 ? disp.slice(0, 40) + '…' : disp, plain: false, url: href, go: stop });
           if (!first) first = href;
           last = mm.index + u.length;
           re.lastIndex = last;
