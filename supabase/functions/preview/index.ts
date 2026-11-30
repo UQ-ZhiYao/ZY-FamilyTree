@@ -78,12 +78,26 @@ export function isMapUrl(url: string): boolean {
 }
 
 // Google place pages: title "Name · Address", description "★★★★☆ · Category"
-export function placeDetails(title: string, desc: string): { name: string; address: string; category: string } {
+export function placeDetails(title: string, desc: string): { name: string; address: string; category: string; rating: string } {
   const t = /^google/i.test(title) ? [] : title.split(" · ").map((x) => x.trim()).filter(Boolean);
   const d = /google/i.test(desc) ? [] : desc.split(/\s+·\s+/).map((x) => x.trim()).filter(Boolean);
-  const rating = (x: string) => /^[★☆\s\d.,()]+$/.test(x) || /^\d[\d.,]*\s*(stars?|星|reviews?|条评价)/i.test(x);
-  const cat = d.filter((x) => !rating(x) && !/^[$¥€£₩]+$/.test(x) && x.length <= 40);
-  return { name: t[0] || "", address: t.slice(1).join(", "), category: cat[0] || "" };
+  const isRating = (x: string) => /^[★☆\s\d.,()]+$/.test(x) || /^\d[\d.,]*\s*(stars?|星|reviews?|条评价)/i.test(x);
+  const cat = d.filter((x) => !isRating(x) && !/^[$¥€£₩]+$/.test(x) && x.length <= 40);
+  let rating = "";
+  const r = d.find(isRating);
+  if (r) {
+    const num = /(\d(?:[.,]\d)?)/.exec(r.replace(/\(.*\)/, ""));
+    if (num && +num[1].replace(",", ".") <= 5) rating = num[1].replace(",", ".");
+    else if (/★/.test(r)) rating = String((r.match(/★/g) || []).length);
+  }
+  return { name: t[0] || "", address: t.slice(1).join(", "), category: cat[0] || "", rating };
+}
+
+// "Name, street, city" written as one place name
+export function splitPlace(name: string, address: string): { name: string; address: string } {
+  if (address || !name.includes(", ")) return { name, address };
+  const i = name.indexOf(", ");
+  return { name: name.slice(0, i), address: name.slice(i + 2) };
 }
 
 // place name and position written in a map link
@@ -208,8 +222,8 @@ export async function handle(req: Request): Promise<Response> {
         if (page.html) meta = parse(page.html, page.url);
       } catch { /* the link itself may be enough */ }
       const pd = placeDetails(meta?.title || "", meta?.description || "");
-      const name = info?.name || pd.name;
-      return json({ url, title: name || (info?.site ?? "Map"), description: "", category: pd.category, address: pd.address, image: "", site: info?.site ?? "Map", icon: "", kind: "map", lat: info?.lat, lng: info?.lng });
+      const sp = splitPlace(pd.name || info?.name || "", pd.address);
+      return json({ url, title: sp.name || (info?.site ?? "Map"), description: "", category: pd.category, address: sp.address, rating: pd.rating, image: "", site: info?.site ?? "Map", icon: "", kind: "map", lat: info?.lat, lng: info?.lng });
     }
     const page = await fetchPage(url);
     if (page.image) {
