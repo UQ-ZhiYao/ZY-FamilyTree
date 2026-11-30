@@ -310,6 +310,16 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cmsg.mine.first .cbub{border-top-right-radius:4px}
 .cname{font-size:13px;font-weight:700;line-height:1.2;filter:saturate(1.4)}
 .ctext{display:block}
+.cbub:focus-visible{outline:2px solid var(--cmine)}
+.curl{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.cmsg.mine .curl{color:var(--cmineT)}
+.clk{display:flex;flex-direction:column;width:min(260px,62vw);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--u-text) 7%,transparent);border-left:3px solid currentColor}
+.clk-th{display:block;width:100%;padding-bottom:56.25%;background:rgba(0,0,0,.2) center/cover no-repeat}
+.clk-row{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.clk-ic{flex:none;width:20px;height:20px;border-radius:4px;background:center/contain no-repeat}
+.clk-tx{display:flex;flex-direction:column;min-width:0;white-space:nowrap}
+.clk-tx b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.clk-tx span{font-size:11.5px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
 .ctime{float:right;margin:6px 0 -4px 12px;font-size:11px;line-height:1;opacity:.6;white-space:nowrap}
 .cmsg.picOnly .ctext{margin-top:-2px}
 .cpic{display:block;width:260px;max-width:100%;border-radius:8px;object-fit:cover;cursor:zoom-in}
@@ -452,12 +462,12 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <sc-if value="{{m.showAv}}" hint-placeholder-val="{{true}}"><span class="u-av cm-av" style="background: {{m.bg}}; color: {{m.fg}}"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span></sc-if>
 <sc-if value="{{m.gap}}" hint-placeholder-val="{{false}}"><span class="cm-gap"></span></sc-if>
 <div class="cbody">
-<sc-if value="{{m.isText}}" hint-placeholder-val="{{true}}"><button type="button" class="cbub" onClick="{{m.tap}}">
+<sc-if value="{{m.isText}}" hint-placeholder-val="{{true}}"><div class="cbub" role="button" tabindex="0" onClick="{{m.tap}}">
 <sc-if value="{{m.showName}}" hint-placeholder-val="{{true}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if>
 <sc-if value="{{m.pic}}" hint-placeholder-val="{{false}}"><img class="cpic" src="{{m.pic}}" alt="" onClick="{{m.view}}"></sc-if>
 <sc-if value="{{m.picWait}}" hint-placeholder-val="{{false}}"><span class="cpic cpicw"></span></sc-if>
-<span class="ctext">{{m.body}}<span class="ctime">{{m.time}}</span></span>
-</button></sc-if>
+<sc-if value="{{m.lk}}" hint-placeholder-val="{{false}}"><a class="clk" href="{{m.lk.href}}" target="_blank" rel="noopener noreferrer" onClick="{{m.lk.go}}"><sc-if value="{{m.lk.thumb}}" hint-placeholder-val="{{false}}"><span class="clk-th" style="background-image: url('{{m.lk.thumb}}')"></span></sc-if><span class="clk-row"><span class="clk-ic" style="background-image: url('{{m.lk.icon}}')"></span><span class="clk-tx"><b>{{m.lk.site}}</b><span>{{m.lk.path}}</span></span></span></a></sc-if><span class="ctext"><sc-for list="{{m.parts}}" as="x" hint-placeholder-count="1"><sc-if value="{{x.url}}" hint-placeholder-val="{{false}}"><a class="curl" href="{{x.url}}" target="_blank" rel="noopener noreferrer" onClick="{{x.go}}">{{x.t}}</a></sc-if><sc-if value="{{x.plain}}" hint-placeholder-val="{{true}}">{{x.t}}</sc-if></sc-for><span class="ctime">{{m.time}}</span></span>
+</div></sc-if>
 <sc-if value="{{m.isPoll}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><span class="cc-tag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>{{t.poll}}</span><b>{{m.body}}</b></div><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="2"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" style="--pct: {{o.pct}}%"><span class="co-bar"></span><span class="co-t">{{o.text}}</span><span class="co-n">{{o.n}}</span></button></sc-for><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if><sc-if value="{{m.isEvent}}" hint-placeholder-val="{{false}}"><div class="ccard"><div class="cc-h" onClick="{{m.tap}}"><sc-if value="{{m.showName}}" hint-placeholder-val="{{false}}"><span class="cname" style="color: {{m.fg}}">{{m.name}}</span></sc-if><div class="ce-top"><span class="ce-date"><small>{{m.evMo}}</small><b>{{m.evDay}}</b></span><span class="ce-tx"><b>{{m.body}}</b><span>{{m.evWhen}}</span></span></div></div><sc-if value="{{m.evMap}}" hint-placeholder-val="{{false}}"><a class="ce-place" href="{{m.evMap}}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span>{{m.evPlace}}</span><i>›</i></a></sc-if><button type="button" class="ce-add" onClick="{{m.addCal}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"></path></svg><span><b>{{t.addCal}}</b><small>{{t.remind}}</small></span></button><sc-if value="{{m.evPlaceOnly}}" hint-placeholder-val="{{false}}"><span class="ce-place"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span>{{m.evPlace}}</span></span></sc-if><span class="cc-foot">{{m.foot}}<span class="ctime">{{m.time}}</span></span></div></sc-if>
 <sc-if value="{{m.sel}}" hint-placeholder-val="{{false}}"><button type="button" class="cdel" onClick="{{m.del}}">{{t.del}}</button></sc-if>
 </div>
@@ -1000,6 +1010,41 @@ class Component extends DCLogic {
       const list = Z.messages(cur.id);
       let prevDay = '';
       let prevSender = null;
+      // links in a message: clickable, with a small preview of the first one
+      const links = (txt) => {
+        const re = /((?:https?:\/\/|www\.)[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+)/gi;
+        const parts = [];
+        let last = 0;
+        let first = null;
+        let mm;
+        const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+        while ((mm = re.exec(txt))) {
+          let u = mm[1];
+          const tail = /[)\].,;:!?，。；：！？、》」』）]+$/.exec(u);
+          if (tail) u = u.slice(0, -tail[0].length);
+          if (!u) continue;
+          if (mm.index > last) parts.push({ t: txt.slice(last, mm.index), plain: true, url: '' });
+          const href = /^https?:/i.test(u) ? u : 'https://' + u;
+          parts.push({ t: u, plain: false, url: href, go: stop });
+          if (!first) first = href;
+          last = mm.index + u.length;
+          re.lastIndex = last;
+        }
+        if (last < txt.length) parts.push({ t: txt.slice(last), plain: true, url: '' });
+        if (!parts.length) parts.push({ t: txt, plain: true, url: '' });
+        let lk = null;
+        if (first) {
+          try {
+            const U = new URL(first);
+            const host = U.hostname.replace(/^www\./, '');
+            const yt = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(first);
+            const path = decodeURIComponent((U.pathname + U.search).replace(/\/$/, '')) || '';
+            lk = { href: first, site: host, path: path.length > 60 ? path.slice(0, 57) + '…' : path, icon: 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(U.hostname),
+              thumb: yt ? 'https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg' : '', go: stop };
+          } catch (e) { lk = null; }
+        }
+        return { parts: parts, lk: lk };
+      };
       // poll and event cards
       const card = (m) => {
         if (m.kind !== 'poll' && m.kind !== 'event') return {};
@@ -1049,6 +1094,7 @@ class Component extends DCLogic {
           img: img, noImg: !img, ch: this._zyInitials(nm), bg: col[0], fg: col[1],
           showName: !mine && cur.kind !== 'dm' && firstOfRun, name: nm,
           body: m.body || '', pic: pic, picWait: !!m.photo && !pic,
+          ...links(m.body || ''),
           isText: m.kind !== 'poll' && m.kind !== 'event', isPoll: m.kind === 'poll', isEvent: m.kind === 'event',
           ...card(m),
           time: m.pending ? t.sending : (m.failed ? t.failed : (isNaN(d) ? '' : hm(d))),
