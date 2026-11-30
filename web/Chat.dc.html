@@ -436,6 +436,17 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cp-n b{margin-top:5px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-n small{font-size:10.5px;color:var(--u-muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-full{align-self:center;padding:8px 14px;border-radius:12px;color:var(--z1,#3B6CF6);font-weight:600;font-size:14px;text-decoration:none}
+@media (min-width:900px){.cp-in{max-width:640px}.cp-media{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1180px){
+.cp-in{max-width:1000px;display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);column-gap:28px;row-gap:16px;align-items:start;padding-left:28px;padding-right:28px}
+.cp-in:not(:has(.cp-map)):not(:has(.cp-sub)){grid-template-columns:minmax(260px,380px);justify-content:center}
+.cp-top,.cp-btns,.cp-facts{grid-column:1}
+.cp-top{margin-bottom:10px}
+.cp-map{grid-column:2;grid-row:1 / span 3;align-self:stretch;margin-top:0;padding:18px}
+.cp-map .cp-scroll{flex:1;align-items:center;justify-content:center}
+.cp-sub{grid-column:1 / -1}
+.cp-media{grid-template-columns:repeat(5,1fr)}
+}
 .cdel{border:none;background:transparent;color:#E5484D;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px}
 .cbar{display:flex;align-items:center;gap:8px;flex:none}
 .cicon{position:relative;width:42px;height:42px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--u-muted);cursor:pointer}
