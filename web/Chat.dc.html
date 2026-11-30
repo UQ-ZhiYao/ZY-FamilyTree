@@ -492,7 +492,12 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cp-in{padding-top:calc(76px + env(safe-area-inset-top)) !important}
 .cback{width:40px;height:40px;margin-left:0;background:color-mix(in srgb,var(--u-card) 80%,transparent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .cmsgs{padding:6px 10px 12px}
-.cbody{max-width:84%}
+.cbody{max-width:calc(100% - 60px)}
+.cmsg.av .cbody{max-width:calc(100% - 98px)}
+.cmsg.lk .cbody{width:calc(100% - 60px)}
+.cmsg.lk.av .cbody{width:calc(100% - 98px)}
+.cmsg.lk .cbub{width:100%;box-sizing:border-box}
+.cmsg.lk .clk{width:auto}
 .cbar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:transparent}
 html.zy-kb .cbar{padding-bottom:8px}
 .cbar.cbar-p{padding-bottom:8px}
@@ -1564,7 +1569,7 @@ class Component extends DCLogic {
         rows2.push({
           mid: m.id,
           day: dk !== prevDay && !isNaN(d) ? dayLabel(d) : '',
-          cls: 'cmsg' + (mine ? ' mine' : '') + (firstOfRun ? ' first' : '') + (m.photo && !m.body ? ' picOnly' : '') + (multi ? ' pick' + (multi.indexOf(m.id) >= 0 ? ' picked' : '') : ''),
+          cls: 'cmsg' + (L.lk && !m.recalled ? ' lk' : '') + (mine ? ' mine' : (cur.kind !== 'dm' ? ' av' : '')) + (firstOfRun ? ' first' : '') + (m.photo && !m.body ? ' picOnly' : '') + (multi ? ' pick' + (multi.indexOf(m.id) >= 0 ? ' picked' : '') : ''),
           showAv: !mine && !nextSame && cur.kind !== 'dm', gap: !mine && !!nextSame && cur.kind !== 'dm',
           img: img, noImg: !img, ch: this._zyInitials(nm), bg: col[0], fg: col[1],
           showName: !mine && cur.kind !== 'dm' && firstOfRun, name: withCall(nm, personOfUid(m.sender)),
