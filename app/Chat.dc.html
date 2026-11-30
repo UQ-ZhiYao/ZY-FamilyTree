@@ -1140,6 +1140,18 @@ class Component extends DCLogic {
               if (lk.hasPos) Object.assign(lk, mapTiles(la, lo));
             }
             lk.isWeb = !lk.isVideo && !lk.isMap;
+            // once the card can show what the link is, the address itself is left out of the text
+            const rich = lk.isVideo || (lk.isMap && (lk.hasPos || (mi && mi.name) || (pv && pv.title))) || !lk.noTitle;
+            if (rich) {
+              const k = parts.findIndex((x) => x.url === first);
+              if (k >= 0) {
+                parts.splice(k, 1);
+                if (parts[k - 1] && parts[k - 1].plain) parts[k - 1].t = parts[k - 1].t.replace(/[\s:：]+$/, '');
+                if (parts[k] && parts[k].plain) parts[k].t = parts[k].t.replace(/^\s+/, '');
+                if (parts[k - 1] && parts[k - 1].plain && parts[k - 1].t && parts[k] && parts[k].plain && parts[k].t) parts[k - 1].t += ' ';
+              }
+              for (let q = parts.length - 1; q >= 0; q--) if (parts[q].plain && !parts[q].t) parts.splice(q, 1);
+            }
           } catch (e) { lk = null; }
         }
         return { parts: parts, lk: lk };
