@@ -133,24 +133,24 @@ header.top{position:relative;z-index:5}
 .tl-cp.k-ex{stroke-dasharray:10 6;opacity:.6}
 .tl-cp.k-late{stroke-dasharray:2 5;opacity:.7}
 .tl-cp.k-partner{stroke-dasharray:1 6;stroke-linecap:round}
-.tn{position:absolute;width:124px;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-26px);cursor:pointer;animation:tnIn .45s cubic-bezier(.2,.8,.3,1.1) backwards}
-@keyframes tnIn{from{opacity:0;transform:translate(-50%,-14px) scale(.85)}}
-.tn-av{position:relative;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--ring);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;box-shadow:0 0 0 5px color-mix(in srgb,var(--ring) 16%,transparent);transition:transform .2s ease}
+@keyframes tnIn{from{opacity:0;transform:translate(-50%,-28px) scale(.85)}}
+@keyframes tnInMe{from{opacity:0;transform:translate(-50%,-20px) scale(.85)}}
+.tn{position:absolute;width:112px;min-height:122px;padding:12px 8px 12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-40px);border-radius:16px;border:2px solid var(--cb);background:var(--cf);box-shadow:0 2px 8px var(--z11);cursor:pointer;animation:tnIn .45s cubic-bezier(.2,.8,.3,1.1) backwards;transition:box-shadow .2s,transform .2s}
+.tn.male{--cf:color-mix(in srgb,#3B82F6 12%,var(--z9));--cb:color-mix(in srgb,#3B82F6 45%,var(--z9))}
+.tn.female{--cf:color-mix(in srgb,#EC4899 11%,var(--z9));--cb:color-mix(in srgb,#EC4899 42%,var(--z9))}
+.tn:hover{box-shadow:0 6px 18px var(--z11)}
+.tn-av{position:relative;flex:none;width:56px;height:56px;border-radius:50%;border:2px solid var(--cb);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden}
 .tn-av img{width:100%;height:100%;object-fit:cover}
 .tn-av.l2{font-size:14px}
 .tn-av.l3{font-size:11px;letter-spacing:-.5px}
-.tn:hover .tn-av{transform:scale(1.07)}
-.tn.me{transform:translate(-50%,-32px)}
-@keyframes tnInMe{from{opacity:0;transform:translate(-50%,-20px) scale(.85)}}
-.tn.me{animation-name:tnInMe}
-.tn.me .tn-av{width:64px;height:64px;font-size:20px;box-shadow:0 0 0 6px color-mix(in srgb,var(--ring) 22%,transparent),0 0 28px color-mix(in srgb,var(--ring) 55%,transparent)}
-.tn-nm{max-width:120px;margin-top:6px;font-size:13px;font-weight:700;line-height:1.25;color:var(--z8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tn-tm{max-width:120px;font-size:11px;line-height:1.3;color:var(--z16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn.me{border-width:3px;--cb:#E2A23B;box-shadow:0 0 0 4px color-mix(in srgb,#E2A23B 28%,transparent),0 4px 14px var(--z11)}
+.tn-nm{max-width:100%;margin-top:7px;font-size:13px;font-weight:700;line-height:1.25;color:var(--z8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-tm{max-width:100%;font-size:11px;line-height:1.3;color:var(--z16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn-x{height:20px;min-width:22px;padding:0 7px;border-radius:10px;border:1.5px solid var(--z9);background:var(--z1);color:#FFFFFF;font:700 11px/1 Inter,'Noto Sans SC',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 2px 8px var(--z11)}
 .tn-x:hover{filter:brightness(1.1)}
-.tn-up{position:absolute;top:-10px;left:calc(50% + 12px)}
-.tn.me .tn-up{left:calc(50% + 18px)}
-.tn-dn{margin-top:5px}
+.tn-up{position:absolute;top:-11px;right:-9px}
+.tn-dn{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%)}
+.tl-pc{stroke-width:1.6}
 .tv-lab{position:absolute;left:16px;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:10px;pointer-events:none;background:color-mix(in srgb,var(--z9) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
 .tv-lab b{font-size:14px}
 .tv-lab span{font-size:11px;color:var(--z16)}
@@ -179,6 +179,8 @@ header.top{position:relative;z-index:5}
 .tv-dot.pat{background:var(--tpat);opacity:1}
 .tv-dot.mat{background:var(--tmat);opacity:1}
 .tv-dot.direct,.tv-dot.all{background:var(--z1);opacity:1}
+.tv-dot.wpat{background:var(--tpat);opacity:.5}
+.tv-dot.wmat{background:var(--tmat);opacity:.5}
 .tv-cnt{padding:0 8px 0 4px;font-size:12px;color:var(--z16);white-space:nowrap}
 .zy-d{--tpat:#FFC857;--tmat:#FF8FC0}
 .zy-l{--tpat:#D1961F;--tmat:#DE2174}
@@ -570,7 +572,7 @@ class Component extends DCLogic {
     return o;
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct line", filter: "Filter", fAll: "Everyone", fSp: "Partner’s family", fSur: "Same surname", fLive: "Living", fJoin: "Joined"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系", filter: "筛选", fAll: "全部", fSp: "配偶家", fSur: "同姓", fLive: "在世", fJoin: "已加入"});
+    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct line", filter: "Filter", fAll: "Everyone", fTrad: "Traditional", fFull: "Complete", fWMat: "Spouse’s maternal", fWPat: "Spouse’s paternal", fSp: "Partner’s family", fSur: "Same surname", fLive: "Living", fJoin: "Joined"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系", filter: "筛选", fAll: "全部", fTrad: "传统", fFull: "完整", fWMat: "配偶母系", fWPat: "配偶父系", fSp: "配偶家", fSur: "同姓", fLive: "在世", fJoin: "已加入"});
     const en = (this.state || {}).lang === 'en';
     const Z = window.ZY;
     const people = (Z && Z.data && Z.data.people) || {};
@@ -811,7 +813,7 @@ class Component extends DCLogic {
     const openU = this._tvOpenU || (this._tvOpenU = {});
     // no filter picked: everyone connected to me is shown
     const fm0 = this._tvMode || 'all';
-    const PICK = { sp: 1, sur: 1, live: 1, joined: 1 };
+    const PICK = { sp: 1, sur: 1, live: 1, joined: 1, wpat: 1, wmat: 1 };
     const openAll = fm0 === 'all' || !!PICK[fm0];
     if (openAll) ids.forEach((id) => { openD[id] = 1; openU[id] = 1; });
     const V = {};
@@ -855,8 +857,22 @@ class Component extends DCLogic {
         while (st5.length) { const x = st5.pop(); if (ok[x] || (mine[x] && x !== sp0)) continue; ok[x] = 1; parents(x).concat(kids[x] || []).forEach((y) => st5.push(y)); }
         Object.keys(ok).forEach((x) => { if (spouse[x]) ok[spouse[x]] = 1; });
       }
+      if (fm0 === 'wpat' || fm0 === 'wmat') {
+        // my partner's father's (or mother's) whole family, with me, my partner and our children
+        ok = {};
+        const spM = spouse[meId];
+        const root = spM ? (fm0 === 'wpat' ? P(spM).father : P(spM).mother) : null;
+        const anc = {};
+        const stA = has(root) ? [root] : [];
+        while (stA.length) { const x = stA.pop(); if (anc[x]) continue; anc[x] = 1; parents(x).forEach((q) => stA.push(q)); }
+        const stD = Object.keys(anc);
+        while (stD.length) { const x = stD.pop(); if (ok[x]) continue; ok[x] = 1; (kids[x] || []).forEach((c) => stD.push(c)); }
+        const mine = [meId].concat(spM ? [spM] : []);
+        while (mine.length) { const x = mine.pop(); if (ok[x] && x !== meId && x !== spM) continue; ok[x] = 1; (kids[x] || []).forEach((c) => mine.push(c)); }
+        Object.keys(ok).forEach((x) => { if (spouse[x]) ok[spouse[x]] = 1; partnersOf(x).forEach((y) => { ok[y] = 1; }); });
+      }
       const sur = String(P(meId).surname || '').trim().toUpperCase();
-      const test = fm0 === 'sp' ? (id) => !!ok[id]
+      const test = (fm0 === 'sp' || fm0 === 'wpat' || fm0 === 'wmat') ? (id) => !!ok[id]
         : fm0 === 'sur' ? (id) => !!sur && String(P(id).surname || '').trim().toUpperCase() === sur
         : fm0 === 'live' ? (id) => !String(P(id).death || '').trim()
         : (id) => !!P(id).userId;
@@ -1035,7 +1051,11 @@ class Component extends DCLogic {
     const bot0 = phone ? 150 : 110;
     const left0 = phone ? 70 : 150;
     // generations sit as close as they can without touching; zoom out to see more
-    const RG = 122;
+    const RG = 178;
+    // card edges around a person's point: half width, top, bottom
+    const CH = 57;
+    const CT = 42;
+    const CB = 84;
     // generation labels hide when generations are drawn too close for them
     const LABMIN = 46;
     const Y = {};
@@ -1076,7 +1096,7 @@ class Component extends DCLogic {
       const parOpen = !!openU[id] && parents(id).length > 0 && !(up0[id]);
       nodes.push({
         x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: (isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm), chCls: (((isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm)).length >= 3 ? 'l3' : (((isMe ? '' : this._zyRelShort(term(id), en)) || 'x').length === 2 ? 'l2' : '')), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
-        cls: 'tn' + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
+        cls: 'tn' + (M(id) ? ' male' : ' female') + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
         delay: (0.05 + gens.indexOf(u.g) * 0.06).toFixed(2),
         hasDown: !openAll && (kidsHid.length > 0 || kidsOpen), down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
         hasUp: !openAll && (parHid.length > 0 || parOpen), up: parHid.length ? '+' + parHid.length : '−',
@@ -1095,7 +1115,7 @@ class Component extends DCLogic {
     const line = (d, k) => paths.push({ d: d, cls: k });
     // couples
     const SC = (sd) => (sd < 0 ? ' pat' : (sd === 1 ? ' mat' : ' own'));
-    cpPairs.forEach((c) => { const x1 = memX(c.a); const x2 = memX(c.b); const y = Y[c.g]; line(c.near ? 'M' + (x1 + R0 + 2) + ' ' + y + 'H' + (x2 - R0 - 2) : 'M' + x1 + ' ' + (y - R0 - 2) + 'Q' + ((x1 + x2) / 2) + ' ' + (y - R0 - 46) + ' ' + x2 + ' ' + (y - R0 - 2), 'tl-cp' + SC(sideOf(c.a) || sideOf(c.b)) + ' k-' + c.k); });
+    cpPairs.forEach((c) => { const x1 = memX(c.a); const x2 = memX(c.b); const y = Y[c.g]; line(c.near ? 'M' + (x1 + CH) + ' ' + y + 'H' + (x2 - CH) : 'M' + x1 + ' ' + (y - CT) + 'Q' + ((x1 + x2) / 2) + ' ' + (y - CT - 50) + ' ' + x2 + ' ' + (y - CT), 'tl-cp' + SC(sideOf(c.a) || sideOf(c.b)) + ' k-' + c.k); });
     // parents -> children with right-angle lines; buses in the same gap are staggered
     const fams = {};
     Vids.forEach((id) => { const ps = vp(id); if (!ps.length) return; const key = ps.slice().sort().join('|'); (fams[key] = fams[key] || { ps: ps, kids: [] }).kids.push(id); });
@@ -1111,14 +1131,18 @@ class Component extends DCLogic {
         cg = +cg;
         if (Y[cg] === undefined || Y[pg] === undefined || cg <= pg) return;
         const lane = laneCount[pg] = (laneCount[pg] || 0) + 1;
-        const y0 = Y[pg] + (together ? 0 : R0 + 34);
-        const yb = Y[pg] + RG * 0.56 + ((lane % 3) - 1) * 7;
+        const y0 = Y[pg] + (together ? 0 : CB);
+        const ye = Y[cg] - CT;
+        const yb = Y[pg] + CB + (Y[cg] - CT - Y[pg] - CB) * 0.5 + ((lane % 3) - 1) * 6;
         const xs = kr[cg].map(memX);
-        let d = 'M' + px + ' ' + y0 + 'V' + yb;
-        const lo = Math.min.apply(null, xs.concat([px]));
-        const hi = Math.max.apply(null, xs.concat([px]));
-        d += 'M' + lo + ' ' + yb + 'H' + hi;
-        xs.forEach((x) => { d += 'M' + x + ' ' + yb + 'V' + (Y[cg] - R0 - 3); });
+        // one rounded elbow from the parents to each child
+        const elbow = (x0, x1) => {
+          if (Math.abs(x1 - x0) < 1) return 'M' + x0 + ' ' + y0 + 'V' + ye;
+          const dir = x1 > x0 ? 1 : -1;
+          const rr = Math.min(12, Math.abs(x1 - x0) / 2, (yb - y0) / 2);
+          return 'M' + x0 + ' ' + y0 + 'V' + (yb - rr) + 'Q' + x0 + ' ' + yb + ' ' + (x0 + dir * rr) + ' ' + yb + 'H' + (x1 - dir * rr) + 'Q' + x1 + ' ' + yb + ' ' + x1 + ' ' + (yb + rr) + 'V' + ye;
+        };
+        const d = xs.map((x) => elbow(px, x)).join('');
         const ks = kr[cg].map(sideOf).filter((x) => x);
         line(d, 'tl-pc' + SC(ks.length ? ks[0] : 0) + (f.kids.some((c) => inDirect[c]) && f.ps.some((q) => inDirect[q]) ? ' dl' : ''));
       });
@@ -1176,12 +1200,12 @@ class Component extends DCLogic {
       dirCls: 'tv-sd dir' + (fmode === 'direct' ? ' on' : ''), patCls: 'tv-sd pat' + (fmode === 'pat' ? ' on' : ''), matCls: 'tv-sd mat' + (fmode === 'mat' ? ' on' : ''),
       dirAria: fmode === 'direct' ? 'true' : 'false', patAria: fmode === 'pat' ? 'true' : 'false', matAria: fmode === 'mat' ? 'true' : 'false',
       fOpen: !!(this.state || {}).fOpen, fOpenA: (this.state || {}).fOpen ? 'true' : 'false',
-      fLabel: ({ all: t.fAll, direct: t.direct, pat: t.pat, mat: t.mat, sp: t.fSp, sur: t.fSur, live: t.fLive, joined: t.fJoin })[fmode] || t.fAll,
+      fLabel: ({ all: t.fFull, direct: t.fTrad, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[fmode] || t.fFull,
       fToggle: () => this.setState({ fOpen: !(this.state || {}).fOpen }),
-      fOpts: ['all', 'direct', 'pat', 'mat', 'sp', 'sur', 'live', 'joined'].map((k) => ({
-        label: ({ all: t.fAll, direct: t.direct, pat: t.pat, mat: t.mat, sp: t.fSp, sur: t.fSur, live: t.fLive, joined: t.fJoin })[k],
+      fOpts: ['direct', 'all', 'mat', 'pat', 'wmat', 'wpat'].map((k) => ({
+        label: ({ all: t.fFull, direct: t.fTrad, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[k],
         on: k === fmode, sel: k === fmode ? 'true' : 'false', dot: 'tv-dot ' + k,
-        cls: 'tv-mi' + (k === fmode ? ' on' : '') + (k === 'sp' ? ' sep' : ''),
+        cls: 'tv-mi' + (k === fmode ? ' on' : '') + (k === 'mat' ? ' sep' : ''),
         pick: () => { this.setState({ fOpen: false }); setMode(k); }
       })),
       fmode: fmode, pickF: (e) => setMode(e && e.target ? e.target.value : 'all'), pickDir: () => setMode(fm0 === 'direct' ? 'all' : 'direct'), pickPat: () => setMode(fm0 === 'pat' ? 'all' : 'pat'), pickMat: () => setMode(fm0 === 'mat' ? 'all' : 'mat'),
