@@ -568,8 +568,8 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 
 <sc-if value="{{notMe}}" hint-placeholder-val="{{false}}">
 <div class="glass pop centerpill" onClick="{{stop}}" onPointerDown="{{stop}}" style="position: fixed; z-index: 2; left: 24px; top: 96px; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 14px; cursor: default">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: var(--z27)">{{L.k21}}<b style="color: var(--z28)">{{centerName}}</b>{{L.k22}}</span><sc-if value="{{noUp}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--z43)">{{L.k23}}</span></sc-if></span>
-<button type="button" class="btn" onClick="{{backToMe}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; background: var(--z38); color: var(--z24); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{L.k24}}</button>
+<span style="display: flex; flex-direction: column; gap: 2px"><sc-if value="{{isLine}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: var(--z27)">{{L.k21}}<b style="color: var(--z28)">{{centerName}}</b>{{L.k22}}</span></sc-if><sc-if value="{{notLine}}" hint-placeholder-val="{{true}}"><b style="font-size: 15px; color: var(--z28)">{{cName}}</b><span style="font-size: 12.5px; color: var(--z43)">{{myCall}}</span></sc-if><sc-if value="{{noUp}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--z43)">{{L.k23}}</span></sc-if></span>
+<sc-if value="{{cHref}}" hint-placeholder-val="{{false}}"><a href="{{cHref}}" class="btn" style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--z44); color: var(--z26); text-decoration: none; display: flex; align-items: center; font-size: 13px; font-weight: 600">{{cProfile}}</a></sc-if><sc-if value="{{cChat}}" hint-placeholder-val="{{false}}"><a href="{{cChat}}" class="btn" aria-label="{{t.msg}}" style="height: 36px; width: 38px; border-radius: 9px; border: 1px solid var(--z44); color: var(--z26); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path></svg></a></sc-if><button type="button" class="btn" onClick="{{backToMe}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; background: var(--z38); color: var(--z24); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{L.k24}}</button>
 </div>
 </sc-if>
 <sc-if value="{{panels}}" hint-placeholder-val="{{false}}">
@@ -1775,7 +1775,7 @@ class Component extends DCLogic {
         const w = s + 50;
         const me = p.cat === 'me';
         people[it.id] = { title: p.title, ch: p.ch, side: p.side, path: p.path, gen: p.gen, kind: p.kind, rc: COL[p.cat], nm: p.nm || '—', chatHref: ((rid) => { try { const Z = window.ZY; const r = rid && Z && Z.signedIn && Z.dmRoomFor ? Z.dmRoomFor(rid) : ''; return r ? this._zyHref('Chat', 'room=' + encodeURIComponent(r)) : ''; } catch (e) { return ''; } })(RIDOF(it.id)), editHref: RIDOF(it.id) ? this._zyHref('Profile', 'id=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin', 'link=1'), addHref: RIDOF(it.id) ? this._zyHref('Admin', 'of=' + encodeURIComponent(RIDOF(it.id))) : this._zyHref('Admin') };
-        const pick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.moved) { this.moved = false; return; } if (me) { toggleMode(); } else { this.setState({ sel: it.id }); } };
+        const pick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.moved) { this.moved = false; return; } if (me) { toggleMode(); } else { recenter(it.id); } };
         return {
           title: p.title, ch: ((r1) => (r1 && r1.length === 1 ? r1 : p.ch))(this._zyRelShort(p.title, false)), size: s, w: w, half: Math.round(s / 2), img: this._zyAv(BASE[it.id] && BASE[it.id].av), noImg: !this._zyAv(BASE[it.id] && BASE[it.id].av),
           aria: me ? p.title + '（单击切换本辈与长辈 / 本辈与晚辈）' : '查看' + p.title + '的资料', tip: me ? '单击切换长辈 / 晚辈' : p.path,
@@ -2096,7 +2096,11 @@ class Component extends DCLogic {
       legendOn: !!this.state.legend, legendAria: this.state.legend ? 'true' : 'false', toggleLegend: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ legend: !this.state.legend }); },
       isUp: isUp, isDown: !isUp, panels: open,
       upA: isUp && !phase, upB: isUp && !!phase, downA: !isUp && !phase, downB: !isUp && !!phase,
-      notMe: ME !== 'me' || LINE, centerName: LINE ? lineName : DB[ME].title, famLabel: ME === 'me' ? '我的小家庭' : 'TA的小家庭',
+      notMe: ME !== 'me' || LINE, centerName: LINE ? lineName : DB[ME].title, isLine: !!LINE, notLine: !LINE,
+      cName: BASE[ME] ? BASE[ME].name : '', myCall: ME === 'me' ? '' : (((this.state || {}).lang === 'en') ? 'You call them: ' : '我称呼：') + (termOf('me', ME, false) || ''),
+      cProfile: ((this.state || {}).lang === 'en') ? 'Profile' : '资料',
+      cHref: (() => { const rid = this._zyBase().RID && this._zyBase().RID[ME]; return ME !== 'me' && rid ? this._zyHref('Profile', 'id=' + encodeURIComponent(rid)) : ''; })(),
+      cChat: (() => { try { const Z = window.ZY; const rid = this._zyBase().RID && this._zyBase().RID[ME]; const r = ME !== 'me' && rid && Z && Z.signedIn && Z.dmRoomFor ? Z.dmRoomFor(rid) : ''; return r ? this._zyHref('Chat', 'room=' + encodeURIComponent(r)) : ''; } catch (e) { return ''; } })(), famLabel: ME === 'me' ? '我的小家庭' : 'TA的小家庭',
       recenter: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.state.sel && DB[this.state.sel]) recenter(this.state.sel); },
       backToMe: (e) => { if (e && e.stopPropagation) e.stopPropagation(); recenter('me'); },
       bgs: bgs, mainLabel: mainLabel, mainLX: Math.round(Sm / 2), mainLY: 24,

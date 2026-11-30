@@ -237,6 +237,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 .tbi.tb-login{display:none}
 html.zy-demo .tabbar .tbi[href^="Photos"],html.zy-demo .tabbar .tbi[href^="Chat"]{display:none !important}
 html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;gap:8px;background:var(--z1, #2F5BEA);color:#FFFFFF !important;font-size:14px !important;font-weight:700}
+.tv-world.anim{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z7); color: var(--z8); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -786,11 +787,12 @@ class Component extends DCLogic {
     };
     const pkWord = (k, m) => (en ? ({ ex: m ? 'Ex-husband' : 'Ex-wife', late: m ? 'Late husband' : 'Late wife', wife: m ? 'Husband' : 'Wife', partner: 'Partner' })[k]
       : ({ ex: m ? '前夫' : '前妻', late: m ? '亡夫' : '亡妻', wife: m ? '丈夫' : '妻子', partner: '伴侣' })[k]) || '';
-    const term = (id) => {
-      if (!has(meId)) return '';
-      const mine = kin(meId).full(id);
+    const termFrom = (E, id) => {
+      if (!has(E)) return '';
+      if (id === E) return t.me;
+      const mine = kin(E).full(id);
       if (mine) return mine;
-      const ms = spouse[meId];
+      const ms = spouse[E];
       if (ms) {
         const wifeSide = !M(ms);
         const tt = kin(ms).full(id);
@@ -806,6 +808,10 @@ class Component extends DCLogic {
       }
       return en ? 'Relative' : '亲属';
     };
+    // a tapped person becomes the centre: every card shows what they call that person
+    const nhlRaw = (this.state || {}).nhl;
+    const egoId = nhlRaw && has(nhlRaw) ? nhlRaw : meId;
+    const term = (id) => termFrom(egoId, id);
     // ---------- which side someone belongs to: -1 father's family, 1 mother's family, 0 my own household / others ----------
     const PA = {};
     const MA = {};
@@ -1167,7 +1173,17 @@ class Component extends DCLogic {
           return ps < 0 ? (en ? 'Show father’s side' : '切换到父系') : (ps === 1 ? (en ? 'Show mother’s side' : '切换到母系') : (en ? 'Show this family' : '切换到这一家'));
         })(),
         openDown: (e) => toggle('d', u.mem, e), openUp: (e) => toggle('u', [id], e),
-        open: () => { if (this._tvMoved) return; this.setState({ nhl: selId === id ? null : id }); }
+        open: () => {
+          if (this._tvMoved) return;
+          if (selId === id) { this.setState({ nhl: null }); return; }
+          // glide the tapped person to the middle
+          const s2 = Math.max(tv.s, phone ? 0.6 : 0.7);
+          const w = document.querySelector('.tv-world');
+          if (w) { w.classList.add('anim'); setTimeout(() => w.classList.remove('anim'), 420); }
+          tv.s = s2; tv.x = vw / 2 - Y[u.g] * s2; tv.y = (phone ? vh * 0.4 : vh / 2) - memX(id) * s2;
+          apply();
+          this.setState({ nhl: id });
+        }
       });
     }));
     const cpPairs = [];
@@ -1246,7 +1262,7 @@ class Component extends DCLogic {
         const ch = (selId === meId ? '' : this._zyRelShort(term(selId), en)) || this._zyInitials(nm);
         const g = gi(gen[selId]);
         const room = selId !== meId && Z && Z.dmRoomFor ? Z.dmRoomFor(selId) : '';
-        return { on: true, name: nm, term: selId === meId ? t.me : term(selId), img: img, noImg: !img, ch: ch, bg: selId === meId ? 'var(--z15)' : AVB[g], fg: selId === meId ? '#FFFFFF' : AVF[g],
+        return { on: true, name: nm, term: selId === meId ? t.me : (en ? 'You call them: ' : '我称呼：') + termFrom(meId, selId), img: img, noImg: !img, ch: ch, bg: selId === meId ? 'var(--z15)' : AVB[g], fg: selId === meId ? '#FFFFFF' : AVF[g],
           href: this._zyHref('Profile', 'id=' + encodeURIComponent(selId)), chat: room ? this._zyHref('Chat', 'room=' + encodeURIComponent(room)) : '', close: () => this.setState({ nhl: null }) };
       })(),
       t: t, nodes: nodes, paths: paths, labs: labs, W: W + 400, H: H + 300,
