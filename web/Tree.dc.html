@@ -208,6 +208,8 @@ header.top{position:relative;z-index:5}
 }
 html:has(.zy-d),html:has(.zy-d) body{background:#0B1532}
 html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
+.tv-ctl{transition:opacity .2s,transform .2s}
+.tv-ctl.hide{opacity:0;pointer-events:none;transform:translateY(12px)}
 .tv-world.anim{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .tn.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--z1) 45%,transparent),0 8px 22px var(--z11)}
 .tp{position:absolute;z-index:5;top:96px;right:24px;width:330px;max-height:calc(100% - 130px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:var(--z9);border:1px solid var(--z10);box-shadow:0 16px 40px var(--z11);animation:tpIn .2s ease-out}
@@ -276,7 +278,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <span class="tv-lab" data-y="{{b.y}}" style="top: {{b.top}}px; visibility: {{b.vis}}"><b style="color: {{b.color}}">{{b.name}}</b><span>{{b.sub}}</span></span>
 </sc-for>
 <sc-if value="{{tp.on}}" hint-placeholder-val="{{false}}"><aside class="tp tv-ui" aria-label="{{tp.name}}"><button type="button" class="tp-x" onClick="{{tp.close}}" aria-label="{{t.close}}">×</button><div class="tp-hd"><span class="{{tp.avCls}}" style="background: {{tp.bg}}; color: {{tp.fg}}"><sc-if value="{{tp.img}}" hint-placeholder-val="{{false}}"><img src="{{tp.img}}" alt=""></sc-if><sc-if value="{{tp.noImg}}" hint-placeholder-val="{{true}}">{{tp.ch}}</sc-if></span><div class="tp-nm"><b>{{tp.name}}</b><span>{{tp.term}}</span></div></div><sc-if value="{{tp.hasRows}}" hint-placeholder-val="{{true}}"><div class="tp-rows"><sc-for list="{{tp.rows}}" as="r" hint-placeholder-count="3"><div class="tp-r"><span>{{r.k}}</span><b>{{r.v}}</b></div></sc-for></div></sc-if><div class="tp-act"><a class="tp-b" href="{{tp.href}}">{{t.fullProfile}}</a><sc-if value="{{tp.chat}}" hint-placeholder-val="{{false}}"><a class="tp-b tp-msg" href="{{tp.chat}}" aria-label="{{t.msg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path></svg></a></sc-if></div></aside></sc-if>
-<div class="tv-ctl tv-ui">
+<div class="{{ctlCls}}">
 <sc-if value="{{fOpen}}" hint-placeholder-val="{{false}}"><div class="tv-menu" role="listbox" aria-label="{{t.filter}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="8"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" role="option" aria-selected="{{o.sel}}"><span class="{{o.dot}}"></span><span class="tv-ml">{{o.label}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></sc-for></div></sc-if>
 <div class="tv-box tv-fbox"><button type="button" class="tv-flt" onClick="{{fToggle}}" aria-haspopup="listbox" aria-expanded="{{fOpenA}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg><b>{{fLabel}}</b><i class="tv-car" aria-hidden="true">▾</i></button><span class="tv-cnt">{{count}}</span></div>
 </div>
@@ -777,11 +779,12 @@ class Component extends DCLogic {
     };
     const pkWord = (k, m) => (en ? ({ ex: m ? 'Ex-husband' : 'Ex-wife', late: m ? 'Late husband' : 'Late wife', wife: m ? 'Husband' : 'Wife', partner: 'Partner' })[k]
       : ({ ex: m ? '前夫' : '前妻', late: m ? '亡夫' : '亡妻', wife: m ? '丈夫' : '妻子', partner: '伴侣' })[k]) || '';
-    const term = (id) => {
-      if (!has(meId)) return '';
-      const mine = kin(meId).full(id);
+    const termFrom = (E, id) => {
+      if (!has(E)) return '';
+      if (id === E) return t.me;
+      const mine = kin(E).full(id);
       if (mine) return mine;
-      const ms = spouse[meId];
+      const ms = spouse[E];
       if (ms) {
         const wifeSide = !M(ms);
         const tt = kin(ms).full(id);
@@ -797,6 +800,10 @@ class Component extends DCLogic {
       }
       return en ? 'Relative' : '亲属';
     };
+    // a tapped person becomes the centre: every card shows what they call that person
+    const tselRaw = (this.state || {}).tsel;
+    const egoId = tselRaw && has(tselRaw) ? tselRaw : meId;
+    const term = (id) => termFrom(egoId, id);
     // ---------- which side someone belongs to: -1 father's family, 1 mother's family, 0 my own household / others ----------
     const PA = {};
     const MA = {};
@@ -1025,7 +1032,7 @@ class Component extends DCLogic {
     const uw = (k) => units[k].mem.length * CW + (units[k].mem.length - 1) * IN;
     const X = {};
     const famOf = (k) => unitPar(units[k]).join(',');
-    const gapBetween = (a, b) => (famOf(a) && famOf(a) === famOf(b) ? 14 : 44);
+    const gapBetween = (a, b) => (famOf(a) && famOf(a) === famOf(b) ? 14 : 28);
     gens.forEach((g) => { let x = LM; rows[g].forEach((k, i) => { if (i) x += gapBetween(rows[g][i - 1], k); X[k] = x; x += uw(k); }); });
     const cx = (k) => X[k] + uw(k) / 2;
     const memX = (id) => { const k = unitOf[id]; const i = units[k].mem.indexOf(id); return X[k] + i * (CW + IN) + CW / 2; };
@@ -1069,9 +1076,11 @@ class Component extends DCLogic {
           while (j + 1 < R.length && f && famOf(R[j + 1]) === f) j++;
           const pc = parentCenter(R[i]);
           if (pc !== null) {
-            const w = X[R[j]] + uw(R[j]) - X[R[i]];
-            const shift = pc - (X[R[i]] + w / 2);
-            for (let q = i; q <= j; q++) want[q] = X[R[q]] + shift;
+            // brothers and sisters packed tight, centred under their parents
+            let w = 0;
+            for (let q = i; q <= j; q++) w += uw(R[q]) + (q > i ? gapBetween(R[q - 1], R[q]) : 0);
+            let x0 = pc - w / 2;
+            for (let q = i; q <= j; q++) { if (q > i) x0 += gapBetween(R[q - 1], R[q]); want[q] = x0; x0 += uw(R[q]); }
           }
           i = j + 1;
         }
@@ -1105,7 +1114,7 @@ class Component extends DCLogic {
     const phone = vw < 700;
     const top0 = phone ? 70 : 110;
     const bot0 = phone ? 150 : 110;
-    const left0 = phone ? 70 : 150;
+    const left0 = phone ? 16 : 150;
     // generations sit as close as they can without touching; zoom out to see more
     const RG = 178;
     // card edges around a person's point: half width, top, bottom
@@ -1143,7 +1152,7 @@ class Component extends DCLogic {
     units.forEach((u) => u.mem.forEach((id, j) => {
       const g = gi(u.g);
       const p = P(id);
-      const isMe = id === meId;
+      const isMe = id === egoId;
       const nm = nameOf(p);
       // folded branches: children (on the couple's first member) and parents (per person)
       const kidsHid = j === 0 ? u.mem.reduce((a, x) => a.concat(hidKids(x).filter((c) => a.indexOf(c) < 0)), []) : [];
@@ -1218,10 +1227,13 @@ class Component extends DCLogic {
     // view: pan / zoom kept on the component; fit everything the first time
     // open showing everyone in the current filter
     const fit = () => {
-      const s2 = Math.max(0.12, Math.min(1.15, (vw - left0 - 30) / (W + 140), (vh - top0 - bot0) / (H + 150)));
+      const s2 = Math.max(0.08, Math.min(1.15, (vw - left0 - 30) / (W + 140), (vh - top0 - bot0) / (H + 150)));
       return { s: s2, x: left0 + ((vw - left0 - 30) - W * s2) / 2, y: top0 + 40 * s2 + ((vh - top0 - bot0) - (H + 120) * s2) / 2 };
     };
-    if (!this._tv) this._tv = fit();
+    // refit when the people shown change (data arriving, filter), unless a card was just opened or closed in place
+    const tvSig = Vids.length + ':' + Math.round(W) + ':' + Math.round(H);
+    if (!this._tv || (this._tvSig !== tvSig && !this._tvAnchor)) this._tv = fit();
+    this._tvSig = tvSig;
     if (this._tvRefit) { this._tv = fit(); this._tvRefit = false; }
     if (this._tvAnchor) {
       const A2 = this._tvAnchor;
@@ -1266,7 +1278,7 @@ class Component extends DCLogic {
       const nm = nameOf(q);
       const img = this._zyAv(q.avatar);
       const isMe2 = tsel === meId;
-      const ch = (isMe2 ? '' : this._zyRelShort(term(tsel), en)) || this._zyInitials(nm);
+      const ch = (isMe2 ? '' : this._zyRelShort(termFrom(meId, tsel), en)) || this._zyInitials(nm);
       const g = gi(gen[tsel]);
       const yr = (v) => { const m2 = /^(\d{4})/.exec(String(v || '')); return m2 ? +m2[1] : 0; };
       const by = yr(q.birth);
@@ -1278,13 +1290,13 @@ class Component extends DCLogic {
       if (q.hometown) rows.push({ k: t.tpHome, v: q.hometown });
       if (q.job) rows.push({ k: t.tpJob, v: q.job });
       const room = !isMe2 && Z && Z.dmRoomFor ? Z.dmRoomFor(tsel) : '';
-      return { on: true, name: nm, term: isMe2 ? t.me : term(tsel), img: img, noImg: !img, ch: ch, avCls: 'tp-av ' + (M(tsel) ? 'male' : 'female'),
+      return { on: true, name: nm, term: isMe2 ? t.me : (en ? 'You call them: ' : '我称呼：') + termFrom(meId, tsel), img: img, noImg: !img, ch: ch, avCls: 'tp-av ' + (M(tsel) ? 'male' : 'female'),
         bg: isMe2 ? 'var(--z15)' : AVB[g], fg: isMe2 ? '#FFFFFF' : AVF[g], rows: rows, hasRows: rows.length > 0,
         href: this._zyHref('Profile', 'id=' + encodeURIComponent(tsel)), chat: room ? this._zyHref('Chat', 'room=' + encodeURIComponent(room)) : '',
         close: () => this.setState({ tsel: null }) };
     })();
     return {
-      tp: tp,
+      tp: tp, ctlCls: 'tv-ctl tv-ui' + ((this.state || {}).tsel ? ' hide' : ''),
       t: t, nodes: nodes, paths: paths, labs: labs, W: W + 400, H: H + 300,
       wtf: 'translate(' + tv.x + 'px,' + tv.y + 'px) scale(' + tv.s + ')', pct: Math.round(tv.s * 100) + '%',
       count: en ? 'Showing ' + shownN + ' of ' + total : '显示 ' + shownN + ' / ' + total + ' 人', allOpen: !!this._tvAll,
