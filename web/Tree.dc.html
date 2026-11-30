@@ -208,6 +208,28 @@ header.top{position:relative;z-index:5}
 }
 html:has(.zy-d),html:has(.zy-d) body{background:#0B1532}
 html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
+.tv-world.anim{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.tn.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--z1) 45%,transparent),0 8px 22px var(--z11)}
+.tp{position:absolute;z-index:5;top:96px;right:24px;width:330px;max-height:calc(100% - 130px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:var(--z9);border:1px solid var(--z10);box-shadow:0 16px 40px var(--z11);animation:tpIn .2s ease-out}
+@keyframes tpIn{from{opacity:0;transform:translateX(16px)}}
+.tp-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:none;border-radius:50%;background:transparent;color:var(--z16);font-size:22px;line-height:1;cursor:pointer}
+.tp-hd{display:flex;align-items:center;gap:14px;padding-right:28px}
+.tp-av{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;overflow:hidden;border:2px solid var(--cb)}
+.tp-av.male{--cb:color-mix(in srgb,#3B82F6 45%,var(--z9))}
+.tp-av.female{--cb:color-mix(in srgb,#EC4899 42%,var(--z9))}
+.tp-av img{width:100%;height:100%;object-fit:cover}
+.tp-nm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tp-nm b{font-size:18px;line-height:1.25;word-break:break-word}
+.tp-nm span{font-size:13px;color:var(--z16)}
+.tp-rows{margin-top:14px;display:flex;flex-direction:column}
+.tp-r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--z10);font-size:13.5px}
+.tp-r span{color:var(--z16);flex:none}
+.tp-r b{font-weight:600;text-align:right;word-break:break-word}
+.tp-act{display:flex;gap:8px;margin-top:16px}
+.tp-b{flex:1;height:40px;border-radius:12px;background:var(--z1);color:#FFFFFF;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.tp-msg{flex:none;width:40px;background:color-mix(in srgb,var(--z1) 16%,transparent);color:var(--z1)}
+@media (max-width:700px){.tp{top:auto;right:12px;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;max-height:52vh;animation-name:tpUp}}
+@keyframes tpUp{from{opacity:0;transform:translateY(16px)}}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="min-height: 100vh; background: var(--z7); color: var(--z8); font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; display: flex; flex-direction: column">
@@ -253,6 +275,7 @@ html:has(.zy-l),html:has(.zy-l) body{background:#F6F8FC}
 <sc-for list="{{labs}}" as="b" hint-placeholder-count="5">
 <span class="tv-lab" data-y="{{b.y}}" style="top: {{b.top}}px; visibility: {{b.vis}}"><b style="color: {{b.color}}">{{b.name}}</b><span>{{b.sub}}</span></span>
 </sc-for>
+<sc-if value="{{tp.on}}" hint-placeholder-val="{{false}}"><aside class="tp tv-ui" aria-label="{{tp.name}}"><button type="button" class="tp-x" onClick="{{tp.close}}" aria-label="{{t.close}}">×</button><div class="tp-hd"><span class="{{tp.avCls}}" style="background: {{tp.bg}}; color: {{tp.fg}}"><sc-if value="{{tp.img}}" hint-placeholder-val="{{false}}"><img src="{{tp.img}}" alt=""></sc-if><sc-if value="{{tp.noImg}}" hint-placeholder-val="{{true}}">{{tp.ch}}</sc-if></span><div class="tp-nm"><b>{{tp.name}}</b><span>{{tp.term}}</span></div></div><sc-if value="{{tp.hasRows}}" hint-placeholder-val="{{true}}"><div class="tp-rows"><sc-for list="{{tp.rows}}" as="r" hint-placeholder-count="3"><div class="tp-r"><span>{{r.k}}</span><b>{{r.v}}</b></div></sc-for></div></sc-if><div class="tp-act"><a class="tp-b" href="{{tp.href}}">{{t.fullProfile}}</a><sc-if value="{{tp.chat}}" hint-placeholder-val="{{false}}"><a class="tp-b tp-msg" href="{{tp.chat}}" aria-label="{{t.msg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"></path></svg></a></sc-if></div></aside></sc-if>
 <div class="tv-ctl tv-ui">
 <sc-if value="{{fOpen}}" hint-placeholder-val="{{false}}"><div class="tv-menu" role="listbox" aria-label="{{t.filter}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="8"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" role="option" aria-selected="{{o.sel}}"><span class="{{o.dot}}"></span><span class="tv-ml">{{o.label}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></sc-for></div></sc-if>
 <div class="tv-box tv-fbox"><button type="button" class="tv-flt" onClick="{{fToggle}}" aria-haspopup="listbox" aria-expanded="{{fOpenA}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg><b>{{fLabel}}</b><i class="tv-car" aria-hidden="true">▾</i></button><span class="tv-cnt">{{count}}</span></div>
@@ -572,7 +595,7 @@ class Component extends DCLogic {
     return o;
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct line", filter: "Filter", fAll: "Everyone", fTrad: "Traditional", fFull: "Complete", fWMat: "Spouse’s maternal", fWPat: "Spouse’s paternal", fSp: "Partner’s family", fSur: "Same surname", fLive: "Living", fJoin: "Joined"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系", filter: "筛选", fAll: "全部", fTrad: "传统", fFull: "完整", fWMat: "配偶母系", fWPat: "配偶父系", fSp: "配偶家", fSur: "同姓", fLive: "在世", fJoin: "已加入"});
+    const t = ((this.state || {}).lang === 'en' ? {sub: "Everyone in the family by generation: couples side by side, parents above their children, father’s side on the left and mother’s on the right. Tap any card to view or edit.", couple: "Couple", fit: "Reset", circle: "Circle", tree: "Tree", network: "Network", profile: "Profile", msg: "Message", close: "Close", unnamed: "Unnamed", me: "Me", g4: "Great-great-grandparents", g3: "Great-grandparents", g2: "Grandparents", g1: "Parents", g0: "My generation", gm1: "Children", n4: "Gen 1", n3: "Gen 2", n2: "Gen 3", n1: "Gen 4", n0: "Gen 5", nm1: "Gen 6", father: "Father", mother: "Mother", gf: "Grandpa", gm: "Grandma", mgf: "Grandpa", mgm: "Grandma", ggf: "Great-grandpa", ggm: "Great-grandma", mggf: "Great-grandpa", mggm: "Great-grandma", gggf: "Great-great-grandpa", gggm: "Great-great-grandma", mgggf: "Great-great-grandpa", mgggm: "Great-great-grandma", wife: "Wife", husband: "Husband", ob: "Older brother", yb: "Younger brother", os: "Older sister", ys: "Younger sister", son: "Son", daughter: "Daughter", pat: "Paternal", mat: "Maternal", direct: "Direct line", filter: "Filter", fAll: "Everyone", fullProfile: "Full profile", msg: "Message", close: "Close", tpBorn: "Born", tpDied: "Died", tpCity: "Lives in", tpHome: "Ancestral home", tpJob: "Work", tpAge: "Age", fTrad: "Traditional", fFull: "Complete", fWMat: "Spouse’s maternal", fWPat: "Spouse’s paternal", fSp: "Partner’s family", fSur: "Same surname", fLive: "Living", fJoin: "Joined"} : {sub: "全家人按辈分排列：夫妻并排，父母在上、孩子在下，父系在左、母系在右。点任何一张卡片可以查看和修改资料。", couple: "夫妻", fit: "复位", circle: "关系圈", tree: "族谱树", network: "关系网", profile: "资料", msg: "消息", close: "关闭", unnamed: "未命名", me: "我", g4: "高祖辈", g3: "曾祖辈", g2: "祖辈", g1: "父辈", g0: "本辈", gm1: "子辈", n4: "第一代", n3: "第二代", n2: "第三代", n1: "第四代", n0: "第五代", nm1: "第六代", father: "父亲", mother: "母亲", gf: "爷爷", gm: "奶奶", mgf: "外公", mgm: "外婆", ggf: "曾祖父", ggm: "曾祖母", mggf: "外曾祖父", mggm: "外曾祖母", gggf: "高祖父", gggm: "高祖母", mgggf: "外高祖父", mgggm: "外高祖母", wife: "妻子", husband: "丈夫", ob: "哥哥", yb: "弟弟", os: "姐姐", ys: "妹妹", son: "儿子", daughter: "女儿", pat: "父系", mat: "母系", direct: "直系", filter: "筛选", fAll: "全部", fullProfile: "完整资料", msg: "消息", close: "关闭", tpBorn: "出生", tpDied: "逝世", tpCity: "现居", tpHome: "祖籍", tpJob: "职业", tpAge: "年龄", fTrad: "传统", fFull: "完整", fWMat: "配偶母系", fWPat: "配偶父系", fSp: "配偶家", fSur: "同姓", fLive: "在世", fJoin: "已加入"});
     const en = (this.state || {}).lang === 'en';
     const Z = window.ZY;
     const people = (Z && Z.data && Z.data.people) || {};
@@ -1129,7 +1152,7 @@ class Component extends DCLogic {
       const parOpen = !!openU[id] && parents(id).length > 0 && !(up0[id]);
       nodes.push({
         x: Math.round(memX(id)), y: Y[u.g], name: nm, ch: (isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm), chCls: (((isMe ? '' : this._zyRelShort(term(id), en)) || this._zyInitials(nm)).length >= 3 ? 'l3' : (((isMe ? '' : this._zyRelShort(term(id), en)) || 'x').length === 2 ? 'l2' : '')), term: term(id), img: this._zyAv(p && p.avatar), noImg: !this._zyAv(p && p.avatar),
-        cls: 'tn' + (M(id) ? ' male' : ' female') + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
+        cls: 'tn' + (M(id) ? ' male' : ' female') + (isMe ? ' me' : '') + (inDirect[id] ? ' dl' : '') + ((this.state || {}).tsel === id ? ' sel' : ''), ring: isMe ? 'var(--z15)' : GC[g], avBg: isMe ? 'var(--z15)' : AVB[g], avFg: isMe ? '#FFFFFF' : AVF[g],
         delay: (0.05 + gens.indexOf(u.g) * 0.06).toFixed(2),
         hasDown: !openAll && (kidsHid.length > 0 || kidsOpen), down: kidsHid.length ? '+' + kidsHid.length : '−', downTip: kidsHid.length ? (en ? 'Show ' + kidsHid.length + ' more' : '展开 ' + kidsHid.length + ' 位') : (en ? 'Fold' : '收起'),
         hasUp: !openAll && (parHid.length > 0 || parOpen), up: parHid.length ? '+' + parHid.length : '−',
@@ -1140,7 +1163,17 @@ class Component extends DCLogic {
           return ps < 0 ? (en ? 'Show father’s side' : '切换到父系') : (ps === 1 ? (en ? 'Show mother’s side' : '切换到母系') : (en ? 'Show this family' : '切换到这一家'));
         })(),
         openDown: (e) => toggle('d', u.mem, e), openUp: (e) => toggle('u', [id], e),
-        open: () => { if (this._tvMoved) return; if (p && p.id) this._zyGo(this._zyHref('Profile', 'id=' + encodeURIComponent(p.id))); }
+        open: () => {
+          if (this._tvMoved || !p || !p.id) return;
+          const s2 = Math.max(tv.s, phone ? 0.7 : 0.75);
+          const cx = phone ? vw / 2 : (vw - 360) / 2;
+          const cy = phone ? Math.max(top0 + 90, vh * 0.3) : vh / 2;
+          const w = document.querySelector('.tv-world');
+          if (w) { w.classList.add('anim'); setTimeout(() => w.classList.remove('anim'), 420); }
+          tv.s = s2; tv.x = cx - memX(id) * s2; tv.y = cy - (Y[u.g] + 20) * s2;
+          apply();
+          this.setState({ tsel: id });
+        }
       });
     }));
     const cpPairs = [];
@@ -1225,7 +1258,33 @@ class Component extends DCLogic {
       this._tvRefit = true;
       this.setState({ tvRev: ((this.state || {}).tvRev || 0) + 1, nhl: null });
     };
+    // profile panel of the tapped person
+    const tsel = (this.state || {}).tsel;
+    const tp = (() => {
+      if (!tsel || !inV(tsel) || !has(tsel)) return { on: false };
+      const q = P(tsel);
+      const nm = nameOf(q);
+      const img = this._zyAv(q.avatar);
+      const isMe2 = tsel === meId;
+      const ch = (isMe2 ? '' : this._zyRelShort(term(tsel), en)) || this._zyInitials(nm);
+      const g = gi(gen[tsel]);
+      const yr = (v) => { const m2 = /^(\d{4})/.exec(String(v || '')); return m2 ? +m2[1] : 0; };
+      const by = yr(q.birth);
+      const dy = yr(q.death);
+      const rows = [];
+      if (q.birth) rows.push({ k: t.tpBorn, v: String(q.birth) + (by && !dy ? ' · ' + (new Date().getFullYear() - by) + (en ? '' : ' 岁') : '') });
+      if (q.death) rows.push({ k: t.tpDied, v: String(q.death) + (by && dy ? ' · ' + (en ? 'aged ' : '享年 ') + (dy - by) : '') });
+      if (q.city) rows.push({ k: t.tpCity, v: q.city });
+      if (q.hometown) rows.push({ k: t.tpHome, v: q.hometown });
+      if (q.job) rows.push({ k: t.tpJob, v: q.job });
+      const room = !isMe2 && Z && Z.dmRoomFor ? Z.dmRoomFor(tsel) : '';
+      return { on: true, name: nm, term: isMe2 ? t.me : term(tsel), img: img, noImg: !img, ch: ch, avCls: 'tp-av ' + (M(tsel) ? 'male' : 'female'),
+        bg: isMe2 ? 'var(--z15)' : AVB[g], fg: isMe2 ? '#FFFFFF' : AVF[g], rows: rows, hasRows: rows.length > 0,
+        href: this._zyHref('Profile', 'id=' + encodeURIComponent(tsel)), chat: room ? this._zyHref('Chat', 'room=' + encodeURIComponent(room)) : '',
+        close: () => this.setState({ tsel: null }) };
+    })();
     return {
+      tp: tp,
       t: t, nodes: nodes, paths: paths, labs: labs, W: W + 400, H: H + 300,
       wtf: 'translate(' + tv.x + 'px,' + tv.y + 'px) scale(' + tv.s + ')', pct: Math.round(tv.s * 100) + '%',
       count: en ? 'Showing ' + shownN + ' of ' + total : '显示 ' + shownN + ' / ' + total + ' 人', allOpen: !!this._tvAll,
@@ -1281,7 +1340,7 @@ class Component extends DCLogic {
         tv.x += dx; tv.y += dy;
         apply();
       },
-      onUp: (e) => { delete ptr[e.pointerId]; setTimeout(() => { if (!Object.keys(ptr).length) this._tvMoved = false; }, 30); }
+      onUp: (e) => { if (ptr[e.pointerId] && !this._tvMoved && (this.state || {}).tsel && e.target && e.target.closest && !e.target.closest('.tn,.tv-ui')) this.setState({ tsel: null }); delete ptr[e.pointerId]; setTimeout(() => { if (!Object.keys(ptr).length) this._tvMoved = false; }, 30); }
     };
   }
 }
