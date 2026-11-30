@@ -227,6 +227,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cicon.cplus{border:none;background:transparent;transition:transform .18s,background .15s,color .15s}
 .cicon.cplus.on{transform:rotate(45deg);background:color-mix(in srgb,var(--z1, #3B6CF6) 14%,transparent);color:var(--z1, #3B6CF6)}
 .croom{position:relative}
+.cplus-pane{display:none}
 .cplus-menu{position:absolute;left:12px;bottom:76px;z-index:5;display:flex;gap:8px;padding:8px;border-radius:18px;background:var(--u-card);border:1px solid var(--u-bd);box-shadow:0 12px 32px rgba(0,0,0,.25);animation:cpm .14s ease-out}
 @keyframes cpm{from{opacity:0;transform:translateY(8px)}}
 .cpm{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;padding:8px 4px;border:none;border-radius:12px;background:transparent;color:var(--u-text);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer}
@@ -393,6 +394,12 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cbody{max-width:84%}
 .cbar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:transparent}
 html.zy-kb .cbar{padding-bottom:8px}
+.cbar.cbar-p{padding-bottom:8px}
+.cplus-menu{display:none}
+.cplus-pane{display:grid;grid-template-columns:repeat(4,1fr);align-content:start;justify-items:center;gap:12px 4px;flex:none;height:var(--kbh,280px);box-sizing:border-box;padding:16px 10px calc(12px + env(safe-area-inset-bottom));background:var(--u-card);border-top:1px solid var(--u-bd);animation:cpp .2s ease-out}
+.cplus-pane .cpm{width:100%;max-width:84px}
+.cplus-pane .cpm-ic{width:58px;height:58px;border-radius:16px}
+@keyframes cpp{from{transform:translateY(40px);opacity:.4}}
 }
 .zy-pill{display:none !important}
 html.zy-room .tabbar{display:none !important}
@@ -492,11 +499,12 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 </div>
 <sc-if value="{{raw.plusOpen}}" hint-placeholder-val="{{false}}"><div class="cplus-menu" role="menu"><label class="cpm" role="menuitem"><span class="cpm-ic" style="--c: #2FA36B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg></span><span>{{t.photo}}</span><input class="u-file" type="file" accept="image/*" onChange="{{sendPhoto}}"></label><button type="button" class="cpm" role="menuitem" onClick="{{openPoll}}"><span class="cpm-ic" style="--c: #A26BFA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>{{t.poll}}</span></button><button type="button" class="cpm" role="menuitem" onClick="{{openEvent}}"><span class="cpm-ic" style="--c: #F0883E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span>{{t.event}}</span></button></div></sc-if>
 <sc-if value="{{raw.sheetOn}}" hint-placeholder-val="{{false}}"><div class="csheet-bg" onClick="{{closeSheet}}"></div><form class="csheet" onSubmit="{{sheetSend}}"><div class="cs-hd"><button type="button" class="cs-x" onClick="{{closeSheet}}" aria-label="{{t.close}}">×</button><b>{{raw.sheetTitle}}</b><button type="submit" class="cs-go" disabled="{{raw.sheetBad}}">{{t.send}}</button></div><sc-if value="{{raw.isPollSheet}}" hint-placeholder-val="{{true}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.pq}}" onInput="{{setPq}}" placeholder="{{t.pollQ}}" aria-label="{{t.pollQ}}"><sc-for list="{{pOpts}}" as="o" hint-placeholder-count="2"><div class="cs-opt"><input class="cs-in" type="text" maxlength="80" value="{{o.v}}" onInput="{{o.set}}" placeholder="{{o.ph}}" aria-label="{{o.ph}}"><sc-if value="{{o.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="cs-del" onClick="{{o.del}}" aria-label="{{t.del}}">−</button></sc-if></div></sc-for><sc-if value="{{raw.canAddOpt}}" hint-placeholder-val="{{true}}"><button type="button" class="cs-add" onClick="{{addOpt}}">+ {{t.addOpt}}</button></sc-if></sc-if><sc-if value="{{raw.isEventSheet}}" hint-placeholder-val="{{false}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.et}}" onInput="{{setEt}}" placeholder="{{t.evTitle}}" aria-label="{{t.evTitle}}"><div class="cs-row"><label class="cs-lb"><span>{{t.evDate}}</span><input class="cs-in" type="date" value="{{raw.ed}}" onInput="{{setEd}}" onChange="{{setEd}}"></label><label class="cs-lb"><span>{{t.evTime}}</span><input class="cs-in" type="time" value="{{raw.etm}}" onInput="{{setEtm}}" onChange="{{setEtm}}"></label></div><div class="cs-opt"><input class="cs-in" type="text" maxlength="160" value="{{raw.ep}}" onInput="{{setEp}}" placeholder="{{t.evPlace}}" aria-label="{{t.evPlace}}"><button type="button" class="{{raw.mapBtnCls}}" onClick="{{pickMap}}" aria-label="{{t.onMap}}" title="{{t.onMap}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></button></div></sc-if></form></sc-if>
-<form class="cbar" onSubmit="{{send}}">
+<form class="{{raw.barCls}}" onSubmit="{{send}}">
 <button type="button" class="{{raw.plusCls}}" onClick="{{togglePlus}}" aria-label="{{t.more}}" aria-expanded="{{raw.plusA}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-<input class="cin" type="text" enterkeyhint="send" autocomplete="off" value="{{raw.draft}}" onInput="{{setDraft}}" placeholder="{{t.ph}}" aria-label="{{t.ph}}">
+<input class="cin" type="text" enterkeyhint="send" autocomplete="off" value="{{raw.draft}}" onInput="{{setDraft}}" placeholder="{{t.ph}}" aria-label="{{t.ph}}" onFocus="{{inFocus}}">
 <button type="submit" class="csend" aria-label="{{t.send}}" disabled="{{raw.noDraft}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"></path></svg></button>
 </form>
+<sc-if value="{{raw.plusOpen}}" hint-placeholder-val="{{false}}"><div class="cplus-pane" role="menu"><label class="cpm" role="menuitem"><span class="cpm-ic" style="--c: #2FA36B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg></span><span>{{t.photo}}</span><input class="u-file" type="file" accept="image/*" onChange="{{sendPhoto}}"></label><button type="button" class="cpm" role="menuitem" onClick="{{openPoll}}"><span class="cpm-ic" style="--c: #A26BFA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>{{t.poll}}</span></button><button type="button" class="cpm" role="menuitem" onClick="{{openEvent}}"><span class="cpm-ic" style="--c: #F0883E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span>{{t.event}}</span></button></div></sc-if>
 </section>
 </sc-if>
 </div>
@@ -1008,6 +1016,8 @@ class Component extends DCLogic {
             if (typing && vv) {
               const h = Math.round(vv.height) + 'px', t = Math.round(vv.offsetTop) + 'px';
               de.classList.toggle('zy-kb', vv.height < window.__zyFullH - 80);
+              // remember the keyboard's height so the + actions open in the same space
+              if (vv.height < window.__zyFullH - 80) de.style.setProperty('--kbh', Math.max(240, Math.min(360, Math.round(window.__zyFullH - vv.height - vv.offsetTop))) + 'px');
               if (de.style.getPropertyValue('--cvh') !== h || de.style.getPropertyValue('--cvt') !== t) {
                 de.style.setProperty('--cvh', h);
                 de.style.setProperty('--cvt', t);
@@ -1245,7 +1255,7 @@ class Component extends DCLogic {
         };
       })(),
       raw: Object.assign({
-        plusOpen: !!st.plus && !!cur, plusA: st.plus ? 'true' : 'false', plusCls: 'cicon cplus' + (st.plus ? ' on' : ''),
+        plusOpen: !!st.plus && !!cur, plusA: st.plus ? 'true' : 'false', plusCls: 'cicon cplus' + (st.plus ? ' on' : ''), barCls: 'cbar' + (st.plus ? ' cbar-p' : ''),
         sheetOn: !!sheet && !!cur, isPollSheet: sheet === 'poll', isEventSheet: sheet === 'event', sheetTitle: sheet === 'poll' ? t.newPoll : t.newEvent,
         sheetBad: sheet === 'poll' ? !pollOk : !evOk, canAddOpt: po.length < 6,
         pq: st.pq || '', et: st.et || '', ed: st.ed || '', etm: st.etm || '', ep: st.ep || '', mapBtnCls: 'cs-map' + (st.elat !== undefined && st.elat !== null ? ' on' : ''),
@@ -1256,7 +1266,14 @@ class Component extends DCLogic {
       msgsRef: (el) => { this._msgsEl = el; },
       closeRoom: () => { try { document.documentElement.classList.remove('zy-room'); } catch (e) {} this.setState({ room: null, sel: null }); },
       closePic: () => this.setState({ viewPic: '' }),
-      togglePlus: () => this.setState({ plus: !st.plus }),
+      togglePlus: () => {
+        // phone: the actions take the keyboard's place, so the keyboard goes down first
+        if (!st.plus) { try { const ae = document.activeElement; if (ae && ae.blur && ae.closest && ae.closest('.croom')) ae.blur(); } catch (e) {} }
+        const el = document.querySelector('.cmsgs'); const end = el && el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        this.setState({ plus: !st.plus });
+        if (end) [30, 250].forEach((ms) => setTimeout(() => { const m = document.querySelector('.cmsgs'); if (m) m.scrollTop = m.scrollHeight; }, ms));
+      },
+      inFocus: () => { if (this.state.plus) this.setState({ plus: false }); },
       openPoll: () => this.setState({ plus: false, sheet: 'poll', pq: '', po: ['', ''] }),
       openEvent: () => this.setState({ plus: false, sheet: 'event', et: '', ed: '', etm: '', ep: '', elat: null, elng: null }),
       pickMap: () => this._mapPick(t, (pl) => this.setState({ ep: pl.name || this.state.ep || '', elat: pl.lat, elng: pl.lng })),
