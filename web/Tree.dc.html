@@ -812,8 +812,11 @@ class Component extends DCLogic {
     const openD = this._tvOpenD || (this._tvOpenD = {});
     const openU = this._tvOpenU || (this._tvOpenU = {});
     // no filter picked: everyone connected to me is shown
-    const fm0 = this._tvMode || 'all';
-    const PICK = { sp: 1, sur: 1, live: 1, joined: 1, wpat: 1, wmat: 1 };
+    // filter = how much (传统: one surname line and their spouses / 完整: everyone on that side) × which side
+    const tvM = this._tvM || 'trad';
+    const tvS = this._tvS || 'pat';
+    const fm0 = 'surn';
+    const PICK = { surn: 1 };
     const openAll = fm0 === 'all' || !!PICK[fm0];
     if (openAll) ids.forEach((id) => { openD[id] = 1; openU[id] = 1; });
     const V = {};
@@ -871,8 +874,38 @@ class Component extends DCLogic {
         while (mine.length) { const x = mine.pop(); if (ok[x] && x !== meId && x !== spM) continue; ok[x] = 1; (kids[x] || []).forEach((c) => mine.push(c)); }
         Object.keys(ok).forEach((x) => { if (spouse[x]) ok[spouse[x]] = 1; partnersOf(x).forEach((y) => { ok[y] = 1; }); });
       }
+      if (fm0 === 'surn') {
+        ok = {};
+        // the side's person: my father, my mother's father, my spouse's father, my spouse's mother's father
+        const spM = spouse[meId];
+        const base = tvS === 'pat' || tvS === 'mat' ? meId : spM;
+        let root = null;
+        if (has(base)) {
+          const bf = P(base).father;
+          const bm = P(base).mother;
+          if (tvS === 'pat' || tvS === 'wpat') root = has(bf) ? bf : null;
+          else root = has(bm) ? (has(P(bm).father) ? P(bm).father : bm) : null;
+        }
+        if (root) {
+          if (tvM === 'trad') {
+            // the surname line: from the earliest known father down through the men, with daughters, and everyone's spouses
+            let top = root;
+            while (has(P(top).father)) top = P(top).father;
+            const st7 = [top];
+            while (st7.length) { const x = st7.pop(); if (ok[x]) continue; ok[x] = 1; if (M(x)) (kids[x] || []).forEach((c) => st7.push(c)); }
+          } else {
+            // everyone on that side: all of the side person's ancestors and all of their descendants
+            const anc = {};
+            const stA = [root];
+            while (stA.length) { const x = stA.pop(); if (anc[x]) continue; anc[x] = 1; parents(x).forEach((q) => stA.push(q)); }
+            const stD = Object.keys(anc);
+            while (stD.length) { const x = stD.pop(); if (ok[x]) continue; ok[x] = 1; (kids[x] || []).forEach((c) => stD.push(c)); }
+          }
+          Object.keys(ok).forEach((x) => { if (spouse[x]) ok[spouse[x]] = 1; partnersOf(x).forEach((y) => { ok[y] = 1; }); });
+        } else ids.forEach((x) => { ok[x] = 1; });
+      }
       const sur = String(P(meId).surname || '').trim().toUpperCase();
-      const test = (fm0 === 'sp' || fm0 === 'wpat' || fm0 === 'wmat') ? (id) => !!ok[id]
+      const test = (fm0 === 'surn' || fm0 === 'sp' || fm0 === 'wpat' || fm0 === 'wmat') ? (id) => !!ok[id]
         : fm0 === 'sur' ? (id) => !!sur && String(P(id).surname || '').trim().toUpperCase() === sur
         : fm0 === 'live' ? (id) => !String(P(id).death || '').trim()
         : (id) => !!P(id).userId;
@@ -1200,14 +1233,21 @@ class Component extends DCLogic {
       dirCls: 'tv-sd dir' + (fmode === 'direct' ? ' on' : ''), patCls: 'tv-sd pat' + (fmode === 'pat' ? ' on' : ''), matCls: 'tv-sd mat' + (fmode === 'mat' ? ' on' : ''),
       dirAria: fmode === 'direct' ? 'true' : 'false', patAria: fmode === 'pat' ? 'true' : 'false', matAria: fmode === 'mat' ? 'true' : 'false',
       fOpen: !!(this.state || {}).fOpen, fOpenA: (this.state || {}).fOpen ? 'true' : 'false',
-      fLabel: ({ all: t.fFull, direct: t.fTrad, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[fmode] || t.fFull,
+      fLabel: (tvM === 'full' ? t.fFull : t.fTrad) + ' · ' + ({ pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[tvS],
       fToggle: () => this.setState({ fOpen: !(this.state || {}).fOpen }),
-      fOpts: ['direct', 'all', 'mat', 'pat', 'wmat', 'wpat'].map((k) => ({
-        label: ({ all: t.fFull, direct: t.fTrad, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[k],
-        on: k === fmode, sel: k === fmode ? 'true' : 'false', dot: 'tv-dot ' + k,
-        cls: 'tv-mi' + (k === fmode ? ' on' : '') + (k === 'mat' ? ' sep' : ''),
-        pick: () => { this.setState({ fOpen: false }); setMode(k); }
-      })),
+      fOpts: [['m', 'trad'], ['m', 'full'], ['s', 'pat'], ['s', 'mat'], ['s', 'wpat'], ['s', 'wmat']].map((a) => {
+        const on = a[0] === 'm' ? tvM === a[1] : tvS === a[1];
+        return {
+          label: ({ trad: t.fTrad, full: t.fFull, pat: t.pat, mat: t.mat, wpat: t.fWPat, wmat: t.fWMat })[a[1]],
+          on: on, sel: on ? 'true' : 'false', dot: 'tv-dot ' + (a[0] === 'm' ? (a[1] === 'trad' ? 'direct' : 'all') : a[1]),
+          cls: 'tv-mi' + (on ? ' on' : '') + (a[1] === 'pat' ? ' sep' : ''),
+          pick: () => {
+            if (a[0] === 'm') this._tvM = a[1]; else this._tvS = a[1];
+            this._tvRefit = true;
+            this.setState({ fOpen: false, tvRev: ((this.state || {}).tvRev || 0) + 1, nhl: null });
+          }
+        };
+      }),
       fmode: fmode, pickF: (e) => setMode(e && e.target ? e.target.value : 'all'), pickDir: () => setMode(fm0 === 'direct' ? 'all' : 'direct'), pickPat: () => setMode(fm0 === 'pat' ? 'all' : 'pat'), pickMat: () => setMode(fm0 === 'mat' ? 'all' : 'mat'),
       zin: () => zoomAt(1.2, vw / 2, vh / 2), zout: () => zoomAt(1 / 1.2, vw / 2, vh / 2),
       zfit: (this._zfit = () => { const f2 = fit(); tv.x = f2.x; tv.y = f2.y; tv.s = f2.s; apply(); }),
