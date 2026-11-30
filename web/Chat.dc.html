@@ -1003,9 +1003,11 @@ class Component extends DCLogic {
             // so a late or missed resize after the keyboard closes can never leave the chat half height
             const ae = document.activeElement;
             const typing = !!(ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.closest && ae.closest('.croom'));
-            if (typing && vv && vv.height < window.innerHeight - 40) {
+            // full screen height, remembered while not typing (newer iOS shrinks innerHeight with the keyboard too)
+            if (!typing || !window.__zyFullH) window.__zyFullH = Math.max(window.__zyFullH || 0, window.innerHeight, de.clientHeight);
+            if (typing && vv) {
               const h = Math.round(vv.height) + 'px', t = Math.round(vv.offsetTop) + 'px';
-              de.classList.add('zy-kb');
+              de.classList.toggle('zy-kb', vv.height < window.__zyFullH - 80);
               if (de.style.getPropertyValue('--cvh') !== h || de.style.getPropertyValue('--cvt') !== t) {
                 de.style.setProperty('--cvh', h);
                 de.style.setProperty('--cvt', t);
@@ -1025,7 +1027,7 @@ class Component extends DCLogic {
           window.addEventListener('resize', fit); window.addEventListener('scroll', fit, { passive: true });
           document.addEventListener('focusin', () => { track(); [300, 600].forEach((ms) => setTimeout(fit, ms)); });
           document.addEventListener('focusout', () => [60, 300, 700].forEach((ms) => setTimeout(() => { fit(); try { if (document.documentElement.classList.contains('zy-room')) window.scrollTo(0, 0); } catch (e) {} }, ms)));
-          window.addEventListener('pageshow', fit); document.addEventListener('visibilitychange', () => setTimeout(fit, 100)); window.addEventListener('orientationchange', () => setTimeout(fit, 300));
+          window.addEventListener('pageshow', fit); document.addEventListener('visibilitychange', () => setTimeout(fit, 100)); window.addEventListener('orientationchange', () => { window.__zyFullH = 0; setTimeout(fit, 300); });
           setTimeout(fit, 0);
         } catch (e) {}
       }
