@@ -214,7 +214,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cs-foot span{flex:1;min-width:200px}
 /* room */
 .croom{display:flex;flex-direction:column;min-width:0;min-height:0}
-.chead{display:flex;align-items:center;gap:12px;flex:none}
+.chead{display:flex;align-items:center;gap:10px;flex:none;position:absolute;left:0;right:0;top:0;z-index:6;box-sizing:border-box;pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--cwall) 70%,transparent),transparent)}
 .cback{width:36px;height:36px;margin-left:-6px;border:none;background:transparent;color:var(--z1);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .ch-av{width:42px;height:42px;font-size:15px;flex:none}
 .ch-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -366,9 +366,13 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cm-x{border:none;background:transparent;color:var(--z1,#3B6CF6);font:inherit;font-size:15px;font-weight:600;padding:8px 10px 8px 4px;cursor:pointer}
 .ctoast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:12;padding:8px 14px;border-radius:12px;background:rgba(20,23,31,.88);color:#fff;font-size:13px;white-space:nowrap;animation:cpm .14s ease-out;pointer-events:none}
 .cedit-t{opacity:.7}
-.chprof{flex:none;width:38px;height:38px;border-radius:50%;border:none;background:var(--z3,rgba(59,108,246,.12));color:var(--z1,#3B6CF6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chwho{flex:1;min-width:0;display:flex;align-items:center;gap:10px;margin-right:auto;max-width:max-content}
+.chead>*{pointer-events:auto}
+.chwho.on{cursor:pointer}
+.chwho.on:active{opacity:.7}
+.chwho .ch-av{width:38px;height:38px}
 .cm-av.tapp{cursor:pointer}
-.cp-back{width:36px;height:36px;margin-left:-6px;border:none;background:transparent;color:var(--z1);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cp-back{width:40px;height:40px;margin-left:0;border:none;background:color-mix(in srgb,var(--u-card) 80%,transparent);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--z1);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .cpage{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--u-card)}
 .cp-in{max-width:560px;margin:0 auto;box-sizing:border-box;padding:22px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
 .cp-top{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
@@ -412,7 +416,9 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cs-search,.cnote{margin:0 6px}
 .clist{flex:1;margin:0 -4px;padding:0 4px}
 .croom{flex:1}
-.chead{height:64px;padding:0 20px;border-bottom:1px solid var(--u-bd);background:var(--u-card)}
+.chead{height:64px;padding:0 20px}
+.cmsgs{padding-top:76px !important}
+.cp-in{padding-top:84px !important}
 .cback{display:none}
 .cmsgs{padding:12px 7% 18px}
 .cbar{padding:12px 20px;border-top:1px solid var(--u-bd);background:var(--u-card)}
@@ -442,7 +448,10 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .croom{position:fixed;left:0;right:0;top:var(--cvt,0px);height:var(--cvh,100dvh);z-index:70;background:var(--cwall)}
 .cmsgs{overscroll-behavior:contain}
 .cmsg{margin-top:2px}
-.chead{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:color-mix(in srgb,var(--u-card) 94%,transparent);border-bottom:1px solid var(--u-bd)}
+.chead{padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.cmsgs{padding-top:calc(64px + env(safe-area-inset-top)) !important}
+.cp-in{padding-top:calc(76px + env(safe-area-inset-top)) !important}
+.cback{width:40px;height:40px;margin-left:0;background:color-mix(in srgb,var(--u-card) 80%,transparent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .cmsgs{padding:6px 10px 12px}
 .cbody{max-width:84%}
 .cbar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:transparent}
@@ -527,9 +536,9 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <section class="croom" aria-label="{{raw.rName}}">
 <sc-if value="{{raw.pfOff}}" hint-placeholder-val="{{true}}">
 <div class="chead">
-<button type="button" class="cback" onClick="{{closeRoom}}" aria-label="{{t.back}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<span class="u-av ch-av" style="background: {{raw.rBg}}; color: {{raw.rFg}}"><sc-if value="{{raw.rImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.rImg}}" alt=""></sc-if><sc-if value="{{raw.rGroup}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg></sc-if><sc-if value="{{raw.rInit}}" hint-placeholder-val="{{true}}">{{raw.rCh}}</sc-if></span>
-<span class="ch-tx"><b>{{raw.rName}}</b><small>{{raw.rSub}}</small></span><sc-if value="{{raw.rProf}}" hint-placeholder-val="{{false}}"><button type="button" class="chprof" onClick="{{openProf}}" aria-label="{{t.pfOpen}}" title="{{t.pfOpen}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20.2c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"></path></svg></button></sc-if>
+<button type="button" class="cback" onClick="{{closeRoom}}" aria-label="{{t.back}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></button>
+<div class="{{raw.whoCls}}" role="button" tabindex="0" onClick="{{openProf}}" aria-label="{{t.pfOpen}}"><span class="u-av ch-av" style="background: {{raw.rBg}}; color: {{raw.rFg}}"><sc-if value="{{raw.rImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.rImg}}" alt=""></sc-if><sc-if value="{{raw.rGroup}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg></sc-if><sc-if value="{{raw.rInit}}" hint-placeholder-val="{{true}}">{{raw.rCh}}</sc-if></span>
+<span class="ch-tx"><b>{{raw.rName}}</b><small>{{raw.rSub}}</small></span></div>
 </div>
 <div class="cmsgs" ref="{{msgsRef}}" onClick="{{bgTap}}">
 <sc-if value="{{raw.noMsgs}}" hint-placeholder-val="{{false}}"><p class="cday"><span>{{t.empty}}</span></p></sc-if>
@@ -563,7 +572,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 </form></sc-if>
 <sc-if value="{{raw.plusOpen}}" hint-placeholder-val="{{false}}"><div class="cplus-pane" role="menu"><label class="cpm" role="menuitem"><span class="cpm-ic" style="--c: #2FA36B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg></span><span>{{t.photo}}</span><input class="u-file" type="file" accept="image/*" onChange="{{sendPhoto}}"></label><button type="button" class="cpm" role="menuitem" onClick="{{openPoll}}"><span class="cpm-ic" style="--c: #A26BFA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>{{t.poll}}</span></button><button type="button" class="cpm" role="menuitem" onClick="{{openEvent}}"><span class="cpm-ic" style="--c: #F0883E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span>{{t.event}}</span></button></div></sc-if>
 </sc-if>
-<sc-if value="{{raw.pfOn}}" hint-placeholder-val="{{false}}"><div class="chead"><button type="button" class="cp-back" onClick="{{closeProf}}" aria-label="{{t.back}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span class="ch-tx"><b>{{raw.pfName}}</b><small>{{t.pfOpen}}</small></span></div><div class="cpage"><div class="cp-in"><div class="cp-top"><span class="u-av cp-av" style="background: {{raw.pfBg}}; color: {{raw.pfFg}}"><sc-if value="{{raw.pfImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.pfImg}}" alt=""></sc-if><sc-if value="{{raw.pfNoImg}}" hint-placeholder-val="{{true}}">{{raw.pfCh}}</sc-if></span><b>{{raw.pfName}}</b><sc-if value="{{raw.pfCall}}" hint-placeholder-val="{{false}}"><small>{{raw.pfCall}}</small></sc-if></div><sc-if value="{{raw.pfHasRows}}" hint-placeholder-val="{{false}}"><dl class="cp-rows"><sc-for list="{{raw.pfRows}}" as="r" hint-placeholder-count="3"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl></sc-if><sc-if value="{{raw.pfHasPath}}" hint-placeholder-val="{{false}}"><div class="cp-rel"><span class="cp-lb">{{t.pfRel}}</span><div class="cp-scroll"><div class="cp-tree" style="width: {{raw.pfW}}px; height: {{raw.pfH}}px"><svg class="cp-lines" width="{{raw.pfW}}" height="{{raw.pfH}}" aria-hidden="true"><sc-for list="{{raw.pfLines}}" as="l" hint-placeholder-count="2"><path d="{{l.d}}" class="{{l.cls}}"></path></sc-for></svg><sc-for list="{{raw.pfNodes}}" as="n" hint-placeholder-count="3"><span class="{{n.cls}}" style="left: {{n.x}}px; top: {{n.y}}px"><b>{{n.name}}</b><small>{{n.term}}</small></span></sc-for></div></div></div></sc-if><a class="cp-full" href="{{raw.pfHref}}">{{t.pfFull}} ›</a></div></div></sc-if>
+<sc-if value="{{raw.pfOn}}" hint-placeholder-val="{{false}}"><div class="chead"><button type="button" class="cp-back" onClick="{{closeProf}}" aria-label="{{t.back}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></button></div><div class="cpage"><div class="cp-in"><div class="cp-top"><span class="u-av cp-av" style="background: {{raw.pfBg}}; color: {{raw.pfFg}}"><sc-if value="{{raw.pfImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.pfImg}}" alt=""></sc-if><sc-if value="{{raw.pfNoImg}}" hint-placeholder-val="{{true}}">{{raw.pfCh}}</sc-if></span><b>{{raw.pfName}}</b><sc-if value="{{raw.pfCall}}" hint-placeholder-val="{{false}}"><small>{{raw.pfCall}}</small></sc-if></div><sc-if value="{{raw.pfHasRows}}" hint-placeholder-val="{{false}}"><dl class="cp-rows"><sc-for list="{{raw.pfRows}}" as="r" hint-placeholder-count="3"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl></sc-if><sc-if value="{{raw.pfHasPath}}" hint-placeholder-val="{{false}}"><div class="cp-rel"><span class="cp-lb">{{t.pfRel}}</span><div class="cp-scroll"><div class="cp-tree" style="width: {{raw.pfW}}px; height: {{raw.pfH}}px"><svg class="cp-lines" width="{{raw.pfW}}" height="{{raw.pfH}}" aria-hidden="true"><sc-for list="{{raw.pfLines}}" as="l" hint-placeholder-count="2"><path d="{{l.d}}" class="{{l.cls}}"></path></sc-for></svg><sc-for list="{{raw.pfNodes}}" as="n" hint-placeholder-count="3"><span class="{{n.cls}}" style="left: {{n.x}}px; top: {{n.y}}px"><b>{{n.name}}</b><small>{{n.term}}</small></span></sc-for></div></div></div></sc-if><a class="cp-full" href="{{raw.pfHref}}">{{t.pfFull}} ›</a></div></div></sc-if>
 </section>
 </sc-if>
 </div>
@@ -1242,9 +1251,9 @@ class Component extends DCLogic {
       if (r.kind === 'clan') return { name: (Z.surnameLabel ? Z.surnameLabel(r.surname, en) : (r.surname || '')) + t.clanGroup, sub: ({ own: t.own, mother: t.mom, spouse: t.sp })[r.role] || '', group: true, ch: '', img: '', col: r.role === 'mother' ? ['color-mix(in srgb,#EC4899 18%,transparent)', '#E0457F'] : ['var(--z3)', 'var(--z1)'] };
       if (r.kind === 'family') return { name: famName, sub: accN ? accN + ' ' + t.members : '', group: true, ch: '', img: '', col: ['var(--z3)', 'var(--z1)'] };
       const p = r.person;
-      const nm = (p ? this._zyName(p) : '') || String(r.email || '').split('@')[0] || t.unnamed;
+      const nm = (p ? this._zyName(p) : '') || t.unnamed;
       const img = p ? this._zyAv(p.avatar) : '';
-      return { name: withCall(nm, p), sub: r.email || '', group: false, ch: this._zyInitials(nm), img: img, col: colOf(r.userId), pid: p ? p.id : '' };
+      return { name: withCall(nm, p), sub: '', group: false, ch: this._zyInitials(nm), img: img, col: colOf(r.userId), pid: p ? p.id : '' };
     };
     const preview = (m) => !m ? t.noMsg : ((m.sender === me ? t.you + '：' : (m.room.indexOf('dm:') !== 0 ? senderName(m) + '：' : '')) + (m.kind === 'poll' ? '[' + t.poll + '] ' : (m.kind === 'event' ? '[' + t.event + '] ' : '')) + (m.recalled ? t.recalled : (m.body || (m.photo ? t.sentPhoto : ''))));
     const senderName = (m) => { const p = personOfUid(m.sender); return (p ? this._zyName(p) : '') || m.name || t.unnamed; };
@@ -1353,7 +1362,7 @@ class Component extends DCLogic {
         } catch (e) {}
       }
       const ri = roomInfo(cur);
-      rawRoom = { rProf: !!ri.pid, rPid: ri.pid || '', rName: ri.name, rSub: ri.sub, rImg: ri.img, rGroup: ri.group, rInit: !ri.img && !ri.group, rCh: ri.ch, rBg: ri.col[0], rFg: ri.col[1] };
+      rawRoom = { whoCls: 'chwho' + (ri.pid ? ' on' : ''), rProf: !!ri.pid, rPid: ri.pid || '', rName: ri.name, rSub: ri.sub, rImg: ri.img, rGroup: ri.group, rInit: !ri.img && !ri.group, rCh: ri.ch, rBg: ri.col[0], rFg: ri.col[1] };
       if (!this._urls) this._urls = {};
       const list = Z.messages(cur.id);
       let prevDay = '';
