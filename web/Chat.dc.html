@@ -366,6 +366,32 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cm-x{border:none;background:transparent;color:var(--z1,#3B6CF6);font:inherit;font-size:15px;font-weight:600;padding:8px 10px 8px 4px;cursor:pointer}
 .ctoast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:12;padding:8px 14px;border-radius:12px;background:rgba(20,23,31,.88);color:#fff;font-size:13px;white-space:nowrap;animation:cpm .14s ease-out;pointer-events:none}
 .cedit-t{opacity:.7}
+.chprof{flex:none;width:38px;height:38px;border-radius:50%;border:none;background:var(--z3,rgba(59,108,246,.12));color:var(--z1,#3B6CF6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cm-av.tapp{cursor:pointer}
+.cprof{gap:12px;padding-top:18px}
+.cp-x{position:absolute;right:8px;top:8px}
+.cp-top{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.cp-av{width:76px;height:76px;font-size:26px;margin-bottom:4px}
+.cp-top b{font-size:19px}
+.cp-top small{font-size:13px;color:var(--u-muted)}
+.cp-rows{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp-rows div{padding:8px 10px;border-radius:12px;background:var(--cin);min-width:0}
+.cp-rows dt{font-size:11px;color:var(--u-muted)}
+.cp-rows dd{margin:2px 0 0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-rel{display:flex;flex-direction:column;gap:8px}
+.cp-lb{font-size:12px;font-weight:600;color:var(--u-muted)}
+.cp-scroll{overflow-x:auto;padding:6px 2px 4px;display:flex}
+.cp-tree{position:relative;flex:none;margin:0 auto}
+.cp-lines{position:absolute;left:0;top:0;overflow:visible}
+.cp-lines path{fill:none;stroke:color-mix(in srgb,var(--u-text) 35%,transparent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-lines path.pt{stroke-dasharray:4 4}
+.cp-n{position:absolute;width:92px;height:50px;box-sizing:border-box;padding:5px 6px;border-radius:12px;border:2px solid var(--cb);background:var(--cf);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;--cf:color-mix(in srgb,#3B82F6 12%,var(--u-card));--cb:color-mix(in srgb,#3B82F6 45%,var(--u-card))}
+.cp-n.female{--cf:color-mix(in srgb,#EC4899 11%,var(--u-card));--cb:color-mix(in srgb,#EC4899 42%,var(--u-card))}
+.cp-n.self{--cf:color-mix(in srgb,#F59E0B 22%,var(--u-card));--cb:#E2A23B}
+.cp-n.tgt{--cf:color-mix(in srgb,#8B5CF6 20%,var(--u-card));--cb:#8B5CF6}
+.cp-n b{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-n small{font-size:11px;color:var(--u-muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-full{align-self:center;padding:8px 14px;border-radius:12px;color:var(--z1,#3B6CF6);font-weight:600;font-size:14px;text-decoration:none}
 .cdel{border:none;background:transparent;color:#E5484D;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px}
 .cbar{display:flex;align-items:center;gap:8px;flex:none}
 .cicon{position:relative;width:42px;height:42px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--u-muted);cursor:pointer}
@@ -501,7 +527,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <div class="chead">
 <button type="button" class="cback" onClick="{{closeRoom}}" aria-label="{{t.back}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <span class="u-av ch-av" style="background: {{raw.rBg}}; color: {{raw.rFg}}"><sc-if value="{{raw.rImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.rImg}}" alt=""></sc-if><sc-if value="{{raw.rGroup}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><circle cx="17" cy="9" r="2.8"></circle><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"></path></svg></sc-if><sc-if value="{{raw.rInit}}" hint-placeholder-val="{{true}}">{{raw.rCh}}</sc-if></span>
-<span class="ch-tx"><b>{{raw.rName}}</b><small>{{raw.rSub}}</small></span>
+<span class="ch-tx"><b>{{raw.rName}}</b><small>{{raw.rSub}}</small></span><sc-if value="{{raw.rProf}}" hint-placeholder-val="{{false}}"><button type="button" class="chprof" onClick="{{openProf}}" aria-label="{{t.pfOpen}}" title="{{t.pfOpen}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20.2c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"></path></svg></button></sc-if>
 </div>
 <div class="cmsgs" ref="{{msgsRef}}" onClick="{{bgTap}}">
 <sc-if value="{{raw.noMsgs}}" hint-placeholder-val="{{false}}"><p class="cday"><span>{{t.empty}}</span></p></sc-if>
@@ -509,7 +535,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <sc-if value="{{m.day}}" hint-placeholder-val="{{false}}"><div class="cday"><span>{{m.day}}</span></div></sc-if>
 <sc-if value="{{m.rec}}" hint-placeholder-val="{{false}}"><div class="crec" data-mid="{{m.mid}}"><span>{{m.recTx}}</span><sc-if value="{{m.canRe}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{m.reEdit}}">{{t.reEdit}}</button></sc-if></div></sc-if><sc-if value="{{m.live}}" hint-placeholder-val="{{true}}"><div class="{{m.cls}}" data-mid="{{m.mid}}">
 <sc-if value="{{m.pick}}" hint-placeholder-val="{{false}}"><span class="cchk" onClick="{{m.tap}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
-<sc-if value="{{m.showAv}}" hint-placeholder-val="{{true}}"><span class="u-av cm-av" style="background: {{m.bg}}; color: {{m.fg}}"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span></sc-if>
+<sc-if value="{{m.showAv}}" hint-placeholder-val="{{true}}"><span class="u-av cm-av tapp" onClick="{{m.openP}}" style="background: {{m.bg}}; color: {{m.fg}}"><sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt=""></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}">{{m.ch}}</sc-if></span></sc-if>
 <sc-if value="{{m.gap}}" hint-placeholder-val="{{false}}"><span class="cm-gap"></span></sc-if>
 <div class="cbody">
 <sc-if value="{{m.isText}}" hint-placeholder-val="{{true}}"><div class="cbub" role="button" tabindex="0" onClick="{{m.tap}}" onPointerDown="{{m.press}}" onPointerUp="{{m.unpress}}" onPointerCancel="{{m.unpress}}" onPointerLeave="{{m.unpress}}" onPointerMove="{{m.pmove}}" onContextMenu="{{m.ctx}}">
@@ -525,6 +551,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 </div></sc-if>
 </sc-for>
 </div>
+<sc-if value="{{raw.pfOn}}" hint-placeholder-val="{{false}}"><div class="csheet-bg" onClick="{{closeProf}}"></div><div class="csheet cprof" role="dialog" aria-label="{{raw.pfName}}"><button type="button" class="cs-x cp-x" onClick="{{closeProf}}" aria-label="{{t.close}}">×</button><div class="cp-top"><span class="u-av cp-av" style="background: {{raw.pfBg}}; color: {{raw.pfFg}}"><sc-if value="{{raw.pfImg}}" hint-placeholder-val="{{false}}"><img src="{{raw.pfImg}}" alt=""></sc-if><sc-if value="{{raw.pfNoImg}}" hint-placeholder-val="{{true}}">{{raw.pfCh}}</sc-if></span><b>{{raw.pfName}}</b><sc-if value="{{raw.pfCall}}" hint-placeholder-val="{{false}}"><small>{{raw.pfCall}}</small></sc-if></div><sc-if value="{{raw.pfHasRows}}" hint-placeholder-val="{{false}}"><dl class="cp-rows"><sc-for list="{{raw.pfRows}}" as="r" hint-placeholder-count="3"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl></sc-if><sc-if value="{{raw.pfHasPath}}" hint-placeholder-val="{{false}}"><div class="cp-rel"><span class="cp-lb">{{t.pfRel}}</span><div class="cp-scroll"><div class="cp-tree" style="width: {{raw.pfW}}px; height: {{raw.pfH}}px"><svg class="cp-lines" width="{{raw.pfW}}" height="{{raw.pfH}}" aria-hidden="true"><sc-for list="{{raw.pfLines}}" as="l" hint-placeholder-count="2"><path d="{{l.d}}" class="{{l.cls}}"></path></sc-for></svg><sc-for list="{{raw.pfNodes}}" as="n" hint-placeholder-count="3"><span class="{{n.cls}}" style="left: {{n.x}}px; top: {{n.y}}px"><b>{{n.name}}</b><small>{{n.term}}</small></span></sc-for></div></div></div></sc-if><a class="cp-full" href="{{raw.pfHref}}">{{t.pfFull}} ›</a></div></sc-if>
 <sc-if value="{{raw.toast}}" hint-placeholder-val="{{false}}"><div class="ctoast" role="status">{{raw.toast}}</div></sc-if>
 <sc-if value="{{raw.plusOpen}}" hint-placeholder-val="{{false}}"><div class="cplus-menu" role="menu"><label class="cpm" role="menuitem"><span class="cpm-ic" style="--c: #2FA36B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg></span><span>{{t.photo}}</span><input class="u-file" type="file" accept="image/*" onChange="{{sendPhoto}}"></label><button type="button" class="cpm" role="menuitem" onClick="{{openPoll}}"><span class="cpm-ic" style="--c: #A26BFA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>{{t.poll}}</span></button><button type="button" class="cpm" role="menuitem" onClick="{{openEvent}}"><span class="cpm-ic" style="--c: #F0883E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span>{{t.event}}</span></button></div></sc-if>
 <sc-if value="{{raw.sheetOn}}" hint-placeholder-val="{{false}}"><div class="csheet-bg" onClick="{{closeSheet}}"></div><form class="csheet" onSubmit="{{sheetSend}}"><div class="cs-hd"><button type="button" class="cs-x" onClick="{{closeSheet}}" aria-label="{{t.close}}">×</button><b>{{raw.sheetTitle}}</b><button type="submit" class="cs-go" disabled="{{raw.sheetBad}}">{{t.send}}</button></div><sc-if value="{{raw.isPollSheet}}" hint-placeholder-val="{{true}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.pq}}" onInput="{{setPq}}" placeholder="{{t.pollQ}}" aria-label="{{t.pollQ}}"><sc-for list="{{pOpts}}" as="o" hint-placeholder-count="2"><div class="cs-opt"><input class="cs-in" type="text" maxlength="80" value="{{o.v}}" onInput="{{o.set}}" placeholder="{{o.ph}}" aria-label="{{o.ph}}"><sc-if value="{{o.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="cs-del" onClick="{{o.del}}" aria-label="{{t.del}}">−</button></sc-if></div></sc-for><sc-if value="{{raw.canAddOpt}}" hint-placeholder-val="{{true}}"><button type="button" class="cs-add" onClick="{{addOpt}}">+ {{t.addOpt}}</button></sc-if></sc-if><sc-if value="{{raw.isEventSheet}}" hint-placeholder-val="{{false}}"><input class="cs-in cs-big" type="text" maxlength="200" value="{{raw.et}}" onInput="{{setEt}}" placeholder="{{t.evTitle}}" aria-label="{{t.evTitle}}"><div class="cs-row"><label class="cs-lb"><span>{{t.evDate}}</span><input class="cs-in" type="date" value="{{raw.ed}}" onInput="{{setEd}}" onChange="{{setEd}}"></label><label class="cs-lb"><span>{{t.evTime}}</span><input class="cs-in" type="time" value="{{raw.etm}}" onInput="{{setEtm}}" onChange="{{setEtm}}"></label></div><div class="cs-opt"><input class="cs-in" type="text" maxlength="160" value="{{raw.ep}}" onInput="{{setEp}}" placeholder="{{t.evPlace}}" aria-label="{{t.evPlace}}"><button type="button" class="{{raw.mapBtnCls}}" onClick="{{pickMap}}" aria-label="{{t.onMap}}" title="{{t.onMap}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></button></div></sc-if></form></sc-if>
@@ -609,6 +636,218 @@ class Component extends DCLogic {
     try { if (this._zyBC) this._zyBC.postMessage(1); } catch (e) {}
   }
   // a calendar file for the phone or computer calendar, with reminders 1 day and 3 hours before
+  // kinship engine (same as the family tree): what one person calls another, and how they are linked
+  _kin(en) {
+    const t = en ? { me: 'Me', father: 'Father', mother: 'Mother', son: 'Son', daughter: 'Daughter', ob: 'Older brother', yb: 'Younger brother', os: 'Older sister', ys: 'Younger sister', wife: 'Wife', husband: 'Husband', unnamed: 'Unnamed' }
+      : { me: '我', father: '父亲', mother: '母亲', son: '儿子', daughter: '女儿', ob: '哥哥', yb: '弟弟', os: '姐姐', ys: '妹妹', wife: '妻子', husband: '丈夫', unnamed: '未命名' };
+    const Z = window.ZY;
+    const people = (Z && Z.data && Z.data.people) || {};
+    const meId = Z ? Z.meId : null;
+    const has = (id) => !!(id && people[id]);
+    const P = (id) => (has(id) ? people[id] : null);
+    const ids = Object.keys(people);
+    const nameOf = (p) => (p ? this._zyName(p) : '') || t.unnamed;
+    const yr = (id) => parseInt(String((P(id) && P(id).birth) || '').slice(0, 4), 10) || 0;
+    const sx = (id) => (P(id) && P(id).sex) || '';
+    // ---------- relations ----------
+    const parents = (id) => (P(id) ? [P(id).father, P(id).mother].filter(has) : []);
+    const kids = {};
+    ids.forEach((id) => parents(id).forEach((q) => { (kids[q] = kids[q] || []).push(id); }));
+    const byBirth = (a, b) => (yr(a) || 9999) - (yr(b) || 9999);
+    Object.keys(kids).forEach((k) => kids[k].sort(byBirth));
+    const spouse = {};
+    ids.forEach((id) => { const s = P(id).spouse; if (has(s) && s !== id) { spouse[id] = spouse[id] || s; spouse[s] = spouse[s] || id; } });
+    // other partners: PK[a][b] = 'ex' | 'late' | 'wife' | 'partner'
+    const PK = {};
+    ids.forEach((id) => ((P(id) || {}).partners || []).forEach((x) => { if (has(x.id) && x.id !== id && spouse[id] !== x.id) { (PK[id] = PK[id] || {})[x.id] = x.kind; (PK[x.id] = PK[x.id] || {})[id] = x.kind; } }));
+    const partnersOf = (id) => Object.keys(PK[id] || {});
+    // ---------- kinship terms (seen from any person, used for me and for my spouse's family) ----------
+    const older = (a, b) => (yr(a) && yr(b) ? yr(a) < yr(b) : false);
+    const M = (id) => sx(id) !== 'f';
+    const downFrom = (A, max) => {
+      const r = {};
+      const qq = [[A, 0, null]];
+      while (qq.length) {
+        const e = qq.shift();
+        if (e[1] >= max) continue;
+        (kids[e[0]] || []).forEach((c) => { if (r[c] === undefined) { r[c] = { d: e[1] + 1, first: e[2] || c, par: e[0] }; qq.push([c, e[1] + 1, e[2] || c]); } });
+      }
+      return r;
+    };
+    const downAll = {};
+    const dnOf = (A) => downAll[A] || (downAll[A] = downFrom(A, 6));
+    const kinMemo = {};
+    const kin = (ego) => {
+      if (kinMemo[ego]) return kinMemo[ego];
+      const up = {};
+      const upQ = [[ego, 0, null]];
+      while (upQ.length) {
+        const e = upQ.shift();
+        parents(e[0]).forEach((q) => { if (!up[q]) { up[q] = { d: e[1] + 1, first: e[2] || q, child: e[0] }; upQ.push([q, e[1] + 1, e[2] || q]); } });
+      }
+      const mine = dnOf(ego);
+      const ancList = Object.keys(up).map((k) => [k, up[k].d]).sort((x, y) => x[1] - y[1]);
+      const sib = (id, ref, m) => (older(id, ref) ? (m ? '哥' : '姐') : (m ? '弟' : '妹'));
+      const blood = (id) => {
+        if (id === ego) return t.me;
+        const m = M(id);
+        if (up[id]) {
+          const d = up[id].d;
+          const viaM = sx(up[id].first) === 'f';
+          if (d === 1) return m ? t.father : t.mother;
+          if (d === 2) return en ? (m ? 'Grandpa' : 'Grandma') : (viaM ? (m ? '外公' : '外婆') : (m ? '爷爷' : '奶奶'));
+          if (d === 3) return en ? (m ? 'Great-grandpa' : 'Great-grandma') : (viaM ? '外' : '') + (m ? '曾祖父' : '曾祖母');
+          if (d === 4) return en ? (m ? 'Great-great-grandpa' : 'Great-great-grandma') : (viaM ? '外' : '') + (m ? '高祖父' : '高祖母');
+          if (d === 5) return en ? (m ? 'Great-great-great-grandpa' : 'Great-great-great-grandma') : (viaM ? '外' : '') + (m ? '天祖父' : '天祖母');
+          if (d === 6) return en ? (m ? '4× great-grandpa' : '4× great-grandma') : (viaM ? '外' : '') + (m ? '烈祖父' : '烈祖母');
+          return en ? 'Ancestor' : '先祖';
+        }
+        if (mine[id]) {
+          const d = mine[id].d;
+          if (d === 1) return m ? t.son : t.daughter;
+          const viaDau = sx(mine[id].first) === 'f';
+          if (d === 2) return en ? (m ? 'Grandson' : 'Granddaughter') : (viaDau ? '外' : '') + (m ? '孙子' : '孙女');
+          if (d === 3) return en ? (m ? 'Great-grandson' : 'Great-granddaughter') : (m ? '曾孙' : '曾孙女');
+          return en ? 'Descendant' : '后代';
+        }
+        for (let i = 0; i < ancList.length; i++) {
+          const A = ancList[i][0];
+          const u = ancList[i][1];
+          if (u > 4) break;
+          const dn = dnOf(A);
+          if (!dn[id] || dn[id].d > 4) continue;
+          const d = dn[id].d;
+          // my side of the chain: parent (line), grandparent (G) ...; their side: A's child (branch), then down to id
+          const toEgo = [];
+          let z = A;
+          while (z && z !== ego && toEgo.length < 8) { toEgo.push(z); z = up[z] ? up[z].child : null; }
+          const chainUp = toEgo.slice().reverse();
+          const line = chainUp[0];
+          const chainDn = [];
+          let y = id;
+          while (y && y !== A) { chainDn.unshift(y); y = dn[y] ? dn[y].par : null; }
+          const branch = chainDn[0];
+          const fromF = !!line && sx(line) !== 'f';
+          // 堂: every link on both sides through men (除了最后一个人)
+          const maleUp = chainUp.slice(0, -1).every((q) => sx(q) !== 'f');
+          const maleDn = chainDn.slice(0, -1).every((q) => sx(q) !== 'f');
+          const tang = maleUp && maleDn;
+          if (u === 1) {
+            if (d === 1) return older(id, ego) ? (m ? t.ob : t.os) : (m ? t.yb : t.ys);
+            const bro = M(branch);
+            if (d === 2) return en ? (m ? 'Nephew' : 'Niece') : (bro ? (m ? '侄子' : '侄女') : (m ? '外甥' : '外甥女'));
+            return en ? (m ? 'Grandnephew' : 'Grandniece') : (bro ? '侄孙' : '外甥孙') + (m ? '' : '女');
+          }
+          if (u === 2) {
+            if (d === 1) {
+              if (en) return m ? 'Uncle' : 'Aunt';
+              // 大伯、二伯、三叔… when there are several (same order as the family map)
+              const word = fromF ? (m ? (older(id, line) ? '伯' : '叔') : '姑') : (m ? '舅' : '姨');
+              const sibs = (kids[A] || []).filter((k) => sx(k) === sx(id)).slice().sort((a2, b2) => (yr(a2) || 0) - (yr(b2) || 0));
+              const others = sibs.filter((k) => k !== line);
+              if (others.length <= 1) return { 伯: '伯父', 叔: '叔叔', 姑: '姑姑', 舅: '舅舅', 姨: '姨妈' }[word];
+              const ix = others.indexOf(id);
+              return (ix === others.length - 1 && others.length >= 3 ? '小' : '大二三四五六七八九'.charAt(ix)) + word;
+            }
+            if (d === 2) return en ? 'Cousin' : (tang ? '堂' : '表') + sib(id, ego, m);
+            if (en) return m ? 'Cousin’s son' : 'Cousin’s daughter';
+            return tang ? '堂侄' + (m ? '' : '女') : (M(chainDn[1]) ? '表侄' + (m ? '' : '女') : '表外甥' + (m ? '' : '女'));
+          }
+          if (u === 3) {
+            const G = chainUp[1];
+            if (d === 1) {
+              if (en) return m ? 'Great-uncle' : 'Great-aunt';
+              if (fromF && G && sx(G) !== 'f') return m ? (older(id, G) ? '伯公' : '叔公') : '姑婆';
+              return m ? '舅公' : '姨婆';
+            }
+            if (d === 2) {
+              if (en) return 'Parent’s cousin';
+              if (tang) return m ? (older(id, line) ? '堂伯' : '堂叔') : '堂姑';
+              if (fromF) return m ? (older(id, line) ? '表伯' : '表叔') : '表姑';
+              return m ? '表舅' : '表姨';
+            }
+            if (d === 3) return en ? 'Second cousin' : '远房' + (tang ? '堂' : '表') + sib(id, ego, m);
+          }
+          if (en) return 'Relative';
+          const g = u - d;
+          return g > 0 ? '远房长辈' : (g < 0 ? '远房晚辈' : '远房平辈');
+        }
+        return null;
+      };
+      const SPZ = { 父亲: '继母', 母亲: '继父', 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 伯父: '伯母', 叔叔: '婶婶', 姑姑: '姑丈', 舅舅: '舅妈', 姨妈: '姨丈', 儿子: '儿媳', 女儿: '女婿', 侄子: '侄媳', 侄女: '侄女婿', 外甥: '外甥媳', 外甥女: '外甥女婿', 孙子: '孙媳', 孙女: '孙女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 伯公: '伯婆', 叔公: '叔婆', 姑婆: '姑公', 舅公: '舅婆', 姨婆: '姨公', 堂哥: '堂嫂', 表哥: '表嫂', 堂弟: '堂弟媳', 表弟: '表弟媳', 堂姐: '堂姐夫', 表姐: '表姐夫', 堂妹: '堂妹夫', 表妹: '表妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑丈', 表伯: '表伯母', 表叔: '表婶', 表姑: '表姑丈', 表舅: '表舅妈', 表姨: '表姨丈', 父亲: '母亲', 母亲: '父亲', 爷爷: '奶奶', 奶奶: '爷爷', 外公: '外婆', 外婆: '外公' };
+      const SPE = { Father: 'Stepmother', Mother: 'Stepfather', 'Older brother': 'Sister-in-law', 'Younger brother': 'Sister-in-law', 'Older sister': 'Brother-in-law', 'Younger sister': 'Brother-in-law', Uncle: 'Aunt', Aunt: 'Uncle', Son: 'Daughter-in-law', Daughter: 'Son-in-law', 'Great-uncle': 'Great-aunt', 'Great-aunt': 'Great-uncle', Father: 'Mother', Mother: 'Father', Grandpa: 'Grandma', Grandma: 'Grandpa' };
+      const full = (id) => {
+        if (id === ego) return t.me;
+        if (spouse[ego] === id) return M(id) ? t.husband : t.wife;
+        if ((PK[ego] || {})[id]) return pkWord(PK[ego][id], M(id));
+        const b = blood(id);
+        if (b) return b;
+        const sp = spouse[id];
+        if (sp) {
+          const bs = blood(sp);
+          if (bs && bs !== t.me) {
+            if (en) return SPE[bs] || (bs + '’s ' + (M(id) ? 'husband' : 'wife'));
+            if (/^[大二三四五六七八九小][伯叔姑舅姨]$/.test(bs)) return bs.charAt(0) + { 伯: '伯母', 叔: '婶', 姑: '姑丈', 舅: '舅妈', 姨: '姨丈' }[bs.charAt(1)];
+            if (/祖父$/.test(bs)) return bs.replace(/父$/, '母');
+            if (/祖母$/.test(bs)) return bs.replace(/母$/, '父');
+            return SPZ[bs] || (bs + '的' + (M(id) ? '丈夫' : '妻子'));
+          }
+        }
+        // someone's earlier, late or other partner
+        for (const q of partnersOf(id)) {
+          const bq = blood(q);
+          if (bq && bq !== t.me) return en ? bq + '’s ' + pkWord(PK[id][q], M(id)).toLowerCase() : bq + '的' + pkWord(PK[id][q], M(id));
+        }
+        return null;
+      };
+      return (kinMemo[ego] = { blood: blood, full: full });
+    };
+    const pkWord = (k, m) => (en ? ({ ex: m ? 'Ex-husband' : 'Ex-wife', late: m ? 'Late husband' : 'Late wife', wife: m ? 'Husband' : 'Wife', partner: 'Partner' })[k]
+      : ({ ex: m ? '前夫' : '前妻', late: m ? '亡夫' : '亡妻', wife: m ? '丈夫' : '妻子', partner: '伴侣' })[k]) || '';
+    const termFrom = (E, id) => {
+      if (!has(E)) return '';
+      if (id === E) return t.me;
+      const mine = kin(E).full(id);
+      if (mine) return mine;
+      const ms = spouse[E];
+      if (ms) {
+        const wifeSide = !M(ms);
+        const tt = kin(ms).full(id);
+        if (tt) {
+          if (en) {
+            const IN = { Father: 'Father-in-law', Mother: 'Mother-in-law', 'Older brother': 'Brother-in-law', 'Younger brother': 'Brother-in-law', 'Older sister': 'Sister-in-law', 'Younger sister': 'Sister-in-law' };
+            return IN[tt] || ((wifeSide ? 'Wife’s ' : 'Husband’s ') + tt.charAt(0).toLowerCase() + tt.slice(1));
+          }
+          const IN = wifeSide ? { 父亲: '岳父', 母亲: '岳母', 哥哥: '大舅子', 弟弟: '小舅子', 姐姐: '大姨子', 妹妹: '小姨子', 嫂子: '舅嫂', 弟媳: '舅嫂', 姐夫: '连襟', 妹夫: '连襟' }
+            : { 父亲: '公公', 母亲: '婆婆', 哥哥: '大伯', 弟弟: '小叔', 姐姐: '大姑', 妹妹: '小姑', 嫂子: '妯娌', 弟媳: '妯娌', 姐夫: '姑丈', 妹夫: '姑丈' };
+          return IN[tt] || ((wifeSide ? '妻子的' : '丈夫的') + tt);
+        }
+      }
+      return en ? 'Relative' : '亲属';
+    };
+    // shortest chain of family links from A to B: [{ id, dy }] where dy is -1 up to a parent, 1 down to a child, 0 to a partner
+    const path = (A, B) => {
+      if (!has(A) || !has(B)) return [];
+      const prev = {};
+      prev[A] = null;
+      const q = [A];
+      while (q.length) {
+        const x = q.shift();
+        if (x === B) break;
+        const nb = parents(x).map((y) => [y, -1]).concat((kids[x] || []).map((y) => [y, 1]));
+        if (spouse[x]) nb.push([spouse[x], 0]);
+        partnersOf(x).forEach((y) => nb.push([y, 0]));
+        nb.forEach((e) => { if (prev[e[0]] === undefined) { prev[e[0]] = [x, e[1]]; q.push(e[0]); } });
+      }
+      if (prev[B] === undefined) return [];
+      const out = [];
+      let z = B;
+      while (z !== A) { out.unshift({ id: z, dy: prev[z][1] }); z = prev[z][0]; }
+      out.unshift({ id: A, dy: 0 });
+      return out;
+    };
+    return { has: has, P: P, kids: kids, sx: sx, M: M, termFrom: termFrom, path: path };
+  }
   _ics(m, t) {
     const x = m.extra || {};
     if (!x.date) return;
@@ -957,7 +1196,7 @@ class Component extends DCLogic {
     this.state = { theme: 'dark' };
   }
   _rv() {
-    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", more: "More", poll: "Poll", event: "Event", pollQ: "Ask a question", optN: "Option", addOpt: "Add option", evTitle: "Event name", evDate: "Date", evTime: "Time", evPlace: "Place (optional)", addCal: "Add to calendar", remind: "Reminds you 1 day and 3 hours before", onMap: "Pick on map", mapSearch: "Search a place", mapUse: "Use this place", mapTap: "Tap the map to drop a pin", mapNone: "No places found", mapGo: "Search", close: "Close", votes: "votes", vote1: "vote", going: "Going", maybe: "Maybe", notGoing: "Can’t go", nGoing: "going", allDay: "All day", newPoll: "New poll", newEvent: "New event", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search people or messages", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No results", contacts: "Contacts", msgHits: "Messages", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here.", copy: "Copy", share: "Share", edit: "Edit", recall: "Unsend", multi: "Select", cancel: "Cancel", copied: "Copied", shareCopied: "Copied — paste it to share", editing: "Edit message", youRec: "You unsent a message", otherRec: " unsent a message", reEdit: "Re-edit", edited: "edited", nSel: " selected", recalled: "[Unsent]"} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", more: "更多", poll: "投票", event: "活动", pollQ: "提一个问题", optN: "选项", addOpt: "添加选项", evTitle: "活动名称", evDate: "日期", evTime: "时间", evPlace: "地点（可选）", addCal: "加入日历", remind: "提前 1 天和 3 小时提醒", onMap: "在地图上选", mapSearch: "搜索地点", mapUse: "用这个地点", mapTap: "点地图放下标记", mapNone: "找不到这个地点", mapGo: "搜索", close: "关闭", votes: "票", vote1: "票", going: "参加", maybe: "待定", notGoing: "不参加", nGoing: "人参加", allDay: "全天", newPoll: "发起投票", newEvent: "新活动", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索联系人或聊天记录", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到结果", contacts: "联系人", msgHits: "聊天记录", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。", copy: "复制", share: "分享", edit: "编辑", recall: "撤回", multi: "多选", cancel: "取消", copied: "已复制", shareCopied: "已复制，粘贴即可分享", editing: "编辑消息", youRec: "你撤回了一条消息", otherRec: " 撤回了一条消息", reEdit: "重新编辑", edited: "已编辑", nSel: " 条已选", recalled: "[已撤回]"});
+    const t = ((this.state || {}).lang === 'en' ? {title: "Chat", family: "Family group", members: "members", empty: "No messages yet. Say hello!", ph: "Message…", send: "Send", photo: "Photo", sentPhoto: "[Photo]", more: "More", poll: "Poll", event: "Event", pollQ: "Ask a question", optN: "Option", addOpt: "Add option", evTitle: "Event name", evDate: "Date", evTime: "Time", evPlace: "Place (optional)", addCal: "Add to calendar", remind: "Reminds you 1 day and 3 hours before", onMap: "Pick on map", mapSearch: "Search a place", mapUse: "Use this place", mapTap: "Tap the map to drop a pin", mapNone: "No places found", mapGo: "Search", close: "Close", votes: "votes", vote1: "vote", going: "Going", maybe: "Maybe", notGoing: "Can’t go", nGoing: "going", allDay: "All day", newPoll: "New poll", newEvent: "New event", back: "Back", del: "Delete", today: "Today", yesterday: "Yesterday", you: "Me", sending: "Sending…", failed: "Not sent", noOthers: "Invite relatives to sign up and you can chat with each of them one-to-one.", invite: "Invite family", demoNote: "The demo family only has the group chat. Sign in to your family to message each relative one-to-one.", direct: "Family members", clanGroup: " family group", own: "Father’s side", mom: "Mother’s side", sp: "Spouse’s family", noMsg: "No messages yet", close: "Close", unnamed: "Relative", search: "Search people or messages", pAsk: "Turn on notifications to get an alert when family write to you.", pInstall: "Add the app to your Home Screen (Safari → Share → Add to Home Screen) to get message notifications.", pDone: "Turned on ✓ You will be alerted when family write.", pDenied: "Notifications are blocked: allow them in Settings → Notifications → Zenith Yield.", pOn: "Turn on", pLater: "Not now", noMatch: "No results", contacts: "Contacts", msgHits: "Messages", pickTitle: "Pick a chat", pickSub: "Catch up with family, and share photos right here.", copy: "Copy", share: "Share", edit: "Edit", recall: "Unsend", multi: "Select", cancel: "Cancel", copied: "Copied", shareCopied: "Copied — paste it to share", editing: "Edit message", youRec: "You unsent a message", otherRec: " unsent a message", reEdit: "Re-edit", edited: "edited", nSel: " selected", recalled: "[Unsent]", pfOpen: "Profile", pfRel: "How you are related", pfFull: "Full profile", pfBorn: "Born", pfDied: "Died", pfCity: "Lives in", pfHome: "Ancestral home", pfJob: "Work", pfNat: "Nationality", pfCall: "You call them: ", pfMe: "Me"} : {title: "聊天", family: "家族群", members: "位成员", empty: "还没有消息，打个招呼吧！", ph: "输入消息…", send: "发送", photo: "照片", sentPhoto: "[照片]", more: "更多", poll: "投票", event: "活动", pollQ: "提一个问题", optN: "选项", addOpt: "添加选项", evTitle: "活动名称", evDate: "日期", evTime: "时间", evPlace: "地点（可选）", addCal: "加入日历", remind: "提前 1 天和 3 小时提醒", onMap: "在地图上选", mapSearch: "搜索地点", mapUse: "用这个地点", mapTap: "点地图放下标记", mapNone: "找不到这个地点", mapGo: "搜索", close: "关闭", votes: "票", vote1: "票", going: "参加", maybe: "待定", notGoing: "不参加", nGoing: "人参加", allDay: "全天", newPoll: "发起投票", newEvent: "新活动", back: "返回", del: "删除", today: "今天", yesterday: "昨天", you: "我", sending: "发送中…", failed: "发送失败", noOthers: "邀请家人注册后，就能和他们单独聊天。", invite: "邀请家人", demoNote: "示例家族只有家族群。登入你的家族后，可以和每位家人单独聊天。", direct: "家人", clanGroup: "氏 · 家族群", own: "本宗 · 父系", mom: "外家 · 母系", sp: "配偶家族", noMsg: "还没有消息", close: "关闭", unnamed: "家人", search: "搜索联系人或聊天记录", pAsk: "开启消息通知：家人发消息时，手机会提醒你。", pInstall: "把枝叶添加到主屏幕（Safari「分享 → 添加到主屏幕」），就能收到消息通知。", pDone: "已开启 ✓ 家人发消息时会提醒你。", pDenied: "通知被手机设置挡住了：请到「设置 → 通知 → 枝叶」允许。", pOn: "开启", pLater: "以后再说", noMatch: "没有找到结果", contacts: "联系人", msgHits: "聊天记录", pickTitle: "选择一个聊天", pickSub: "和家人随时聊聊，照片也可以直接发。", copy: "复制", share: "分享", edit: "编辑", recall: "撤回", multi: "多选", cancel: "取消", copied: "已复制", shareCopied: "已复制，粘贴即可分享", editing: "编辑消息", youRec: "你撤回了一条消息", otherRec: " 撤回了一条消息", reEdit: "重新编辑", edited: "已编辑", nSel: " 条已选", recalled: "[已撤回]", pfOpen: "资料", pfRel: "你们的关系", pfFull: "完整资料", pfBorn: "出生", pfDied: "逝世", pfCity: "现居", pfHome: "祖籍", pfJob: "职业", pfNat: "国籍", pfCall: "我称呼：", pfMe: "我"});
     const Z = window.ZY;
     const st = this.state || {};
     const en = st.lang === 'en';
@@ -969,6 +1208,21 @@ class Component extends DCLogic {
     const me = Z ? Z.myUid : null;
     const pByUid = {};
     people.forEach((p) => { if (p.userId) pByUid[p.userId] = p; });
+    const KIN = ready ? this._kin(en) : null;
+    const myPid = Z ? Z.meId : null;
+    // a chat sender's family member (the demo family's senders are my father, mother and sister)
+    const personOfUid = (uid) => {
+      if (pByUid[uid]) return pByUid[uid];
+      if (!KIN || !KIN.has(myPid)) return null;
+      const mp = KIN.P(myPid);
+      if (uid === 'demo-dad') return KIN.P(mp.father);
+      if (uid === 'demo-mom') return KIN.P(mp.mother);
+      if (uid === 'demo-sis') { const sis = (KIN.kids[mp.father] || []).filter((k) => k !== myPid && KIN.sx(k) === 'f'); const yb = (k) => parseInt(String(KIN.P(k).birth || '9999'), 10); const old = sis.filter((k) => yb(k) < yb(myPid)); return KIN.P(old[0] || sis[0]); }
+      return null;
+    };
+    const callOf = (p) => { if (!KIN || !p || !KIN.has(myPid) || p.id === myPid) return ''; const c = KIN.termFrom(myPid, p.id); return c && c !== (en ? 'Relative' : '亲属') ? c : ''; };
+    const withCall = (nm, p) => { const c = callOf(p); return c && c !== nm ? nm + (en ? ' (' + c + ')' : '（' + c + '）') : nm; };
+    const openProf = (pid) => { if (pid && KIN && KIN.has(pid)) { try { const ae = document.activeElement; if (ae && ae.blur) ae.blur(); } catch (e) {} this.setState({ prof: pid, sel: null, plus: false }); } };
     const COLS = [['#E8EEFF', '#3D63DD'], ['#FFF0E5', '#C2581B'], ['#E9F7EF', '#2F8A55'], ['#F7EAFB', '#9248AB'], ['#FFF5D6', '#9A6B00']];
     const colOf = (k) => { let h = 0; String(k || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) % 997; }); return COLS[h % COLS.length]; };
     const pad = (n) => (n < 10 ? '0' : '') + n;
@@ -987,10 +1241,10 @@ class Component extends DCLogic {
       const p = r.person;
       const nm = (p ? this._zyName(p) : '') || String(r.email || '').split('@')[0] || t.unnamed;
       const img = p ? this._zyAv(p.avatar) : '';
-      return { name: nm, sub: r.email || '', group: false, ch: this._zyInitials(nm), img: img, col: colOf(r.userId) };
+      return { name: withCall(nm, p), sub: r.email || '', group: false, ch: this._zyInitials(nm), img: img, col: colOf(r.userId), pid: p ? p.id : '' };
     };
     const preview = (m) => !m ? t.noMsg : ((m.sender === me ? t.you + '：' : (m.room.indexOf('dm:') !== 0 ? senderName(m) + '：' : '')) + (m.kind === 'poll' ? '[' + t.poll + '] ' : (m.kind === 'event' ? '[' + t.event + '] ' : '')) + (m.recalled ? t.recalled : (m.body || (m.photo ? t.sentPhoto : ''))));
-    const senderName = (m) => { const p = pByUid[m.sender]; return (p ? this._zyName(p) : '') || m.name || t.unnamed; };
+    const senderName = (m) => { const p = personOfUid(m.sender); return (p ? this._zyName(p) : '') || m.name || t.unnamed; };
     const open = (id) => { try { document.documentElement.classList.add('zy-room'); } catch (e) {} this._scrolled = 0; this.setState({ room: id, sel: null, jump: null }); };
     const qq = String(st.q || '').trim().toLowerCase();
     const has = (v) => String(v || '').toLowerCase().indexOf(qq) >= 0;
@@ -1096,7 +1350,7 @@ class Component extends DCLogic {
         } catch (e) {}
       }
       const ri = roomInfo(cur);
-      rawRoom = { rName: ri.name, rSub: ri.sub, rImg: ri.img, rGroup: ri.group, rInit: !ri.img && !ri.group, rCh: ri.ch, rBg: ri.col[0], rFg: ri.col[1] };
+      rawRoom = { rProf: !!ri.pid, rPid: ri.pid || '', rName: ri.name, rSub: ri.sub, rImg: ri.img, rGroup: ri.group, rInit: !ri.img && !ri.group, rCh: ri.ch, rBg: ri.col[0], rFg: ri.col[1] };
       if (!this._urls) this._urls = {};
       const list = Z.messages(cur.id);
       let prevDay = '';
@@ -1262,7 +1516,8 @@ class Component extends DCLogic {
           cls: 'cmsg' + (mine ? ' mine' : '') + (firstOfRun ? ' first' : '') + (m.photo && !m.body ? ' picOnly' : '') + (multi ? ' pick' + (multi.indexOf(m.id) >= 0 ? ' picked' : '') : ''),
           showAv: !mine && !nextSame, gap: !mine && !!nextSame,
           img: img, noImg: !img, ch: this._zyInitials(nm), bg: col[0], fg: col[1],
-          showName: !mine && cur.kind !== 'dm' && firstOfRun, name: nm,
+          showName: !mine && cur.kind !== 'dm' && firstOfRun, name: withCall(nm, personOfUid(m.sender)),
+          openP: () => { const pp = personOfUid(m.sender); if (pp) openProf(pp.id); },
           body: m.body || '', pic: pic, picWait: !!m.photo && !pic,
           ...L,
           isText: m.kind !== 'poll' && m.kind !== 'event', isPoll: m.kind === 'poll', isEvent: m.kind === 'event',
@@ -1320,6 +1575,56 @@ class Component extends DCLogic {
     } else {
       try { document.documentElement.classList.remove('zy-room'); document.documentElement.classList.remove('zy-kb'); document.documentElement.style.removeProperty('--cvh'); document.documentElement.style.removeProperty('--cvt'); } catch (e) {}
     }
+    // profile card: avatar, details and the family links between me and them
+    const pf = (() => {
+      const id = st.prof;
+      if (!cur || !id || !KIN || !KIN.has(id)) return { pfOn: false };
+      const q = KIN.P(id);
+      const nm = this._zyName(q) || t.unnamed;
+      const img = this._zyAv(q.avatar);
+      const call = callOf(q);
+      const y4 = (v) => { const m2 = /^(\d{4})/.exec(String(v || '')); return m2 ? +m2[1] : 0; };
+      const by = y4(q.birth);
+      const dy = y4(q.death);
+      const rows = [];
+      if (q.birth) rows.push({ k: t.pfBorn, v: String(q.birth) + (by && !dy ? ' · ' + (new Date().getFullYear() - by) + (en ? '' : ' 岁') : '') });
+      if (q.death) rows.push({ k: t.pfDied, v: String(q.death) });
+      if (q.city) rows.push({ k: t.pfCity, v: q.city });
+      if (q.hometown) rows.push({ k: t.pfHome, v: q.hometown });
+      if (q.nationality) rows.push({ k: t.pfNat, v: q.nationality });
+      if (q.job) rows.push({ k: t.pfJob, v: q.job });
+      const chain = KIN.has(myPid) && id !== myPid ? KIN.path(myPid, id) : [];
+      const W = 92, H = 50, GX = 22, GY = 34;
+      let col = 0, row = 0, pd = 0;
+      const pos = chain.map((c, i) => {
+        if (i > 0) {
+          if (c.dy === 0) col += 1;
+          else if (pd !== 0 && c.dy !== pd) col += 1;
+          row += c.dy;
+          pd = c.dy === 0 ? pd : c.dy;
+        }
+        return { id: c.id, dy: c.dy, col: col, row: row };
+      });
+      const minR = Math.min.apply(null, pos.map((p) => p.row).concat([0]));
+      const maxR = Math.max.apply(null, pos.map((p) => p.row).concat([0]));
+      pos.forEach((p) => { p.x = p.col * (W + GX); p.y = (p.row - minR) * (H + GY); });
+      const nodes = pos.map((p, i) => { const n0 = this._zyName(KIN.P(p.id)) || t.unnamed; const t0 = p.id === myPid ? t.pfMe : (KIN.termFrom(myPid, p.id) || ''); return { x: p.x, y: p.y, name: n0,
+        term: t0 === n0 ? '' : t0,
+        cls: 'cp-n ' + (KIN.M(p.id) ? 'male' : 'female') + (p.id === myPid ? ' self' : (i === pos.length - 1 ? ' tgt' : '')) }; });
+      const lines = [];
+      for (let i = 1; i < pos.length; i++) {
+        const a = pos[i - 1], b = pos[i];
+        if (b.dy === 0) { const l = a.x < b.x ? a : b, r = a.x < b.x ? b : a; lines.push({ d: 'M' + (l.x + W) + ' ' + (l.y + H / 2) + 'H' + r.x, cls: KIN.P(a.id).spouse === b.id || KIN.P(b.id).spouse === a.id ? '' : 'pt' }); continue; }
+        const up = a.y < b.y ? a : b, lo = a.y < b.y ? b : a;
+        const x1 = up.x + W / 2, y1 = up.y + H, x2 = lo.x + W / 2, y2 = lo.y;
+        lines.push({ d: x1 === x2 ? 'M' + x1 + ' ' + y1 + 'V' + y2 : 'M' + x1 + ' ' + y1 + 'V' + (y1 + GY / 2) + 'H' + x2 + 'V' + y2, cls: '' });
+      }
+      const cols = pos.length ? Math.max.apply(null, pos.map((p) => p.col)) + 1 : 0;
+      const g = colOf(q.userId || id);
+      return { pfOn: true, pfName: nm, pfCall: call ? t.pfCall + call : '', pfImg: img, pfNoImg: !img, pfCh: this._zyInitials(nm), pfBg: g[0], pfFg: g[1],
+        pfRows: rows, pfHasRows: rows.length > 0, pfHasPath: pos.length > 1, pfNodes: nodes, pfLines: lines,
+        pfW: cols * W + (cols - 1) * GX, pfH: (maxR - minR + 1) * H + (maxR - minR) * GY, pfHref: this._zyHref('Profile', 'id=' + encodeURIComponent(id)) };
+    })();
     const isCloud = !!(Z && Z.mode === 'cloud');
     const draft = st.draft || '';
     const send = (body, file, opt) => { if (!cur) return; Z.sendMessage(cur.id, body, file, opt).catch(() => bump()); };
@@ -1354,10 +1659,12 @@ class Component extends DCLogic {
         toast: st.toast || '',
         draft: draft, noDraft: !String(draft).trim(), noMsgs: !!cur && rows2.length === 0, viewPic: st.viewPic || '',
         note: !isCloud ? t.demoNote : (rooms.length <= 1 ? t.noOthers : ''), inviteHref: isCloud && rooms.length <= 1 ? this._zyHref('Admin', 'tab=invite') : ''
-      }, rawRoom),
+      }, rawRoom, pf),
       msgsRef: (el) => { this._msgsEl = el; },
-      closeRoom: () => { try { document.documentElement.classList.remove('zy-room'); } catch (e) {} this.setState({ room: null, sel: null, multi: null, edit: null }); },
+      closeRoom: () => { try { document.documentElement.classList.remove('zy-room'); } catch (e) {} this.setState({ room: null, sel: null, multi: null, edit: null, prof: null }); },
       bgTap: (e) => { if (Date.now() - (this._held || 0) < 700) return; const tg = e && e.target; if (tg && tg.closest && tg.closest('.cact')) return; if ((this.state || {}).sel && tg && tg.closest && !tg.closest('.cbub,.cc-h')) this.setState({ sel: null }); },
+      openProf: () => openProf((this.state || {}).room ? rawRoom.rPid : ''),
+      closeProf: () => this.setState({ prof: null }),
       cancelEdit: () => this.setState({ edit: null, draft: '' }),
       mCancel: () => this.setState({ multi: null }),
       mCopy: () => { const s2 = this.state || {}; const ms = Z.messages(cur.id).filter((x) => (s2.multi || []).indexOf(x.id) >= 0 && !x.recalled); this.setState({ multi: null }); copyText(ms.map((x) => msgText(x, ms.length > 1)).join('\n\n')); },
