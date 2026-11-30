@@ -146,6 +146,7 @@ To check that it works, turn notifications on in the app and press **试一下**
 ## 7. Link previews in chat (optional, about 3 minutes)
 
 When someone sends a link, the chat shows the page's title, short description and picture.
+YouTube links show the video's title and channel and play right in the chat. Google Maps, Apple Maps and Waze links (short links too) show the place's name and a small map with a pin.
 A small server function reads the page; without it, links still work and show the site name only.
 
 1. Open **Edge Functions → Deploy a new function → Via editor**.

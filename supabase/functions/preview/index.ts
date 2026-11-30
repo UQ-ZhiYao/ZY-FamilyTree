@@ -5,7 +5,7 @@
 // Deploy with "Verify JWT" ON (the default): only signed-in family members can use it.
 // No secrets needed.
 
-type Preview = { url: string; title: string; description: string; image: string; site: string; icon: string };
+type Preview = { url: string; title: string; description: string; image: string; site: string; icon: string; kind?: string; lat?: number; lng?: number; videoId?: string };
 
 const env = (k: string) => (globalThis as any).Deno?.env.get(k) ?? "";
 const MAX_BYTES = 600_000;
@@ -60,6 +60,52 @@ export function parse(html: string, pageUrl: string): Preview {
     site: cut(meta["og:site_name"] || meta["application-name"] || host, 60),
     icon: abs(icon) || (host ? "https://" + new URL(pageUrl).hostname + "/favicon.ico" : ""),
   };
+}
+
+// ---------- YouTube and map links ----------
+export function youtubeId(url: string): string {
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url);
+  return m ? m[1] : "";
+}
+
+export function isMapUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase();
+    return (/(^|\.)google\.[a-z.]+$/.test(h) && u.pathname.startsWith("/maps")) || /^maps\.google\./.test(h) || h === "maps.app.goo.gl" ||
+      (h === "goo.gl" && u.pathname.startsWith("/maps")) || h === "maps.apple.com" || h.endsWith("waze.com");
+  } catch { return false; }
+}
+
+// place name and position written in a map link
+export function mapInfo(url: string): { name: string; lat?: number; lng?: number; site: string } | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  const h = u.hostname.toLowerCase();
+  // a consent or sign-in page keeps the real map link in "continue"
+  const cont = u.searchParams.get("continue");
+  if (cont && /google\./.test(h) && !u.pathname.startsWith("/maps")) return mapInfo(cont);
+  const site = h === "maps.apple.com" ? "Apple Maps" : (h.endsWith("waze.com") ? "Waze" : "Google Maps");
+  const num = (v: string | null | undefined) => (v !== null && v !== undefined && v !== "" && !isNaN(+v) ? +v : undefined);
+  const pair = (v: string | null) => { const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(decodeURIComponent(v || "")); return m ? [+m[1], +m[2]] : null; };
+  const href = decodeURIComponent(u.href);
+  let name = "";
+  let lat: number | undefined;
+  let lng: number | undefined;
+  const place = /\/maps\/place\/([^/@?]+)/.exec(u.pathname);
+  if (place) name = decodeURIComponent(place[1].replace(/\+/g, " "));
+  const d34 = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(href);
+  const at = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(href);
+  if (d34) { lat = num(d34[1]); lng = num(d34[2]); } else if (at) { lat = num(at[1]); lng = num(at[2]); }
+  for (const k of ["ll", "q", "query", "destination", "daddr", "sll"]) {
+    const v = u.searchParams.get(k);
+    if (!v) continue;
+    const pr = pair(v);
+    if (pr && lat === undefined) { lat = pr[0]; lng = pr[1]; } else if (!pr && !name && k !== "ll" && k !== "sll") name = v.replace(/\+/g, " ");
+  }
+  if (!name) name = u.searchParams.get("address") || u.searchParams.get("name") || "";
+  if (lat !== undefined && (Math.abs(lat) > 90 || Math.abs(lng!) > 180)) { lat = undefined; lng = undefined; }
+  return { name: name.trim(), lat, lng, site };
 }
 
 // ---------- safety: never reach the server's own network ----------
@@ -131,6 +177,31 @@ export async function handle(req: Request): Promise<Response> {
   try { url = String((await req.json()).url || ""); } catch { /* empty */ }
   if (!/^https?:\/\//i.test(url) || url.length > 2000) return json({ error: "bad url" }, 400);
   try {
+    // YouTube: the video's own title and channel
+    const vid = youtubeId(url);
+    if (vid) {
+      let title = "";
+      let author = "";
+      try {
+        const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid), { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        if (r.ok) { const j = await r.json(); title = j.title || ""; author = j.author_name || ""; }
+      } catch { /* keep empty */ }
+      return json({ url, title: title || "YouTube", description: author, image: "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg", site: "YouTube", icon: "", kind: "video", videoId: vid });
+    }
+    // Map links: open short links to find the place and its position
+    if (isMapUrl(url)) {
+      let info = mapInfo(url);
+      let meta: Preview | null = null;
+      try {
+        const page = await fetchPage(url);
+        const fin = mapInfo(page.url);
+        if (fin && (fin.name || fin.lat !== undefined)) info = fin;
+        if (page.html) meta = parse(page.html, page.url);
+      } catch { /* the link itself may be enough */ }
+      const name = info?.name || (meta && meta.title && !/^google/i.test(meta.title) ? meta.title.split(" · ")[0] : "");
+      const desc = meta && meta.description && !/google/i.test(meta.description) ? meta.description : "";
+      return json({ url, title: name || (info?.site ?? "Map"), description: desc, image: "", site: info?.site ?? "Map", icon: "", kind: "map", lat: info?.lat, lng: info?.lng });
+    }
     const page = await fetchPage(url);
     if (page.image) {
       const host = new URL(page.url).hostname.replace(/^www\./, "");
