@@ -392,6 +392,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cmsgs{padding:6px 10px 12px}
 .cbody{max-width:84%}
 .cbar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:transparent}
+html.zy-kb .cbar{padding-bottom:8px}
 }
 .zy-pill{display:none !important}
 html.zy-room .tabbar{display:none !important}
@@ -1003,17 +1004,26 @@ class Component extends DCLogic {
             const ae = document.activeElement;
             const typing = !!(ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.closest && ae.closest('.croom'));
             if (typing && vv && vv.height < window.innerHeight - 40) {
-              de.style.setProperty('--cvh', Math.round(vv.height) + 'px');
-              de.style.setProperty('--cvt', Math.round(vv.offsetTop) + 'px');
+              const h = Math.round(vv.height) + 'px', t = Math.round(vv.offsetTop) + 'px';
+              de.classList.add('zy-kb');
+              if (de.style.getPropertyValue('--cvh') !== h || de.style.getPropertyValue('--cvt') !== t) {
+                de.style.setProperty('--cvh', h);
+                de.style.setProperty('--cvt', t);
+                // iOS leaves the caret where the box used to be; a repaint puts it back in the box
+                try { ae.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { ae.style.transform = ''; }); } catch (e) {}
+              }
             } else {
+              de.classList.remove('zy-kb');
               de.style.removeProperty('--cvh');
               de.style.removeProperty('--cvt');
             }
             if (el && nearEnd) el.scrollTop = el.scrollHeight;
           };
+          // follow the keyboard frame by frame while it slides in, so the chat never lags behind it
+          const track = () => { const end = Date.now() + 900; const step = () => { fit(); if (Date.now() < end) requestAnimationFrame(step); }; requestAnimationFrame(step); };
           if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
-          window.addEventListener('resize', fit);
-          document.addEventListener('focusin', () => [60, 300].forEach((ms) => setTimeout(fit, ms)));
+          window.addEventListener('resize', fit); window.addEventListener('scroll', fit, { passive: true });
+          document.addEventListener('focusin', () => { track(); [300, 600].forEach((ms) => setTimeout(fit, ms)); });
           document.addEventListener('focusout', () => [60, 300, 700].forEach((ms) => setTimeout(() => { fit(); try { if (document.documentElement.classList.contains('zy-room')) window.scrollTo(0, 0); } catch (e) {} }, ms)));
           window.addEventListener('pageshow', fit); document.addEventListener('visibilitychange', () => setTimeout(fit, 100)); window.addEventListener('orientationchange', () => setTimeout(fit, 300));
           setTimeout(fit, 0);
@@ -1208,7 +1218,7 @@ class Component extends DCLogic {
         setTimeout(() => { try { const el = document.querySelector('.cmsgs'); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} if (Z.unread(cur.id)) Z.markRead(cur.id); }, 30);
       }
     } else {
-      try { document.documentElement.classList.remove('zy-room'); document.documentElement.style.removeProperty('--cvh'); document.documentElement.style.removeProperty('--cvt'); } catch (e) {}
+      try { document.documentElement.classList.remove('zy-room'); document.documentElement.classList.remove('zy-kb'); document.documentElement.style.removeProperty('--cvh'); document.documentElement.style.removeProperty('--cvt'); } catch (e) {}
     }
     const isCloud = !!(Z && Z.mode === 'cloud');
     const draft = st.draft || '';
