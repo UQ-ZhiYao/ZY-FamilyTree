@@ -77,6 +77,15 @@ export function isMapUrl(url: string): boolean {
   } catch { return false; }
 }
 
+// Google place pages: title "Name · Address", description "★★★★☆ · Category"
+export function placeDetails(title: string, desc: string): { name: string; address: string; category: string } {
+  const t = /^google/i.test(title) ? [] : title.split(" · ").map((x) => x.trim()).filter(Boolean);
+  const d = /google/i.test(desc) ? [] : desc.split(/\s+·\s+/).map((x) => x.trim()).filter(Boolean);
+  const rating = (x: string) => /^[★☆\s\d.,()]+$/.test(x) || /^\d[\d.,]*\s*(stars?|星|reviews?|条评价)/i.test(x);
+  const cat = d.filter((x) => !rating(x) && !/^[$¥€£₩]+$/.test(x) && x.length <= 40);
+  return { name: t[0] || "", address: t.slice(1).join(", "), category: cat[0] || "" };
+}
+
 // place name and position written in a map link
 export function mapInfo(url: string): { name: string; lat?: number; lng?: number; site: string } | null {
   let u: URL;
@@ -198,9 +207,9 @@ export async function handle(req: Request): Promise<Response> {
         if (fin && (fin.name || fin.lat !== undefined)) info = fin;
         if (page.html) meta = parse(page.html, page.url);
       } catch { /* the link itself may be enough */ }
-      const name = info?.name || (meta && meta.title && !/^google/i.test(meta.title) ? meta.title.split(" · ")[0] : "");
-      const desc = meta && meta.description && !/google/i.test(meta.description) ? meta.description : "";
-      return json({ url, title: name || (info?.site ?? "Map"), description: desc, image: "", site: info?.site ?? "Map", icon: "", kind: "map", lat: info?.lat, lng: info?.lng });
+      const pd = placeDetails(meta?.title || "", meta?.description || "");
+      const name = info?.name || pd.name;
+      return json({ url, title: name || (info?.site ?? "Map"), description: "", category: pd.category, address: pd.address, image: "", site: info?.site ?? "Map", icon: "", kind: "map", lat: info?.lat, lng: info?.lng });
     }
     const page = await fetchPage(url);
     if (page.image) {
