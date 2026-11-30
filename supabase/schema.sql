@@ -152,6 +152,26 @@ alter table public.messages add column if not exists kind text not null default 
 alter table public.messages add column if not exists extra jsonb not null default '{}'::jsonb;
 alter table public.messages drop constraint if exists messages_kind_check;
 alter table public.messages add constraint messages_kind_check check (kind in ('text', 'poll', 'event'));
+-- The sender can edit a text message or take it back (撤回); a message taken back keeps only that fact.
+alter table public.messages add column if not exists edited_at timestamptz;
+alter table public.messages add column if not exists recalled boolean not null default false;
+create or replace function public.zy_message_change()
+returns trigger language plpgsql as $$
+begin
+  if old.recalled then raise exception 'This message was taken back'; end if;
+  if new.recalled then
+    new.body := ''; new.photo_path := ''; new.extra := '{}'::jsonb; new.edited_at := old.edited_at;
+  elsif new.body is distinct from old.body then
+    if old.kind <> 'text' then raise exception 'Only text messages can be edited'; end if;
+    if btrim(new.body) = '' and old.photo_path = '' then raise exception 'A message cannot be empty'; end if;
+    new.edited_at := now();
+  end if;
+  new.photo_path := case when new.recalled then '' else old.photo_path end;
+  new.extra := case when new.recalled then '{}'::jsonb else old.extra end;
+  return new;
+end $$;
+drop trigger if exists zy_message_change on public.messages;
+create trigger zy_message_change before update on public.messages for each row execute function public.zy_message_change();
 
 -- ---------------------------------------------------------------- helpers
 create or replace function public.zy_is_member(fid uuid)
@@ -538,6 +558,8 @@ create policy messages_add on public.messages for insert to authenticated
     or (room like 'clan:%' and substr(room, 6)::uuid = any (public.zy_my_clans(family_id)))));
 drop policy if exists messages_remove on public.messages;
 create policy messages_remove on public.messages for delete to authenticated using (sender = auth.uid());
+drop policy if exists messages_change on public.messages;
+create policy messages_change on public.messages for update to authenticated using (sender = auth.uid()) with check (sender = auth.uid());
 -- One answer per person for each poll ('' = no answer). Anyone who can read the message can answer it.
 create table if not exists public.message_votes (
   message_id uuid not null references public.messages (id) on delete cascade,
@@ -573,6 +595,7 @@ grant select, insert, delete on public.photos to authenticated;
 grant update (path, title, album, taken_on, tags) on public.photos to authenticated;
 grant select, insert on public.activity to authenticated;
 grant select, insert, delete on public.messages to authenticated;
+grant update (body, recalled) on public.messages to authenticated;
 grant execute on function public.zy_my_invites(uuid), public.zy_new_clan_code(uuid), public.zy_visible_members(), public.zy_my_clans(uuid) to authenticated;
 grant execute on function public.zy_create_family(text, jsonb), public.zy_join_family(text), public.zy_link_me(uuid), public.zy_new_join_code(uuid), public.zy_set_role(uuid, uuid, text) to authenticated;
 

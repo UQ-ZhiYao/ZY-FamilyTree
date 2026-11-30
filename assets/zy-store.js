@@ -261,7 +261,7 @@
     return sb;
   }
   function q(p) { return p.then(function (r) { if (r.error) throw r.error; return r.data; }); }
-  function fromMsg(m) { return { id: m.id, room: m.room || 'family', sender: m.sender, name: m.sender_name || '', body: m.body || '', photo: m.photo_path || '', kind: m.kind || 'text', extra: m.extra || {}, at: m.created_at }; }
+  function fromMsg(m) { return { id: m.id, room: m.room || 'family', sender: m.sender, name: m.sender_name || '', body: m.body || '', photo: m.photo_path || '', kind: m.kind || 'text', extra: m.extra || {}, at: m.created_at, edited: m.edited_at || '', recalled: !!m.recalled }; }
   function fromRow(r) {
     var p = { id: r.id, key: r.member_key, clanId: r.clan_id, userId: r.user_id, createdBy: r.created_by || null, avatar: r.avatar_path || '', updatedAt: r.updated_at };
     Object.keys(COLS).forEach(function (k) { var v = r[COLS[k]]; p[k] = v === null || v === undefined ? (k === 'father' || k === 'mother' || k === 'spouse' ? null : '') : v; });
@@ -334,6 +334,7 @@
         d.messages = d.messages || [];
         if (ev.eventType === 'INSERT' && ev.new && !d.messages.some(function (m) { return m.id === ev.new.id; })) d.messages.push(fromMsg(ev.new));
         if (ev.eventType === 'DELETE' && ev.old) d.messages = d.messages.filter(function (m) { return m.id !== ev.old.id; });
+        if (ev.eventType === 'UPDATE' && ev.new) d.messages = d.messages.map(function (m) { return m.id === ev.new.id ? fromMsg(ev.new) : m; });
         emit();
       });
       channel.on('postgres_changes', { event: '*', schema: 'public', table: 'message_votes', filter: 'family_id=eq.' + fid }, function (ev) {
@@ -964,6 +965,30 @@
       emit();
       var p = mode() === 'cloud' ? q(sb.from('messages').delete().eq('id', id)) : Promise.resolve().then(function () { var dd = demoRead(); dd.messages = (dd.messages || []).filter(function (x) { return x.id !== id; }); demoWrite(dd); notifyTabs(); });
       return p.then(function () { if (m.photo) removeFile(m.photo); });
+    },
+    // the sender changes the words of a text message
+    editMessage: function (id, body) {
+      body = String(body || '').trim().slice(0, 4000);
+      var d = state.data;
+      var m = ((d && d.messages) || []).filter(function (x) { return x.id === id; })[0];
+      if (!m || m.sender !== myUid() || m.recalled || (m.kind && m.kind !== 'text') || (!body && !m.photo) || body === m.body) return Promise.resolve();
+      var old = { body: m.body, edited: m.edited };
+      m.body = body; m.edited = now(); emit();
+      if (mode() === 'cloud') return q(sb.from('messages').update({ body: body }).eq('id', id)).catch(function (e) { m.body = old.body; m.edited = old.edited; state.error = errMsg(e); emit(); throw e; });
+      var dd = demoRead(); (dd.messages || []).forEach(function (x) { if (x.id === id) { x.body = body; x.edited = m.edited; } }); demoWrite(dd); notifyTabs();
+      return Promise.resolve();
+    },
+    // the sender takes a message back (撤回): everyone sees that it was taken back, not what it said
+    recallMessage: function (id) {
+      var d = state.data;
+      var m = ((d && d.messages) || []).filter(function (x) { return x.id === id; })[0];
+      if (!m || m.sender !== myUid() || m.recalled) return Promise.resolve();
+      var photo = m.photo;
+      var old = { body: m.body, photo: m.photo, extra: m.extra };
+      m.recalled = true; m.body = ''; m.photo = ''; m.extra = {}; emit();
+      var p = mode() === 'cloud' ? q(sb.from('messages').update({ recalled: true }).eq('id', id)).catch(function (e) { m.recalled = false; m.body = old.body; m.photo = old.photo; m.extra = old.extra; state.error = errMsg(e); emit(); throw e; })
+        : Promise.resolve().then(function () { var dd = demoRead(); (dd.messages || []).forEach(function (x) { if (x.id === id) { x.recalled = true; x.body = ''; x.photo = ''; x.extra = {}; } }); demoWrite(dd); notifyTabs(); });
+      return p.then(function () { if (photo) removeFile(photo); });
     },
     _planHeal: planHeal,
     // set someone's other partners: [{ id, kind: 'ex' | 'late' | 'wife' | 'partner' }]
