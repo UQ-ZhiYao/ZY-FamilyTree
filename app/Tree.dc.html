@@ -1257,9 +1257,26 @@ class Component extends DCLogic {
       : { '-6': '烈祖辈', '-5': '天祖辈', '-4': '高祖辈', '-3': '曾祖辈', '-2': '祖辈', '-1': '父辈', 0: '本辈', 1: '子辈', 2: '孙辈', 3: '曾孙辈' };
     // view: pan / zoom kept on the component; fit everything the first time
     // open showing everyone in the current filter
-    const fit = () => {
+    const fitAll = () => {
       const s2 = Math.max(0.08, Math.min(1.15, (vw - left0 - 30) / (W + 140), (vh - top0 - bot0) / (H + 150)));
       return { s: s2, x: left0 + ((vw - left0 - 30) - W * s2) / 2, y: top0 + 40 * s2 + ((vh - top0 - bot0) - (H + 120) * s2) / 2 };
+    };
+    // open on me in the middle, zoomed so my parents, partner, brothers and sisters and children are clearly readable
+    const fit = () => {
+      if (!has(meId) || unitOf[meId] === undefined) return fitAll();
+      const shown = (id) => has(id) && unitOf[id] !== undefined;
+      const near = parents(meId).concat(kids[meId] || [], spouse[meId] ? [spouse[meId]] : [], partnersOf(meId));
+      // width: parents, partner and children must fit; brothers and sisters fit too when the screen allows (pan to see the rest)
+      const sibs = [];
+      parents(meId).forEach((q) => (kids[q] || []).forEach((k) => { if (k !== meId) sibs.push(k); }));
+      const mx = memX(meId), my = Y[gen[meId]];
+      let dx = 0, dxs = 0, up = 0, dn = 0;
+      near.filter(shown).forEach((id) => { dx = Math.max(dx, Math.abs(memX(id) - mx)); const yy = Y[gen[id]] - my; up = Math.max(up, -yy); dn = Math.max(dn, yy); });
+      sibs.filter(shown).forEach((id) => { dxs = Math.max(dxs, Math.abs(memX(id) - mx)); });
+      if (!phone) dx = Math.max(dx, dxs);
+      const aw = vw - left0 - 16, ah = vh - top0 - bot0;
+      const s2 = Math.max(phone ? 0.62 : 0.4, Math.min(1, (aw / 2) / (dx + CH + 24), (ah / 2) / (Math.max(up, dn) + CB + 24)));
+      return { s: s2, x: left0 + aw / 2 - mx * s2, y: top0 + ah / 2 - (my + (CB - CT) / 2) * s2 };
     };
     // refit when the people shown change (data arriving, filter), unless a card was just opened or closed in place
     const tvSig = Vids.length + ':' + Math.round(W) + ':' + Math.round(H);
