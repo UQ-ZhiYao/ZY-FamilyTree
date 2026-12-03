@@ -111,7 +111,7 @@ The family group notifies the whole family. A surname line's group notifies that
 - iPhone and iPad: iOS / iPadOS **16.4 or later**, with the app **added to the Home Screen** (Safari → Share → Add to Home Screen) and opened from there.
 - Android and computers: Chrome, Edge or Firefox.
 
-Each person turns them on in **我的 → 设置 → 消息通知**, or taps **开启** on the chat page. Signing out stops notifications on that phone.
+Notifications are always on. After signing in, the phone asks for permission on the first tap; from then on the app keeps that phone subscribed every time it opens. People turn them off in the phone's own settings. Signing out stops that account's notifications on that phone.
 
 **One‑time setup in Supabase**
 
@@ -140,8 +140,23 @@ insert into public.zy_settings (key, value) values
 on conflict (key) do update set value = excluded.value;
 ```
 
-To check that it works, turn notifications on in the app and press **试一下** to see a test notification. Then ask someone to send you a message while the app is closed.
-**Edge Functions → push → Logs** shows each send. To pause notifications for everyone, delete the `push_url` row.
+To check that it works, ask someone to send you a message while the app is closed. To pause notifications for everyone, delete the `push_url` row.
+
+**If notifications don't arrive**, run these in the SQL Editor:
+
+```sql
+-- 1. All three settings are there (vapid_public about 87 characters)
+select key, length(value) from public.zy_settings;
+-- 2. Your phone is registered (open the app from the Home Screen and tap once first)
+select u.email, s.ua, s.created_at from public.push_subs s join auth.users u on u.id = s.user_id order by s.created_at desc;
+-- 3. What the push function answered for the latest messages
+select id, status_code, content::text, error_msg, created from net._http_response order by id desc limit 5;
+```
+
+- Step 1 empty or short: redo step 5 above.
+- Step 2 has no row for you: the phone has not subscribed. Open the app from the Home Screen icon (not Safari), tap once, and check that notifications are allowed in iPhone Settings → Notifications → 枝叶.
+- Step 3 shows `403`/`forbidden`: `PUSH_HOOK_SECRET` and `push_secret` differ. `401`: Verify JWT is still on. `404`: the function is not named `push`. `{"sent":0}`: nobody to notify (the sender is never notified). `"failed":1`: the VAPID secrets don't match `vapid_public`, or `VAPID_SUBJECT` is not `mailto:` + an email.
+- **Edge Functions → push → Logs** shows each call.
 
 ## 7. Link previews in chat (optional, about 3 minutes)
 

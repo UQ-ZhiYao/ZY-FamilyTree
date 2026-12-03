@@ -134,20 +134,31 @@
     var j = sub.toJSON();
     return q(sb.rpc('zy_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent || '' }));
   }
+  // Signing out: this phone stops getting the account's notifications. The phone's own subscription is kept, so the
+  // next person who signs in here is set up straight away (making a new one can need a tap on iPhone).
   function pushDropHere() {
     return pushSub().then(function (sub) {
-      if (!sub) return;
-      var done = sb && state.user ? q(sb.rpc('zy_push_drop', { p_endpoint: sub.endpoint })).catch(function () {}) : Promise.resolve();
-      return done.then(function () { return sub.unsubscribe().catch(function () {}); });
+      if (!sub || !sb || !state.user) return;
+      return q(sb.rpc('zy_push_drop', { p_endpoint: sub.endpoint })).catch(function () {});
     }).catch(function () {});
   }
-  function armPushAsk() {
-    var asked = false;
+  // Notifications are always on for a signed-in phone (people turn them off in the phone's own settings).
+  // Every time the app opens: if permission is already given, make sure this phone is subscribed and registered to
+  // whoever is signed in. Also on the first tap (iPhone allows asking, and sometimes subscribing, only from a tap).
+  function pushEnsure() {
+    if (mode() !== 'cloud' || !state.user || pushSupport() !== 'ok') return;
+    var perm = 'default';
+    try { perm = Notification.permission; } catch (e) {}
+    if (perm === 'denied') return;
+    if (perm === 'granted') ZY.pushOn().catch(function () {});
+    if (state.pushArmed) return;
+    state.pushArmed = true;
+    var done = false;
     var go = function () {
-      if (asked) return;
-      asked = true;
+      if (done) return;
+      done = true;
       ['click', 'touchend', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, go, true); });
-      try { if (Notification.permission !== 'default' || mode() !== 'cloud' || !state.user) return; } catch (e) { return; }
+      try { if (Notification.permission === 'denied' || mode() !== 'cloud' || !state.user) return; } catch (e) { return; }
       ZY.pushOn().catch(function () {});
     };
     ['click', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, go, true); });
@@ -396,10 +407,8 @@
         if (d) snapSave(d); else ls(K.snap, null);
         state.data = d ? finish(d) : (state.user ? finish({ family: { id: null, key: '', name: '' } }) : finish(demoRead()));
         emit();
-        // this phone already gets notifications: make sure they go to whoever is signed in now
-        try { if (d && mode() === 'cloud' && !state.pushSynced && pushSupport() === 'ok' && Notification.permission === 'granted') { state.pushSynced = true; pushSub().then(function (sub) { if (sub) pushSaveSub(sub).catch(function () {}); }); } } catch (e) {}
-        // never asked on this phone yet (e.g. just added to the Home Screen): ask on the first tap, since phones only allow it from a tap
-        try { if (d && mode() === 'cloud' && !state.pushArmed && pushSupport() === 'ok' && Notification.permission === 'default') { state.pushArmed = true; armPushAsk(); } } catch (e) {}
+        // notifications: always on for this phone and the account signed in on it
+        try { if (d) pushEnsure(); } catch (e) {}
         // ask for every avatar link in one go, so faces appear at once on every page
         try { if (d && mode() === 'cloud') Object.keys(state.data.people).forEach(function (k) { var a = state.data.people[k].avatar; if (a) ZY.imageURL(a); }); } catch (e) {}
         return state.data;
@@ -758,8 +767,9 @@
           var appKey = b64u(String(key));
           return pushReg().then(function (reg) {
             return reg.pushManager.getSubscription().then(function (old) {
-              // a subscription made with a different key cannot be reused
-              var same = old && old.options && old.options.applicationServerKey && (function (a) { a = new Uint8Array(a); if (a.length !== appKey.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== appKey[i]) return false; return true; })(old.options.applicationServerKey);
+              // a subscription made with a different key cannot be reused (a browser that does not say which key it used keeps it)
+              var known = old && old.options && old.options.applicationServerKey;
+              var same = old && (!known || (function (a) { a = new Uint8Array(a); if (a.length !== appKey.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== appKey[i]) return false; return true; })(known));
               if (old && same) return old;
               return (old ? old.unsubscribe().catch(function () {}) : Promise.resolve()).then(function () {
                 return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
@@ -768,10 +778,6 @@
           }).then(function (sub) { return pushSaveSub(sub).then(function () { return 'on'; }); });
         });
       });
-    },
-    pushOff: function () {
-      if (mode() !== 'cloud' || pushSupport() !== 'ok') return Promise.resolve('off');
-      return pushDropHere().then(function () { return 'off'; });
     },
     startDemo: function () { ls(K.mode, 'demo'); state.loaded = false; return load(true); },
     useCloud: function () { ls(K.mode, 'cloud'); state.loaded = false; return load(true); },

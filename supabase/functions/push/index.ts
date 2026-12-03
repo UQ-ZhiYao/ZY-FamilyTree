@@ -54,9 +54,13 @@ export async function handle(req: Request, db: Db, send: Send, secret: string): 
     catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
       // 404 / 410: that phone uninstalled the app or turned notifications off — stop sending to it.
-      if (code === 404 || code === 410) { gone++; await db.forget(s.endpoint); } else failed++;
+      if (code === 404 || code === 410) { gone++; await db.forget(s.endpoint); } else {
+        failed++;
+        console.error("push failed", code, (e as { body?: string }).body || String(e), s.endpoint.slice(0, 60));
+      }
     }
   }));
+  console.log("push", m.room, { targets: subs.length, sent, gone, failed });
   return Response.json({ sent, gone, failed });
 }
 
