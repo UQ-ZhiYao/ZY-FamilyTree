@@ -356,7 +356,8 @@ begin
     end if;
   end if;
   new.updated_at := now();
-  new.updated_by := coalesce(auth.uid(), new.updated_by);
+  -- (an account being deleted clears its own links; it must not be written back)
+  new.updated_by := coalesce((select u.id from auth.users u where u.id = auth.uid()), new.updated_by);
   return new;
 end $$;
 
@@ -717,3 +718,30 @@ begin
     begin alter publication supabase_realtime add table public.partners; exception when duplicate_object then null; end;
   end if;
 end $$;
+
+-- ---------------------------------------------------------------- delete my account
+-- A person deletes their own sign-in. Their messages go with it; their card in the family tree stays (no longer linked)
+-- for the family's admins to keep or remove. A family where they were the only admin gets the longest-standing member
+-- as admin; a family with nobody else in it is deleted.
+create or replace function public.zy_delete_me()
+returns void language plpgsql security definer set search_path = public, auth as $$
+declare
+  uid uuid := auth.uid();
+  r record;
+begin
+  if uid is null then raise exception 'Not signed in'; end if;
+  for r in select family_id from public.family_users where user_id = uid and role = 'admin' loop
+    if not exists (select 1 from public.family_users where family_id = r.family_id and role = 'admin' and user_id <> uid) then
+      update public.family_users set role = 'admin'
+       where family_id = r.family_id
+         and user_id = (select user_id from public.family_users where family_id = r.family_id and user_id <> uid order by joined_at limit 1);
+    end if;
+  end loop;
+  delete from public.families f
+   where exists (select 1 from public.family_users where family_id = f.id and user_id = uid)
+     and not exists (select 1 from public.family_users where family_id = f.id and user_id <> uid);
+  delete from public.messages where sender = uid;
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.zy_delete_me() from public, anon;
+grant execute on function public.zy_delete_me() to authenticated;

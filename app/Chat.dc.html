@@ -186,7 +186,6 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .cs-search input::-webkit-search-cancel-button{opacity:.6}
 .cnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--z1) 14%,transparent);font-size:13px;line-height:1.45}
 .cnote span{flex:1;min-width:0}
-.cpush{background:color-mix(in srgb,var(--z1) 16%,transparent)}
 .cp-on{flex:none;padding:6px 14px;border:none;border-radius:999px;background:var(--z1);color:#FFFFFF;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
 .cp-x{flex:none;width:28px;height:28px;border:none;border-radius:50%;background:transparent;color:var(--u-muted);font-size:18px;line-height:1;cursor:pointer}
 .cnote a{flex:none;padding:6px 12px;border-radius:999px;background:var(--z1);color:#FFFFFF;font-weight:700;font-size:12px;text-decoration:none}
@@ -558,7 +557,7 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <aside class="cside" aria-label="{{t.title}}">
 <div class="cs-top"><h1>{{t.title}}</h1></div>
 <label class="cs-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input type="search" value="{{raw.q}}" onInput="{{setQ}}" placeholder="{{t.search}}" aria-label="{{t.search}}"></label>
-<sc-if value="{{pushAsk.show}}" hint-placeholder-val="{{false}}"><div class="cnote cpush"><span>{{pushAsk.text}}</span><sc-if value="{{pushAsk.canOn}}" hint-placeholder-val="{{true}}"><button type="button" class="cp-on" onClick="{{pushAsk.on}}">{{t.pOn}}</button></sc-if><button type="button" class="cp-x" onClick="{{pushAsk.no}}" aria-label="{{t.pLater}}">×</button></div></sc-if>
+
 <sc-if value="{{zyPill}}" hint-placeholder-val="{{false}}"><div class="cnote"><span>{{zyPillText}}</span><sc-if value="{{zyPillLink}}" hint-placeholder-val="{{true}}"><a href="{{zyPillHref}}">{{zyPillLink}}</a></sc-if></div></sc-if>
 <div class="clist">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
@@ -1741,18 +1740,6 @@ class Component extends DCLogic {
     return {
       t: t, rows: rows, cts: cts, hits: hits, rows2: rows2, vList: !cur, vRoom: !!cur, vEmpty: !cur, shellCls: 'cshell' + (cur ? ' inroom' : ''),
       setQ: (e) => this.setState({ q: e.target.value }),
-      pushAsk: (() => {
-        let skip = false;
-        try { skip = window.localStorage.getItem('zy-push-ask') === 'no'; } catch (e) {}
-        if (!this._pushAsked && Z && Z.mode === 'cloud' && Z.pushState && !skip) { this._pushAsked = true; Z.pushState().then((s) => this.setState({ pushS: s }), () => {}); }
-        const s = st.pushS || '';
-        const text = s === 'off' ? t.pAsk : s === 'install' ? t.pInstall : s === 'done' ? t.pDone : s === 'denied' ? t.pDenied : '';
-        return {
-          show: !skip && !!text, text: text, canOn: s === 'off',
-          on: () => { Z.pushOn().then((r) => this.setState({ pushS: r === 'on' ? 'done' : r === 'denied' ? 'denied' : 'hide' }), () => this.setState({ pushS: 'hide' })); },
-          no: () => { try { window.localStorage.setItem('zy-push-ask', 'no'); } catch (e) {} this.setState({ pushS: 'hide' }); },
-        };
-      })(),
       raw: Object.assign({
         plusOpen: !!st.plus && !!cur, plusA: st.plus ? 'true' : 'false', plusCls: 'cicon cplus' + (st.plus ? ' on' : ''), barCls: 'cbar' + (st.plus ? ' cbar-p' : ''),
         sheetOn: !!sheet && !!cur, isPollSheet: sheet === 'poll', isEventSheet: sheet === 'event', sheetTitle: sheet === 'poll' ? t.newPoll : t.newEvent,

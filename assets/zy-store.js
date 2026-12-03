@@ -141,7 +141,19 @@
       return done.then(function () { return sub.unsubscribe().catch(function () {}); });
     }).catch(function () {});
   }
+  function armPushAsk() {
+    var asked = false;
+    var go = function () {
+      if (asked) return;
+      asked = true;
+      ['click', 'touchend', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, go, true); });
+      try { if (Notification.permission !== 'default' || mode() !== 'cloud' || !state.user) return; } catch (e) { return; }
+      ZY.pushOn().catch(function () {});
+    };
+    ['click', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, go, true); });
+  }
   function errMsg(e) { return (e && (e.message || e.error_description || e.msg)) || String(e); }
+  // shrink a picture for upload: halve in steps with high-quality smoothing so it stays sharp
   function resize(file, max, quality) {
     return new Promise(function (res, rej) {
       var img = new Image();
@@ -150,13 +162,24 @@
         var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
         var w = Math.max(1, Math.round(img.naturalWidth * s));
         var h = Math.max(1, Math.round(img.naturalHeight * s));
+        var src = img, sw = img.naturalWidth, sh = img.naturalHeight;
+        while (sw / 2 >= w * 1.2) {
+          var hw = Math.round(sw / 2), hh = Math.round(sh / 2);
+          var hc = document.createElement('canvas');
+          hc.width = hw; hc.height = hh;
+          var hg = hc.getContext('2d');
+          hg.imageSmoothingEnabled = true; hg.imageSmoothingQuality = 'high';
+          hg.drawImage(src, 0, 0, hw, hh);
+          src = hc; sw = hw; sh = hh;
+        }
         var c = document.createElement('canvas');
         c.width = w; c.height = h;
         var g = c.getContext('2d');
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-        g.drawImage(img, 0, 0, w, h);
+        g.drawImage(src, 0, 0, w, h);
         URL.revokeObjectURL(u);
-        c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not read this image')); }, 'image/jpeg', quality || 0.82);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not read this image')); }, 'image/jpeg', quality || 0.9);
       };
       img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('Not an image')); };
       img.src = u;
@@ -375,6 +398,8 @@
         emit();
         // this phone already gets notifications: make sure they go to whoever is signed in now
         try { if (d && mode() === 'cloud' && !state.pushSynced && pushSupport() === 'ok' && Notification.permission === 'granted') { state.pushSynced = true; pushSub().then(function (sub) { if (sub) pushSaveSub(sub).catch(function () {}); }); } } catch (e) {}
+        // never asked on this phone yet (e.g. just added to the Home Screen): ask on the first tap, since phones only allow it from a tap
+        try { if (d && mode() === 'cloud' && !state.pushArmed && pushSupport() === 'ok' && Notification.permission === 'default') { state.pushArmed = true; armPushAsk(); } } catch (e) {}
         // ask for every avatar link in one go, so faces appear at once on every page
         try { if (d && mode() === 'cloud') Object.keys(state.data.people).forEach(function (k) { var a = state.data.people[k].avatar; if (a) ZY.imageURL(a); }); } catch (e) {}
         return state.data;
@@ -444,8 +469,14 @@
       return path;
     });
   }
-  // Small preview next to each photo (photo.jpg -> photo_t.jpg), used by the photo grid so it never holds full-size images.
-  function thumbPath(path) { return path ? String(path).replace(/\.jpg$/i, '') + '_t.jpg' : ''; }
+  // Small preview next to each photo (photo.jpg -> photo_m.jpg), used by the photo grid so it never holds full-size images.
+  // photos are kept up to 2560px; grid previews are 720px so they stay sharp on high-density phone screens
+  var PHOTO_MAX = 2560, PHOTO_Q = 0.9, THUMB_MAX = 720, THUMB_Q = 0.86;
+  // the demo keeps photos in this browser's small storage, so it stays at the old size there
+  function photoMax() { return mode() === 'cloud' ? PHOTO_MAX : 1280; }
+  // '_m' previews replace the older, smaller '_t' ones (made again from the full photo when first shown)
+  function thumbPath(path) { return path ? String(path).replace(/\.jpg$/i, '') + '_m.jpg' : ''; }
+  function oldThumbPath(path) { return path ? String(path).replace(/\.jpg$/i, '') + '_t.jpg' : ''; }
   function removeFile(path) {
     if (!path) return Promise.resolve();
     delete urlCache[path];
@@ -686,6 +717,17 @@
       var stopPush = mode() === 'cloud' && pushSupport() === 'ok' ? pushDropHere() : Promise.resolve();
       return stopPush.then(function () { return ZY._signOut(c); });
     },
+    // Delete my account for good (after checking my password): sign-in, messages and this phone's notifications go.
+    deleteAccount: function (pw) {
+      var c = client();
+      if (mode() !== 'cloud' || !c || !state.user) return Promise.reject(new Error('NOT_SIGNED_IN'));
+      return ZY.verifyPassword(pw).then(function () {
+        return (pushSupport() === 'ok' ? pushDropHere() : Promise.resolve()).then(function () { return q(sb.rpc('zy_delete_me')); });
+      }).then(function () {
+        try { Object.keys(window.localStorage).forEach(function (k) { if (k.indexOf('zy-') === 0 && k !== 'zy-lang' && k !== 'zy-theme') window.localStorage.removeItem(k); }); } catch (e) {}
+        return ZY._signOut(c);
+      });
+    },
     _signOut: function (c) {
       Object.keys(urlCache).forEach(function (k) { delete urlCache[k]; });
       ls(K.snap, null); ls(K.urls, null);
@@ -925,7 +967,7 @@
       d.messages = d.messages || [];
       d.messages.push(msg);
       emit();
-      var pic = file ? resize(file, 1600, 0.82).then(function (blob) { return upload(ZY.familyId + '/chat/' + id + '.jpg', blob); }) : Promise.resolve('');
+      var pic = file ? resize(file, photoMax(), PHOTO_Q).then(function (blob) { return upload(ZY.familyId + '/chat/' + id + '.jpg', blob); }) : Promise.resolve('');
       return pic.then(function (path) {
         msg.photo = path || '';
         if (mode() === 'cloud') {
@@ -1030,10 +1072,10 @@
       meta = meta || {};
       var fid = ZY.familyId;
       var id = mode() === 'cloud' ? uuid() : 'ph_' + code('', 10).toLowerCase();
-      return resize(file, 1600, 0.82).then(function (blob) {
+      return resize(file, photoMax(), PHOTO_Q).then(function (blob) {
         return upload(fid + '/photos/' + id + '.jpg', blob).then(function (path) {
           // preview for the photo grid (cloud only; best effort)
-          var thumb = mode() === 'cloud' ? resize(file, 360, 0.78).then(function (b) { return upload(thumbPath(path), b); }).catch(function () {}) : Promise.resolve();
+          var thumb = mode() === 'cloud' ? resize(file, THUMB_MAX, THUMB_Q).then(function (b) { return upload(thumbPath(path), b); }).catch(function () {}) : Promise.resolve();
           return thumb.then(function () { return run(function (d) {
             d.photos = d.photos || [];
             d.photos.unshift({ id: id, path: path, title: meta.title || '', album: meta.album || '', date: meta.date || now().slice(0, 10), tags: meta.tags || [], at: now(), by: (state.user && state.user.id) || '' });
@@ -1058,7 +1100,7 @@
       return ZY.imageURL(path).then(function (u) {
         if (!u) return '';
         return fetch(u).then(function (r) { if (!r.ok) throw new Error('fetch'); return r.blob(); })
-          .then(function (b) { return resize(b, 360, 0.78); })
+          .then(function (b) { return resize(b, THUMB_MAX, THUMB_Q); })
           .then(function (b) { return upload(tp, b); })
           .then(function () { delete urlCache[tp]; return ZY.imageURL(tp); });
       }).catch(function () { return ''; });
@@ -1071,11 +1113,11 @@
     deletePhoto: function (id) {
       var ph = ((state.data && state.data.photos) || []).filter(function (x) { return x.id === id; })[0];
       return run(function (d) { d.photos = d.photos.filter(function (x) { return x.id !== id; }); }, function () { return q(sb.from('photos').delete().eq('id', id)); }, 'Delete photo ' + ((ph && ph.title) || ''))
-        .then(function (r) { if (ph && ph.path) { removeFile(ph.path); removeFile(thumbPath(ph.path)); } return r; });
+        .then(function (r) { if (ph && ph.path) { removeFile(ph.path); removeFile(thumbPath(ph.path)); removeFile(oldThumbPath(ph.path)); } return r; });
     },
     setAvatar: function (personId, file) {
       var old = (ZY.person(personId) || {}).avatar;
-      return resize(file, 512, 0.86).then(function (blob) {
+      return resize(file, 800, 0.9).then(function (blob) {
         return upload(ZY.familyId + '/avatars/' + personId + '-' + Date.now().toString(36) + '.jpg', blob).then(function (path) {
           return run(function (d) { if (d.people[personId]) d.people[personId].avatar = path; },
             function () { return q(sb.from('members').update({ avatar_path: path }).eq('id', personId)); }, 'New photo for ' + (label(ZY.person(personId)) || ''))
