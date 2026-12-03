@@ -165,6 +165,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .u-ov{animation:uOvIn .15s ease both !important;position:fixed;inset:0;z-index:80;background:rgba(5,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .u-sheet{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--u-card);color:var(--u-text);border-radius:20px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
 .u-sheet.wide{max-width:760px}
+.u-sheet.u-sheet-s{max-width:400px}
 .u-shh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .u-shh h2{margin:0;font-size:18px;font-weight:700}
 .u-x{width:34px;height:34px;flex:none;border-radius:50%;border:none;background:var(--z3);color:var(--u-text);font:inherit;font-size:18px;line-height:1;cursor:pointer}
@@ -174,6 +175,7 @@ textarea.u-in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .u-mi svg{flex:none;opacity:.85}
 .u-mi .u-chev{margin-left:auto;opacity:.45;font-size:18px}
 @media (max-width:640px){.u-ov{align-items:flex-end;padding:0}.u-sheet{border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){.u-ov.u-ov-c{align-items:center;padding:16px}.u-ov-c .u-sheet{border-radius:20px;padding:20px}}
 .zy-d,.zy-l{--u-card:var(--z10);--u-bd:var(--z11);--u-text:var(--z9);--u-muted:var(--z17);--u-in:var(--z14)}
 
 .pfwrap{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
@@ -462,18 +464,12 @@ html.zy-demo .tabbar .tbi.tb-login{display:flex;flex:2 1 0;flex-direction:row;ga
 <div class="u-row" style="gap: 14px"><span style="min-width: 90px; font-weight: 500">{{zyp.prefView}}</span><span class="zprefs"><button type="button" class="{{zyp.vcCls}}" onClick="{{zyp.setViewCircle}}">{{zyp.circleText}}</button><button type="button" class="{{zyp.vtCls}}" onClick="{{zyp.setViewTree}}">{{zyp.treeText}}</button><button type="button" class="{{zyp.vnCls}}" onClick="{{zyp.setViewNet}}">{{zyp.netText}}</button></span></div>
 <span class="u-muted">{{t.prefsHint}}</span>
 </section>
-<section class="u-card">
-<h2 class="u-h2">{{t.nTitle}}</h2>
-<span class="u-muted" style="line-height: 1.6">{{push.text}}</span>
-<sc-if value="{{push.canOn}}" hint-placeholder-val="{{true}}"><div class="u-row"><button type="button" class="u-btn" onClick="{{push.on}}" disabled="{{push.busy}}">{{t.nOn}}</button></div></sc-if>
-<sc-if value="{{push.canOff}}" hint-placeholder-val="{{false}}"><div class="u-row" style="gap: 10px"><button type="button" class="u-btn2" onClick="{{push.off}}" disabled="{{push.busy}}">{{t.nOff}}</button></div></sc-if>
-</section>
 <sc-if value="{{raw.cloud}}" hint-placeholder-val="{{false}}"><section class="u-card">
 <h2 class="u-h2">{{t.delTitle}}</h2>
 <span class="u-muted" style="line-height: 1.6">{{t.delText}}</span>
-<sc-if value="{{del.closed}}" hint-placeholder-val="{{true}}"><div class="u-row"><button type="button" class="u-btn2" style="color: #D1453B; border-color: color-mix(in srgb, #D1453B 45%, transparent)" onClick="{{del.open}}">{{t.delBtn}}</button></div></sc-if>
-<sc-if value="{{del.asking}}" hint-placeholder-val="{{false}}"><label class="u-muted" for="zy-del-pw" style="font-weight: 500">{{t.delPw}}</label><input id="zy-del-pw" class="u-in" type="password" autocomplete="current-password" value="{{del.pw}}" onInput="{{del.setPw}}"><sc-if value="{{del.err}}" hint-placeholder-val="{{false}}"><span class="u-msg" role="alert" style="color: #D1453B">{{del.err}}</span></sc-if><div class="u-row" style="gap: 10px"><button type="button" class="u-btn2" onClick="{{del.cancel}}" disabled="{{del.busy}}">{{t.delCancel}}</button><button type="button" class="u-btn" style="background: #D1453B; border-color: #D1453B" onClick="{{del.go}}" disabled="{{del.noGo}}">{{del.goText}}</button></div></sc-if>
+<div class="u-row"><button type="button" class="u-btn2" style="color: #D1453B; border-color: color-mix(in srgb, #D1453B 45%, transparent)" onClick="{{del.open}}">{{t.delBtn}}</button></div>
 </section></sc-if>
+<sc-if value="{{del.asking}}" hint-placeholder-val="{{false}}"><div class="u-ov u-ov-c" onClick="{{del.bg}}"><div class="u-sheet u-sheet-s" role="dialog" aria-modal="true" aria-label="{{t.delTitle}}"><div class="u-shh"><h2>{{t.delTitle}}</h2><button type="button" class="u-x" onClick="{{del.cancel}}" aria-label="{{t.delCancel}}">×</button></div><label class="u-muted" for="zy-del-pw" style="font-weight: 500">{{t.delPw}}</label><input id="zy-del-pw" autofocus class="u-in" type="password" autocomplete="current-password" value="{{del.pw}}" onInput="{{del.setPw}}"><sc-if value="{{del.err}}" hint-placeholder-val="{{false}}"><span class="u-msg" role="alert" style="color: #D1453B">{{del.err}}</span></sc-if><div class="u-row" style="gap: 10px"><button type="button" class="u-btn2" onClick="{{del.cancel}}" disabled="{{del.busy}}">{{t.delCancel}}</button><button type="button" class="u-btn" style="background: #D1453B; border-color: #D1453B" onClick="{{del.go}}" disabled="{{del.noGo}}">{{del.goText}}</button></div></div></div></sc-if>
 </sc-if>
 
 <sc-if value="{{vInvite}}" hint-placeholder-val="{{false}}">
@@ -1028,8 +1024,9 @@ class Component extends DCLogic {
         const ds = st.delS || '';
         const pw = st.delPw || '';
         return {
-          closed: ds === '', asking: ds !== '', busy: ds === 'busy', pw: pw, err: st.delErr || '', noGo: ds === 'busy' || !pw, goText: ds === 'busy' ? t.delBusy : t.delGo,
-          open: () => this.setState({ delS: 'ask', delPw: '', delErr: '' }),
+          asking: ds !== '', busy: ds === 'busy', pw: pw, err: st.delErr || '', noGo: ds === 'busy' || !pw, goText: ds === 'busy' ? t.delBusy : t.delGo,
+          open: () => { this.setState({ delS: 'ask', delPw: '', delErr: '' }); setTimeout(() => { try { document.getElementById('zy-del-pw').focus(); } catch (e) {} }, 60); },
+          bg: (e) => { if (e && e.target === e.currentTarget && ds !== 'busy') this.setState({ delS: '', delPw: '', delErr: '' }); },
           cancel: () => this.setState({ delS: '', delPw: '', delErr: '' }),
           setPw: (e) => this.setState({ delPw: e.target.value, delErr: '' }),
           go: () => {
@@ -1039,16 +1036,6 @@ class Component extends DCLogic {
               this.setState({ delS: 'ask', delErr: /invalid|credential|password/i.test(m) ? t.delBadPw : t.delFail + m });
             });
           },
-        };
-      })(),
-      push: (() => {
-        if (view === 'settings' && !this._pushAsked && Z) { this._pushAsked = true; Z.pushState().then((s) => this.setState({ push: s }), () => this.setState({ push: 'unsupported' })); }
-        const ps = st.push || '';
-        const M = { on: t.nIsOn, off: t.nIsOff, denied: t.nDenied, install: t.nInstall, unsupported: t.nUnsupported, notready: t.nNotReady, demo: t.nDemo, error: t.nError + (st.pushErr || '') };
-        return {
-          text: ps ? (M[ps] || '') : '…', busy: !!st.pushBusy, canOn: ps === 'off' || ps === 'error' || ps === 'notready', canOff: ps === 'on',
-          on: () => { this.setState({ pushBusy: true }); Z.pushOn().then((s) => this.setState({ push: s, pushBusy: false }), (e) => this.setState({ push: 'error', pushErr: (e && e.message) || '', pushBusy: false })); },
-          off: () => { this.setState({ pushBusy: true }); Z.pushOff().then((s) => this.setState({ push: s, pushBusy: false }), () => this.setState({ pushBusy: false })); },
         };
       })(),
       zs: this._zySide(meView ? view : '', en, { home: (e) => { if (e && e.preventDefault) e.preventDefault(); goV('home')(e); }, profile: (e) => { if (e && e.preventDefault) e.preventDefault(); goV('profile')(e); }, pass: (e) => { if (e && e.preventDefault) e.preventDefault(); goV('pass')(e); }, settings: (e) => { if (e && e.preventDefault) e.preventDefault(); goV('settings')(e); } }),
