@@ -282,9 +282,10 @@ begin
   if uid is null or not exists (select 1 from public.family_users where family_id = fid and user_id = uid) then return '{}'; end if;
   select id into me from public.members where family_id = fid and user_id = uid;
   if me is null then
+    -- not yet "this is me": only the line that invited them (none when they joined with the family code)
     select clan_id into inv from public.family_users where family_id = fid and user_id = uid;
     if inv is not null then return array[inv]; end if;
-    return array(select id from public.clans where family_id = fid);
+    return '{}';
   end if;
   select array_agg(distinct m.clan_id) into out from public.members m
     where m.id = any (public.zy_line_members(fid, me)) and m.clan_id is not null;
@@ -304,7 +305,8 @@ create or replace function public.zy_my_invites(p_family uuid)
 returns table (clan_id uuid, surname text, join_code text, clan_key text, people int)
 language sql stable security definer set search_path = public as $$
   select c.id, c.surname, c.join_code, c.clan_key, (select count(*)::int from public.members m where m.clan_id = c.id)
-  from public.clans c where c.family_id = p_family and c.id = any (public.zy_my_clans(p_family))
+  from public.clans c where c.family_id = p_family
+    and (c.id = any (public.zy_my_clans(p_family)) or public.zy_is_admin(p_family))   -- admins invite to any line
   order by 5 desc;
 $$;
 
@@ -313,7 +315,7 @@ returns text language plpgsql security definer set search_path = public as $$
 declare fid uuid; c text;
 begin
   select family_id into fid from public.clans where id = p_clan;
-  if fid is null or not (p_clan = any (public.zy_my_clans(fid))) then raise exception 'Not allowed'; end if;
+  if fid is null or not (p_clan = any (public.zy_my_clans(fid)) or public.zy_is_admin(fid)) then raise exception 'Not allowed'; end if;
   update public.clans set join_code = public.zy_code('', 8) where id = p_clan returning join_code into c;
   return c;
 end $$;
@@ -487,7 +489,15 @@ drop policy if exists families_delete on public.families;
 create policy families_delete on public.families for delete to authenticated using (public.zy_is_admin(id));
 
 drop policy if exists fu_read on public.family_users;
-create policy fu_read on public.family_users for select to authenticated using (public.zy_is_member(family_id));
+-- Accounts: admins see every account in the family; others see their own and the accounts of people they can see
+-- (an account not yet linked to a card stays hidden from non-admins).
+create policy fu_read on public.family_users for select to authenticated using (
+  user_id = auth.uid()
+  or public.zy_is_admin(family_id)
+  or (public.zy_is_member(family_id) and exists (
+    select 1 from public.members m
+    where m.family_id = family_users.family_id and m.user_id = family_users.user_id
+      and m.id = any ((select public.zy_visible_members())::uuid[]))));
 drop policy if exists fu_leave on public.family_users;
 create policy fu_leave on public.family_users for delete to authenticated using (user_id = auth.uid() or public.zy_is_admin(family_id));
 
