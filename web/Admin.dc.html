@@ -749,7 +749,8 @@ class Component extends DCLogic {
     const relName = { child: t.rchild, parent: t.rparent, spouse: t.rspouse, sibling: t.rsibling }[A.rel] || '';
     const preview = (String(A.sur || '').trim().toUpperCase() + String(A.name || '').trim() || '…') + (relName && ofP ? ' → ' + nameOf(ofP) + ' · ' + relName : '');
     const q = String(st.q || '').trim().toLowerCase();
-    const rows = sorted.filter((x) => !q || [x.name, x.nameEn, x.key, x.birth, x.surname, x.clanKey].some((v) => String(v || '').toLowerCase().indexOf(q) >= 0)).map((x) => {
+    const mine = (x) => !Z || !Z.inMyLine || Z.isOwner || Z.inMyLine(x.id) || x.id === meId;
+    const rows = sorted.filter(mine).filter((x) => !q || [x.name, x.nameEn, x.key, x.birth, x.surname, x.clanKey].some((v) => String(v || '').toLowerCase().indexOf(q) >= 0)).map((x) => {
       const fa = Z.person(x.father);
       const mo = Z.person(x.mother);
       const sp = Z.person(x.spouse);
@@ -757,7 +758,7 @@ class Component extends DCLogic {
       const asking = st.ask === x.id;
       return {
         name: nameOf(x) + (x.id === meId ? ' (' + t.me + ')' : ''), key: x.key || '', ch: this._zyInitials(nameOf(x)), sub: sub, img: this._zyAv(x.avatar), noImg: !this._zyAv(x.avatar),
-        href: this._zyHref('Profile', 'id=' + encodeURIComponent(x.id)), asking: asking, idle: !asking, canEd: !Z.canEdit || Z.canEdit(x.id), canDel: x.id !== meId && (!Z.canEdit || Z.isAdmin || (!x.userId && Z.canEdit(x.id))),
+        href: this._zyHref('Profile', 'id=' + encodeURIComponent(x.id)), asking: asking, idle: !asking, canEd: !Z.canEdit || Z.canEdit(x.id), canDel: x.id !== meId && (!Z.canEdit || Z.canEdit(x.id)),
         ask: () => this.setState({ ask: x.id }), no: () => this.setState({ ask: null }),
         yes: () => { this.setState({ ask: null }); Z.deletePerson(x.id).catch((e) => this.setState({ bkMsg: t.failed + e.message, bkErr: true })); }
       };
@@ -768,7 +769,9 @@ class Component extends DCLogic {
     const myUid = Z && Z.user ? Z.user.id : null;
     const amAdmin = !!(Z && Z.isAdmin);
     const personOf = (uid) => all.filter((x) => x.userId === uid)[0];
-    const rows2 = accounts.map((a) => {
+    const myLine = Z && Z.myLine;
+    const accMine = (a) => { if (!Z || !Z.inMyLine || Z.isOwner || a.userId === myUid) return true; const pp = personOf(a.userId); return pp ? Z.inMyLine(pp.id) : (!!myLine && a.clanId === myLine); };
+    const rows2 = accounts.filter(accMine).map((a) => {
       const pp = personOf(a.userId);
       return {
         email: (a.email || '—') + (a.userId === myUid ? t.you : ''), ch: String(a.email || '?').charAt(0).toUpperCase(),
@@ -778,10 +781,10 @@ class Component extends DCLogic {
         remove: () => Z.removeAccount(a.userId).catch((e) => this.setState({ invMsg: t.failed + e.message, invErr: true }))
       };
     });
-    const rows4 = (Z ? Z.clans() : []).map((c) => Object.assign({}, c, { line: en ? (c.surname || '') + ' family' : (c.surname || '') + '氏' }));
+    const rows4 = (Z ? Z.clans() : []).filter((c) => !isCloud || !Z.myLine || Z.isOwner || c.id === Z.myLine).map((c) => Object.assign({}, c, { line: en ? (c.surname || '') + ' family' : (c.surname || '') + '氏' }));
     try { document.documentElement.classList.add('zy-sub'); } catch (e) {}
     const invRole = { own: t.own, mother: t.mom, spouse: t.sp };
-    const optInv = (Z && Z.invites ? Z.invites() : []).map((iv) => ({
+    const optInv = (Z && Z.invites ? Z.invites() : []).filter((iv) => !isCloud || !!iv.code).map((iv) => ({
       title: (Z.surnameLabel ? Z.surnameLabel(iv.surname, en) : iv.surname || '—') + t.fam, sub: (invRole[iv.role] || '') + (iv.people ? ' · ' + iv.people + ' ' + t.ppl2 : ''), code: iv.code || '—',
       copy: () => { const link = iv.code; const done = () => this.setState({ invMsg: t.copied + '：' + link, invErr: false }); try { navigator.clipboard.writeText(link).then(done, done); } catch (e) { done(); } },
       renew: () => Z.newClanCode(iv.clanId).catch((e) => this.setState({ invMsg: t.failed + e.message, invErr: true }))
@@ -797,20 +800,21 @@ class Component extends DCLogic {
         dT: '直系家人', dD: '每个人只看到自己的直系家人，看不到配偶家的亲戚', aT: '所有关联的家人', aD: '每个人都看得到整个家族' };
     const fail = (e) => this.setState({ invMsg: t.failed + e.message, invErr: true });
     const accName = (a) => { const pp = isCloud ? personOf(a.userId) : me; return pp ? nameOf(pp) : (String(a.email || '').split('@')[0] || t.unnamed); };
-    const accList = isCloud ? accounts : [{ userId: myUid || 'demo-me', role: 'admin', email: '' }];
+    const accList = isCloud ? accounts.filter(accMine) : [{ userId: myUid || 'demo-me', role: 'admin', email: '' }];
     const admins = accList.filter((a) => a.role === 'admin').map((a) => {
       const pp = isCloud ? personOf(a.userId) : me; const nm = accName(a); const img = pp ? this._zyAv(pp.avatar) : '';
       return { name: nm + (a.userId === myUid ? t.you : ''), email: a.email || '', ch: this._zyInitials(nm), img: img, noImg: !img,
         canDrop: isCloud && amAdmin && a.userId !== myUid, drop: () => Z.setRole(a.userId, 'member').catch(fail) };
     });
-    const cands = accList.filter((a) => a.role !== 'admin').map((a) => ({ id: a.userId, label: accName(a) + (a.email ? ' · ' + a.email : '') }));
+    const born = (a) => { if (!isCloud || Z.isOwner) return true; const pp = personOf(a.userId); return !!pp && (!pp.clanId || pp.clanId === myLine); };
+    const cands = accList.filter((a) => a.role !== 'admin' && born(a)).map((a) => ({ id: a.userId, label: accName(a) + (a.email ? ' · ' + a.email : '') }));
     const view = ((Z && Z.data && Z.data.family) || {}).view === 'all' ? 'all' : 'direct';
     const mgPick = st.mgPick || '';
     const mg = Object.assign({}, mgT, {
       admins: admins, cands: cands, canAdd: isCloud && amAdmin && cands.length > 0, pick: mgPick, noPick: !mgPick,
       setPick: (e) => this.setState({ mgPick: e.target.value }),
       add: () => { if (!mgPick) return; Z.setRole(mgPick, 'admin').then(() => this.setState({ mgPick: '' })).catch(fail); },
-      lock: !amAdmin,
+      lock: !(Z && Z.isOwner),
       opts: [['direct', mgT.dT, mgT.dD], ['all', mgT.aT, mgT.aD]].map((o) => ({ t: o[1], d: o[2], on: view === o[0] ? 'true' : 'false', cls: 'mg-opt' + (view === o[0] ? ' on' : ''),
         pick: () => { if (view !== o[0] && Z.setViewScope) Z.setViewScope(o[0]).catch(fail); } }))
     });
