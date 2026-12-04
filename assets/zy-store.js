@@ -916,6 +916,7 @@
         var room = ZY.dmRoom(a.userId);
         var person = ZY.people().filter(function (p) { return p.userId === a.userId; })[0] || null;
         if (!person) return;
+        if (out.some(function (r) { return r.kind === 'dm' && r.person && r.person.id === person.id; })) return;
         out.push({ id: room, kind: 'dm', userId: a.userId, email: a.email || '', person: person, last: last(room), unread: ZY.unread(room) });
       });
       // one-to-one chats with family who have not joined yet ('dm:<my account>:m-<their id>'),
@@ -934,6 +935,15 @@
         if (!other) return;
         var person = other.indexOf('m-') === 0 ? ZY.person(other.slice(2)) : ZY.people().filter(function (x) { return x.userId === other; })[0];
         if (!person) return;
+        // they have joined since: this chat is shown as part of the chat with their account
+        if (person.userId && person.userId !== me) {
+          var acc = ZY.dmRoom(person.userId);
+          if (seen[acc]) return;
+          room = acc;
+          if (seen[room]) return;
+        }
+        // one entry per person
+        if (out.some(function (r) { return r.kind === 'dm' && r.person && r.person.id === person.id; })) return;
         seen[room] = true;
         out.push({ id: room, kind: 'dm', userId: person.userId || other, email: '', person: person, last: last(room), unread: ZY.unread(room) });
       });
@@ -947,10 +957,37 @@
       if (personId === meId()) return '';
       return 'dm:' + [myUid(), 'm-' + personId].sort().join(':');
     },
+    // the chat a room now lives in: a pre-join chat with someone who has since joined is the chat with their account
+    canonRoom: function (room) {
+      if (!room || room.indexOf('dm:') !== 0) return room;
+      var parts = room.slice(3).split(':');
+      var me = myUid(), myMember = meId();
+      var other = parts.filter(function (x) { return x !== me && x !== 'm-' + myMember; })[0];
+      if (!other || other.indexOf('m-') !== 0) return room;
+      var p = ZY.person(other.slice(2));
+      return p && p.userId && p.userId !== me ? ZY.dmRoom(p.userId) : room;
+    },
+    // A one-to-one chat started before someone joined ('dm:<account>:m-<their card>') continues in the chat with their
+    // account once they join: both are one conversation.
+    dmAliases: function (room) {
+      if (!room || room.indexOf('dm:') !== 0) return [room];
+      var parts = room.slice(3).split(':');
+      if (parts.length !== 2 || parts[0].indexOf('m-') === 0 || parts[1].indexOf('m-') === 0) return [room];
+      var pOf = function (uid) { return ZY.people().filter(function (x) { return x.userId === uid; })[0]; };
+      var out = [room];
+      var pa = pOf(parts[0]), pb = pOf(parts[1]);
+      if (pb) out.push('dm:' + [parts[0], 'm-' + pb.id].sort().join(':'));
+      if (pa) out.push('dm:' + [parts[1], 'm-' + pa.id].sort().join(':'));
+      return out;
+    },
     messages: function (room) {
       var own = ZY.invites()[0];
       var legacy = own && room === 'clan:' + own.clanId;
-      return ((state.data && state.data.messages) || []).filter(function (m) { return m.room === room || (legacy && m.room === 'family'); });
+      var set = {};
+      ZY.dmAliases(room).forEach(function (r) { set[r] = true; });
+      var l = ((state.data && state.data.messages) || []).filter(function (m) { return set[m.room] || (legacy && m.room === 'family'); });
+      if (Object.keys(set).length > 1) l = l.slice().sort(function (x, y) { return (Date.parse(x.at) || 0) - (Date.parse(y.at) || 0); });
+      return l;
     },
     unread: function (room) {
       var seen = Date.parse(ls(readKey(room)) || '') || 0;
