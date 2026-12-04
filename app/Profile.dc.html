@@ -973,6 +973,8 @@ class Component extends DCLogic {
     try { document.documentElement.classList.toggle('zy-sub', view !== 'home'); } catch (e) {}
     const goV = (v) => () => { this.setState({ view: v, pwMsg: '', invMsg: '' }); try { window.scrollTo(0, 0); } catch (e) {} };
     const famI = (Z && Z.data && Z.data.family) || {};
+    // my invitation code: my own surname line's (everyone has one)
+    const myCode = (() => { const iv = (Z && Z.invites ? Z.invites() : []).filter((x) => !!x.code); const own = iv.filter((x) => Z.myLine && x.clanId === Z.myLine)[0]; return (own || iv[0] || {}).code || famI.joinCode || ''; })();
     const isCloud = !!(Z && Z.mode === 'cloud');
     // ---------- home: counts, close family, photos, about ----------
     const ME = {};
@@ -1046,11 +1048,11 @@ class Component extends DCLogic {
         basic: PR.basic, contact: PR.contact, family: PR.family, privacy: PR.privacy,
         email: (Z && Z.user && Z.user.email) || '', cloud: isCloud, demo: !isCloud,
         side: meView, badge: famI.name || t.verified,
-        mapHref: this._zyHref('Circle'), joinCode: famI.joinCode || '—', invMsg: st.invMsg || '',
+        mapHref: this._zyHref('Circle'), joinCode: myCode || '—', invMsg: st.invMsg || '',
         foot: 'Zenith Yield · 枝叶',
         pw0: st.pw0 || '', pw1: st.pw1 || '', pw2: st.pw2 || '', pwMsg: st.pwMsg || '',  pwCls: st.pwErr ? 'u-err' : 'u-msg'
       },
-      copyLink: () => { const link = (Z.data && Z.data.family && Z.data.family.joinCode) || ''; const done = () => this.setState({ invMsg: t.copied + link }); try { navigator.clipboard.writeText(link).then(done, done); } catch (e) { done(); } },
+      copyLink: () => { const link = myCode || ''; const done = () => this.setState({ invMsg: t.copied + link }); try { navigator.clipboard.writeText(link).then(done, done); } catch (e) { done(); } },
       sp: (() => {
         const step = st.spStep || 0;
         const T2 = en ? { pwSec: 'LOGIN PASSWORD', pw: 'Password', acct: 'Account', edit: 'Edit', cur: 'Current password', show: 'Show password', vT: 'Verify password', vS: 'Enter your current password to continue.', nT: 'New password', nS: 'Use at least 8 characters.', cT: 'Confirm password', cS: 'Enter the new password again.', dT: 'Password updated', cont: 'Continue', save: 'Save', wrong: 'That password is not right.' }
@@ -1104,7 +1106,7 @@ class Component extends DCLogic {
       avUrl: avUrl, noAv: !avUrl, noUpload: isNew || !id,
       mapHref: !isNew && id ? this._zyHref('Circle', 'center=' + encodeURIComponent(id)) : '',
       adminHref: this._zyHref('Admin'),
-      canDelete: !isNew && !!p && !!Z && id !== Z.meId && (!Z.canEdit || Z.isAdmin || (!p.userId && Z.canEdit(id))), askDel: !!st.askDel, noAsk: !st.askDel,
+      canDelete: !isNew && !!p && !!Z && id !== Z.meId && (!Z.canEdit || Z.canEdit(id)), askDel: !!st.askDel, noAsk: !st.askDel,
       delAsk: () => this.setState({ askDel: true }), delNo: () => this.setState({ askDel: false }),
       delYes: () => { this.setState({ busy: true }); Z.deletePerson(id).then(() => { this._dirty = false; this._zyGo(this._zyHref('Admin')); }).catch((e) => this.setState({ busy: false, askDel: false, msg: t.failed + e.message, msgErr: true })); },
       discard: () => { this._dirty = false; this._dk = ''; this.setState({ msg: '', askDel: false, edSec: '', tick: (st.tick || 0) + 1 }); },

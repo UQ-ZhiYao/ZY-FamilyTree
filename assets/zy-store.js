@@ -329,7 +329,7 @@
         ls(K.family, pick.id);
         var fid = pick.id;
         return Promise.all([
-          q(c.from('families').select('*').eq('id', fid).single()),
+          q(c.from('families').select('id, family_key, name, view_scope, created_by').eq('id', fid).single()),
           q(c.from('members').select('*').eq('family_id', fid)),
           q(c.from('clans').select('id, clan_key, surname').eq('family_id', fid)),
           q(c.from('photos').select('*').eq('family_id', fid).order('created_at', { ascending: false })),
@@ -338,16 +338,20 @@
           q(c.from('messages').select('*').eq('family_id', fid).order('created_at', { ascending: false }).limit(400)).catch(function () { return []; }),
           q(c.rpc('zy_my_invites', { p_family: fid })).catch(function () { return []; }),
           q(c.from('message_votes').select('message_id, user_id, choice').eq('family_id', fid)).catch(function () { return []; }),
-          q(c.from('partners').select('a, b, kind').eq('family_id', fid)).catch(function () { return []; })
+          q(c.from('partners').select('a, b, kind').eq('family_id', fid)).catch(function () { return []; }),
+          q(c.rpc('zy_my_scope', { fid: fid })).catch(function () { return null; })
         ]).then(function (r) {
-          var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: r[0].join_code, view: r[0].view_scope === 'all' ? 'all' : 'direct' }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
+          var sc = r[10] || null;
+          var d = { family: { id: r[0].id, key: r[0].family_key, name: r[0].name, joinCode: (sc && sc.familyCode) || '', view: r[0].view_scope === 'all' ? 'all' : 'direct' }, people: {}, clans: {}, photos: [], log: [], accounts: [] };
           r[1].forEach(function (row) { d.people[row.id] = fromRow(row); });
           Object.keys(d.people).forEach(function (k) { d.people[k].partners = []; });
           (r[9] || []).forEach(function (x) { if (d.people[x.a] && d.people[x.b]) { d.people[x.a].partners.push({ id: x.b, kind: x.kind }); d.people[x.b].partners.push({ id: x.a, kind: x.kind }); } });
           r[2].forEach(function (cl) { d.clans[cl.id] = { id: cl.id, key: cl.clan_key, surname: cl.surname }; });
           d.photos = r[3].map(function (ph) { return { id: ph.id, key: ph.photo_key, path: ph.path, title: ph.title, album: ph.album, date: ph.taken_on, tags: ph.tags || [], at: ph.created_at, by: ph.uploaded_by || '' }; });
           d.log = r[4].map(function (g) { return { at: g.at, by: g.by_name, what: g.what }; });
-          d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at }; });
+          d.accounts = r[5].map(function (a) { return { userId: a.user_id, role: a.role, email: a.email, joined: a.joined_at, clanId: a.clan_id || null }; });
+          // my surname line: the owner manages everything; a line's admin manages its people (household)
+          d.scope = sc && sc.household ? { owner: !!sc.owner, line: sc.line || null, lineAdmin: !!sc.lineAdmin, household: sc.household || [] } : null;
           d.messages = (r[6] || []).map(fromMsg).reverse();
           d.votes = {};
           (r[8] || []).forEach(function (v) { if (v.choice) (d.votes[v.message_id] = d.votes[v.message_id] || {})[v.user_id] = v.choice; });
@@ -646,7 +650,22 @@
     get needFamily() { return mode() === 'cloud' && !!state.user && state.needFamily; },
     get families() { return state.families.slice(); },
     get familyId() { return mode() === 'cloud' ? state.familyId : 'demo'; },
-    get isAdmin() { if (mode() !== 'cloud') return true; var f = state.families.filter(function (x) { return x.id === state.familyId; })[0]; return !!(f && f.role === 'admin'); },
+    get isAdmin() {
+      if (mode() !== 'cloud') return true;
+      var sc = state.data && state.data.scope;
+      if (sc) return sc.lineAdmin || sc.owner;
+      var f = state.families.filter(function (x) { return x.id === state.familyId; })[0]; return !!(f && f.role === 'admin');
+    },
+    // the owner (who started the family space) can manage everything
+    get isOwner() { if (mode() !== 'cloud') return true; var sc = state.data && state.data.scope; return !!(sc && sc.owner); },
+    // my surname line and the people it looks after (born into it, and the wives who married in)
+    get myLine() { var sc = state.data && state.data.scope; return sc ? sc.line : null; },
+    inMyLine: function (id) {
+      if (mode() !== 'cloud') return true;
+      var sc = state.data && state.data.scope;
+      if (!sc) return true;
+      return sc.household.indexOf(id) >= 0;
+    },
     get recovery() { return !!state.recovery; },
     get meId() { return meId(); },
     get me() { var id = meId(); return id && state.data ? state.data.people[id] : null; },
@@ -898,7 +917,15 @@
     // ----- chat -----
     get myUid() { return myUid(); },
     // Admins edit everyone; others edit themselves and the people they added.
-    canEdit: function (id) { if (mode() !== 'cloud' || ZY.isAdmin) return true; var p = ZY.person(id); if (!p) return true; var u = myUid(); return p.userId === u || (!!p.createdBy && p.createdBy === u); },
+    canEdit: function (id) {
+      if (mode() !== 'cloud' || ZY.isOwner) return true;
+      var p = ZY.person(id); if (!p) return true;
+      var u = myUid();
+      if (p.userId === u || (!!p.createdBy && p.createdBy === u)) return true;
+      var sc = state.data && state.data.scope;
+      if (sc) return sc.lineAdmin && sc.household.indexOf(id) >= 0;
+      return ZY.isAdmin;
+    },
     dmRoom: function (uid) { return 'dm:' + [myUid(), uid].sort().join(':'); },
     rooms: function (extra) {
       var d = state.data || {};

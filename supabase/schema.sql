@@ -179,9 +179,16 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.family_users where family_id = fid and user_id = auth.uid());
 $$;
 
+-- The owner (whoever started the family space) can fix anything in it. Space-wide settings are the owner's.
+create or replace function public.zy_is_owner(fid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.families where id = fid and created_by = auth.uid())
+     and exists (select 1 from public.family_users where family_id = fid and user_id = auth.uid());
+$$;
+-- kept for older callers: "admin of the whole space" is the owner
 create or replace function public.zy_is_admin(fid uuid)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.family_users where family_id = fid and user_id = auth.uid() and role = 'admin');
+  select public.zy_is_owner(fid);
 $$;
 
 
@@ -210,7 +217,9 @@ create or replace function public.zy_line_members(fid uuid, me uuid)
 returns uuid[] language sql stable security definer set search_path = public as $$
   with recursive
   fm as (select id, father_id, mother_id, spouse_id from public.members where family_id = fid),
-  starts as (select me as id union select mother_id from fm where id = me union select spouse_id from fm where id = me),
+  -- my own line, my mother's, my spouse's (their father's) and my spouse's mother's
+  starts as (select me as id union select mother_id from fm where id = me union select spouse_id from fm where id = me
+    union select s.mother_id from fm s where s.id = (select spouse_id from fm where id = me)),
   up(start, id, depth) as (
     select id, id, 0 from starts where id is not null
     union all
@@ -247,18 +256,89 @@ returns uuid[] language sql stable security definer set search_path = public as 
   ) v;
 $$;
 
+-- ---------------------------------------------------------------- surname lines: who belongs, who manages
+-- A person's surname line: their own (birth) surname's line, or their father's when their surname is not filled in.
+create or replace function public.zy_line_of(mid uuid)
+returns uuid language sql stable security definer set search_path = public as $$
+  with recursive up(clan, father, d) as (
+    select clan_id, father_id, 0 from public.members where id = mid
+    union all
+    select m.clan_id, m.father_id, up.d + 1 from public.members m join up on m.id = up.father where up.clan is null and up.d < 30
+  )
+  select clan from up where clan is not null order by d limit 1;
+$$;
+
+-- The line an account belongs to: its own card's line, or (before "this is me") the line whose code it joined with.
+create or replace function public.zy_account_line(fid uuid, uid uuid)
+returns uuid language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select public.zy_line_of(m.id) from public.members m where m.family_id = fid and m.user_id = uid limit 1),
+    (select clan_id from public.family_users where family_id = fid and user_id = uid));
+$$;
+
+-- The people a line looks after: everyone born into it (daughters who married out included) and the wives and
+-- other partners of its men who came from another line.
+create or replace function public.zy_line_household(fid uuid, cid uuid)
+returns uuid[] language sql stable security definer set search_path = public as $$
+  with born as (select id, sex from public.members where family_id = fid and public.zy_line_of(id) = cid),
+  men as (select id from born where sex = 'm')
+  select coalesce(array_agg(distinct x), '{}') from (
+    select id as x from born
+    union select m.spouse_id from public.members m where m.id in (select id from men) and m.spouse_id is not null
+    union select p.b from public.partners p where p.family_id = fid and p.a in (select id from men)
+    union select p.a from public.partners p where p.family_id = fid and p.b in (select id from men)
+  ) h where x is not null;
+$$;
+
+-- Admin of a line: the owner, or an admin account born into that line.
+create or replace function public.zy_is_line_admin(fid uuid, cid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.zy_is_owner(fid) or (cid is not null
+    and exists (select 1 from public.family_users where family_id = fid and user_id = auth.uid() and role = 'admin')
+    and public.zy_account_line(fid, auth.uid()) = cid);
+$$;
+
+-- May the signed-in account manage this person (edit their profile, remove them)? The owner, or an admin of the
+-- line that looks after them.
+create or replace function public.zy_can_manage(mid uuid)
+returns boolean language plpgsql stable security definer set search_path = public as $$
+declare fid uuid; cid uuid;
+begin
+  select family_id into fid from public.members where id = mid;
+  if fid is null then return false; end if;
+  if public.zy_is_owner(fid) then return true; end if;
+  if not exists (select 1 from public.family_users where family_id = fid and user_id = auth.uid() and role = 'admin') then return false; end if;
+  cid := public.zy_account_line(fid, auth.uid());
+  return cid is not null and mid = any (public.zy_line_household(fid, cid));
+end $$;
+
+-- What the app needs to know about the signed-in account in one family space.
+create or replace function public.zy_my_scope(fid uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare cid uuid;
+begin
+  if not public.zy_is_member(fid) then return '{}'::jsonb; end if;
+  cid := public.zy_account_line(fid, auth.uid());
+  return jsonb_build_object(
+    'owner', public.zy_is_owner(fid),
+    'line', cid,
+    'lineAdmin', public.zy_is_line_admin(fid, cid),
+    'household', to_jsonb(case when cid is null then '{}'::uuid[] else public.zy_line_household(fid, cid) end),
+    'familyCode', case when public.zy_is_owner(fid) then (select join_code from public.families where id = fid) else null end);
+end $$;
+
 -- Every person the signed-in account may see, across all its family spaces.
 create or replace function public.zy_visible_members()
 returns uuid[] language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid(); r record; out uuid[] := '{}';
 begin
   if uid is null then return out; end if;
-  for r in select fu.family_id, fu.clan_id, fu.role, f.view_scope, m.id as me
+  for r in select fu.family_id, fu.clan_id, fu.role, f.view_scope, f.created_by, m.id as me
            from public.family_users fu join public.families f on f.id = fu.family_id
            left join public.members m on m.family_id = fu.family_id and m.user_id = uid
            where fu.user_id = uid loop
-    if r.role = 'admin' or r.view_scope = 'all' then
-      -- admins, or a family whose admin chose "everyone connected": the whole family
+    if r.created_by = uid or r.view_scope = 'all' then
+      -- the owner, or a family whose owner chose "everyone connected": the whole family
       out := out || array(select id from public.members where family_id = r.family_id);
     elsif r.me is not null then
       out := out || public.zy_family_view(r.family_id, r.me, uid);
@@ -307,10 +387,13 @@ end $$;
 create or replace function public.zy_my_invites(p_family uuid)
 returns table (clan_id uuid, surname text, join_code text, clan_key text, people int)
 language sql stable security definer set search_path = public as $$
-  select c.id, c.surname, c.join_code, c.clan_key, (select count(*)::int from public.members m where m.clan_id = c.id)
+  -- my lines (for the group chats); the code only for my own line (the owner gets every line's code)
+  select c.id, c.surname,
+    case when c.id = public.zy_account_line(p_family, auth.uid()) or public.zy_is_owner(p_family) then c.join_code else null end,
+    c.clan_key, (select count(*)::int from public.members m where m.clan_id = c.id)
   from public.clans c where c.family_id = p_family
-    and (c.id = any (public.zy_my_clans(p_family)) or public.zy_is_admin(p_family))   -- admins invite to any line
-  order by 5 desc;
+    and (c.id = any (public.zy_my_clans(p_family)) or c.id = public.zy_account_line(p_family, auth.uid()))
+  order by (c.id = public.zy_account_line(p_family, auth.uid())) desc, 5 desc;
 $$;
 
 create or replace function public.zy_new_clan_code(p_clan uuid)
@@ -318,7 +401,7 @@ returns text language plpgsql security definer set search_path = public as $$
 declare fid uuid; c text;
 begin
   select family_id into fid from public.clans where id = p_clan;
-  if fid is null or not (p_clan = any (public.zy_my_clans(fid)) or public.zy_is_admin(fid)) then raise exception 'Not allowed'; end if;
+  if fid is null or not public.zy_is_line_admin(fid, p_clan) then raise exception 'Only an admin of this line can do this'; end if;
   update public.clans set join_code = public.zy_code('', 8) where id = p_clan returning join_code into c;
   return c;
 end $$;
@@ -347,9 +430,9 @@ begin
   if tg_op = 'UPDATE' then
     new.member_key := old.member_key;   -- keys never change
     new.family_id := old.family_id;
-    -- Profiles: only an admin, the person themself, or whoever added them may change them.
+    -- Profiles: only the person themself, whoever added them, an admin of their line or the owner may change them.
     -- Everyone else may still change family links (father, mother, spouse) and link their own account.
-    if auth.uid() is not null and pg_trigger_depth() = 1 and not public.zy_is_admin(old.family_id)
+    if auth.uid() is not null and pg_trigger_depth() = 1 and not public.zy_can_manage(old.id)
        and old.user_id is distinct from auth.uid() and old.created_by is distinct from auth.uid()
        and (row(new.name, new.name_en, new.surname, new.surname_zh, new.sex, new.birth, new.death, new.nationality, new.hometown,
                 new.city, new.job, new.phone, new.email, new.bio, new.privacy, new.avatar_path)
@@ -357,7 +440,7 @@ begin
             row(old.name, old.name_en, old.surname, old.surname_zh, old.sex, old.birth, old.death, old.nationality, old.hometown,
                 old.city, old.job, old.phone, old.email, old.bio, old.privacy, old.avatar_path)
             or (new.user_id is distinct from old.user_id and not (old.user_id is null and new.user_id = auth.uid()))) then
-      raise exception 'Only an admin can edit this profile';
+      raise exception 'Only an admin of this family line can edit this profile';
     end if;
   end if;
   new.updated_at := now();
@@ -446,6 +529,12 @@ begin
   update public.members set user_id = null where family_id = fid and user_id = uid and id <> p_member;
   update public.members set user_id = uid where id = p_member and (user_id is null or user_id = uid);
   if not found then raise exception 'This person is already linked to another account'; end if;
+  -- the first account born into a line becomes that line's admin
+  if public.zy_line_of(p_member) is not null and not exists (
+       select 1 from public.family_users fu where fu.family_id = fid and fu.role = 'admin' and fu.user_id <> uid
+         and public.zy_account_line(fid, fu.user_id) = public.zy_line_of(p_member)) then
+    update public.family_users set role = 'admin' where family_id = fid and user_id = uid;
+  end if;
 end $$;
 
 create or replace function public.zy_new_join_code(p_family uuid)
@@ -460,8 +549,16 @@ end $$;
 create or replace function public.zy_set_role(p_family uuid, p_user uuid, p_role text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.zy_is_admin(p_family) then raise exception 'Only an admin can do this'; end if;
   if p_role not in ('admin', 'member') then raise exception 'Unknown role'; end if;
+  -- an admin manages only their own line, and only someone born into a line can be its admin
+  if not (public.zy_is_owner(p_family) or (public.zy_is_line_admin(p_family, public.zy_account_line(p_family, auth.uid()))
+          and public.zy_account_line(p_family, p_user) = public.zy_account_line(p_family, auth.uid()))) then
+    raise exception 'Only an admin of the same family line can do this';
+  end if;
+  if p_role = 'admin' and not exists (select 1 from public.members m where m.family_id = p_family and m.user_id = p_user
+                                      and public.zy_line_of(m.id) is not null) then
+    raise exception 'Only someone born into a family line can be its admin';
+  end if;
   update public.family_users set role = p_role where family_id = p_family and user_id = p_user;
 end $$;
 
@@ -502,7 +599,8 @@ create policy fu_read on public.family_users for select to authenticated using (
     where m.family_id = family_users.family_id and m.user_id = family_users.user_id
       and m.id = any ((select public.zy_visible_members())::uuid[]))));
 drop policy if exists fu_leave on public.family_users;
-create policy fu_leave on public.family_users for delete to authenticated using (user_id = auth.uid() or public.zy_is_admin(family_id));
+create policy fu_leave on public.family_users for delete to authenticated using (user_id = auth.uid() or public.zy_is_owner(family_id)
+  or (public.zy_is_line_admin(family_id, public.zy_account_line(family_id, auth.uid())) and public.zy_account_line(family_id, user_id) = public.zy_account_line(family_id, auth.uid())));
 
 drop policy if exists clans_all on public.clans;
 create policy clans_all on public.clans for all to authenticated using (public.zy_is_member(family_id)) with check (public.zy_is_member(family_id));
@@ -531,7 +629,7 @@ drop policy if exists partners_remove on public.partners;
 create policy partners_remove on public.partners for delete to authenticated
   using (public.zy_is_member(family_id) and (a = any ((select public.zy_visible_members())::uuid[]) or b = any ((select public.zy_visible_members())::uuid[])));
 create policy members_remove on public.members for delete to authenticated using (id = any ((select public.zy_visible_members())::uuid[])
-  and (public.zy_is_admin(family_id) or (user_id is null and (created_by = auth.uid() or name = '（待补充）' or name_en = '(to be added)'))));
+  and (public.zy_can_manage(id) or (user_id is null and (created_by = auth.uid() or name = '（待补充）' or name_en = '(to be added)'))));
 
 -- Photos: yours, untagged ones, and ones showing someone you can see.
 drop policy if exists photos_all on public.photos;
@@ -598,7 +696,9 @@ create policy votes_change on public.message_votes for update to authenticated
 
 -- Keys and join codes cannot be edited directly (join codes change only through zy_new_join_code).
 grant usage on schema public to anon, authenticated;
-grant select, delete on public.families to authenticated;
+revoke select on public.families from authenticated;
+grant select (id, family_key, name, view_scope, created_by, created_at) on public.families to authenticated;
+grant delete on public.families to authenticated;
 grant update (name) on public.families to authenticated;
 grant select, delete on public.family_users to authenticated;
 revoke select on public.clans from authenticated;
@@ -611,6 +711,7 @@ grant select, insert on public.activity to authenticated;
 grant select, insert, delete on public.messages to authenticated;
 grant update (body, recalled) on public.messages to authenticated;
 grant execute on function public.zy_my_invites(uuid), public.zy_new_clan_code(uuid), public.zy_visible_members(), public.zy_my_clans(uuid) to authenticated;
+grant execute on function public.zy_my_scope(uuid), public.zy_is_owner(uuid) to authenticated;
 grant execute on function public.zy_create_family(text, jsonb), public.zy_join_family(text), public.zy_link_me(uuid), public.zy_new_join_code(uuid), public.zy_set_role(uuid, uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------- photo storage
