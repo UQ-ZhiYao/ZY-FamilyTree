@@ -238,8 +238,11 @@ returns uuid[] language sql stable security definer set search_path = public as 
     union select fm.spouse_id from fm where fm.id in (select id from core) and fm.spouse_id is not null
     union select p.b from public.partners p where p.family_id = fid and p.a in (select id from core)
     union select p.a from public.partners p where p.family_id = fid and p.b in (select id from core)
+    -- people not linked to anyone yet (just added, still to be placed); a link through an earlier marriage,
+    -- another wife or a partner counts as a link, so those people follow the family they belong to
     union select fm.id from fm where fm.father_id is null and fm.mother_id is null and fm.spouse_id is null
       and not exists (select 1 from fm c where c.father_id = fm.id or c.mother_id = fm.id or c.spouse_id = fm.id)
+      and not exists (select 1 from public.partners p where p.family_id = fid and (p.a = fm.id or p.b = fm.id))
     union select me
   ) v;
 $$;
